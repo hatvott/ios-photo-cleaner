@@ -1,4 +1,4 @@
-# CHƯA đặt vào .github/workflows vì chưa có repo. Khi có repo: chép thành .github/workflows/ios.yml.
+# Bản mẫu cũ. Bản đang chạy: .github/workflows/ios.yml (từ 07/12/2026).
 # Đường dẫn bên dưới giả định 03_iOS nằm trong thư mục gốc repo; nếu repo gốc là 03_iOS thì bỏ tiền tố "03_iOS/".
 # CHƯA chạy lần nào. TODO(Mac): kiểm tên runner, phiên bản Xcode, tên Simulator.
 name: ios

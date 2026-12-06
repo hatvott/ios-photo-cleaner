@@ -1,0 +1,81 @@
+# CI build + test trên macOS (GitHub Actions). Chép từ 03_iOS/.github-workflow-ios.yml, thêm giới hạn thời gian và lưu log.
+# Repo riêng tư: phút macOS tính hệ số 10 vào hạn mức miễn phí, nên giới hạn 40 phút/lần và hủy lần chạy cũ cùng nhánh.
+name: ios
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Phiên bản công cụ
+        run: |
+          xcodebuild -version
+          swift --version
+          xcrun simctl list devices available | grep -E "iPhone" | head -20
+
+      - name: Swift test (package Core)
+        working-directory: 03_iOS/Packages/PhotoCleanerCore
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee ../../../swift-test.log
+
+      - name: Cài XcodeGen
+        if: always()
+        run: brew install xcodegen
+
+      - name: Tạo project Xcode
+        if: always()
+        working-directory: 03_iOS
+        run: xcodegen generate
+
+      - name: Build app + test (Simulator)
+        if: always()
+        working-directory: 03_iOS
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project PhotoCleaner.xcodeproj \
+            -scheme PhotoCleaner \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -derivedDataPath ../DerivedData \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-build.log | tail -60
+
+      - name: Tóm tắt lỗi build
+        if: always()
+        run: |
+          grep -E " error: " xcodebuild-build.log | sort -u | head -80 || echo "Không có dòng error"
+
+      - name: Chạy test app
+        working-directory: 03_iOS
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project PhotoCleaner.xcodeproj \
+            -scheme PhotoCleaner \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -derivedDataPath ../DerivedData \
+            -resultBundlePath ../TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-test.log | tail -40
+
+      - name: Lưu log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: |
+            swift-test.log
+            xcodebuild-build.log
+            xcodebuild-test.log
+            TestResults.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
