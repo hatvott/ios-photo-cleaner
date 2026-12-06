@@ -1,0 +1,122 @@
+import XCTest
+@testable import PhotoCleaner
+
+@MainActor
+final class DeletionQuotaTests: XCTestCase {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh")!
+        return c
+    }
+
+    private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12, _ min: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+    }
+
+    /// Đồng hồ giả: đổi `current` để "sang ngày".
+    private final class FakeClock {
+        var current: Date
+        init(_ d: Date) { current = d }
+    }
+
+    private func makeDefaults() -> UserDefaults {
+        let suite = "DeletionQuotaTests-\(UUID().uuidString)"
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        return UserDefaults(suiteName: suite)!
+    }
+
+    private func makeQuota(
+        defaults: UserDefaults? = nil, clock: FakeClock, limit: Int = 50, unlocked: Bool = false
+    ) -> DeletionQuota {
+        DeletionQuota(
+            defaults: defaults ?? makeDefaults(), calendar: calendar,
+            now: { clock.current }, dailyLimit: limit, isUnlocked: unlocked
+        )
+    }
+
+    func testFreshStartHasFullQuota() {
+        let q = makeQuota(clock: FakeClock(date(2026, 12, 6)))
+        XCTAssertEqual(q.usedToday, 0)
+        XCTAssertEqual(q.remainingToday, 50)
+        XCTAssertTrue(q.canDelete(count: 50))
+        XCTAssertFalse(q.canDelete(count: 51))
+    }
+
+    func testBoundaryAtExactlyLimit() {
+        let q = makeQuota(clock: FakeClock(date(2026, 12, 6)))
+        q.recordDeletion(count: 49)
+        XCTAssertTrue(q.canDelete(count: 1))
+        XCTAssertFalse(q.canDelete(count: 2))
+        q.recordDeletion(count: 1)
+        XCTAssertEqual(q.remainingToday, 0)
+        XCTAssertFalse(q.canDelete(count: 1))
+    }
+
+    func testZeroOrNegativeCount() {
+        let q = makeQuota(clock: FakeClock(date(2026, 12, 6)))
+        q.recordDeletion(count: 50)
+        XCTAssertTrue(q.canDelete(count: 0))
+        q.recordDeletion(count: 0)
+        q.recordDeletion(count: -5)
+        XCTAssertEqual(q.usedToday, 50)
+    }
+
+    func testOverLimitRecordKeepsRemainingAtZero() {
+        let q = makeQuota(clock: FakeClock(date(2026, 12, 6)))
+        q.recordDeletion(count: 80)
+        XCTAssertEqual(q.remainingToday, 0)
+    }
+
+    func testResetsAtLocalMidnight() {
+        let clock = FakeClock(date(2026, 12, 6, 23, 59))
+        let q = makeQuota(clock: clock)
+        q.recordDeletion(count: 50)
+        XCTAssertFalse(q.canDelete(count: 1))
+        clock.current = date(2026, 12, 7, 0, 0)
+        XCTAssertEqual(q.usedToday, 0)
+        XCTAssertEqual(q.remainingToday, 50)
+        XCTAssertTrue(q.canDelete(count: 50))
+    }
+
+    func testRecordOnNewDayStartsFromZero() {
+        let clock = FakeClock(date(2026, 12, 6))
+        let q = makeQuota(clock: clock)
+        q.recordDeletion(count: 40)
+        clock.current = date(2026, 12, 7)
+        q.recordDeletion(count: 5)
+        XCTAssertEqual(q.usedToday, 5)
+    }
+
+    func testUnlockedHasNoLimit() {
+        let q = makeQuota(clock: FakeClock(date(2026, 12, 6)))
+        q.recordDeletion(count: 50)
+        XCTAssertFalse(q.canDelete(count: 1))
+        q.isUnlocked = true
+        XCTAssertNil(q.remainingToday)
+        XCTAssertTrue(q.canDelete(count: 10_000))
+        // Khóa lại (vd hoàn tiền): bộ đếm vẫn giữ.
+        q.isUnlocked = false
+        XCTAssertEqual(q.remainingToday, 0)
+    }
+
+    func testUnlockedStillRecords() {
+        let q = makeQuota(clock: FakeClock(date(2026, 12, 6)), unlocked: true)
+        q.recordDeletion(count: 70)
+        XCTAssertEqual(q.usedToday, 70)
+    }
+
+    func testPersistsAcrossInstances() {
+        let defaults = makeDefaults()
+        let clock = FakeClock(date(2026, 12, 6))
+        makeQuota(defaults: defaults, clock: clock).recordDeletion(count: 30)
+        let again = makeQuota(defaults: defaults, clock: clock)
+        XCTAssertEqual(again.usedToday, 30)
+        XCTAssertEqual(again.remainingToday, 20)
+    }
+
+    func testCustomLimit() {
+        let q = makeQuota(clock: FakeClock(date(2026, 12, 6)), limit: 3)
+        XCTAssertTrue(q.canDelete(count: 3))
+        XCTAssertFalse(q.canDelete(count: 4))
+    }
+}

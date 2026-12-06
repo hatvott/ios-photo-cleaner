@@ -1,17 +1,39 @@
 import Foundation
 import Photos
+import AVFoundation
 import CoreGraphics
 import UIKit
 
-/// Metadata nhẹ của một ảnh (không giữ PHAsset để truyền qua actor an toàn).
+/// Metadata nhẹ của một ảnh/video (không giữ PHAsset để truyền qua actor an toàn).
 struct AssetMeta: Sendable, Hashable {
     let localIdentifier: String
+    let kind: MediaKind
     let creationDate: Date?
     let modificationDate: Date?
     let pixelWidth: Int
     let pixelHeight: Int
+    /// Thời lượng giây (video); 0 hoặc nil với ảnh.
+    let duration: Double?
     let isScreenshot: Bool
+    let isFavorite: Bool
     let burstId: String?
+
+    init(
+        localIdentifier: String, kind: MediaKind = .image, creationDate: Date?, modificationDate: Date?,
+        pixelWidth: Int, pixelHeight: Int, duration: Double? = nil,
+        isScreenshot: Bool, isFavorite: Bool = false, burstId: String?
+    ) {
+        self.localIdentifier = localIdentifier
+        self.kind = kind
+        self.creationDate = creationDate
+        self.modificationDate = modificationDate
+        self.pixelWidth = pixelWidth
+        self.pixelHeight = pixelHeight
+        self.duration = duration
+        self.isScreenshot = isScreenshot
+        self.isFavorite = isFavorite
+        self.burstId = burstId
+    }
 }
 
 /// Ảnh xám 8 bit, hàng liền nhau (bytesPerRow = width).
@@ -23,6 +45,24 @@ struct GrayImage: Sendable {
 
 enum LibraryAuthState: Sendable, Equatable {
     case notDetermined, denied, restricted, limited, authorized
+}
+
+/// Kết quả lấy thumbnail. Chỉ `.image` là có dữ liệu.
+enum ThumbnailResult: @unchecked Sendable {
+    case image(CGImage)
+    /// Ảnh gốc chỉ nằm trên iCloud, tắt mạng nên không lấy được.
+    case inCloud
+    /// Lỗi khác hoặc quá thời gian chờ.
+    case unavailable
+    /// Task bị hủy: KHÔNG được ghi nhận như ảnh lỗi.
+    case cancelled
+}
+
+private enum RawImageResult: @unchecked Sendable {
+    case image(UIImage)
+    case inCloud
+    case unavailable
+    case cancelled
 }
 
 /// Khóa để continuation chỉ được resume đúng 1 lần dù callback gọi nhiều lần.
@@ -38,13 +78,55 @@ private final class ResumeOnce: @unchecked Sendable {
     }
 }
 
-/// Truy cập PhotoKit: quyền, liệt kê metadata, thumbnail, xóa.
-/// Không nạp ảnh gốc, không dùng mạng (isNetworkAccessAllowed = false).
+/// Giữ requestID để hủy được request PhotoKit khi Task bị hủy, kể cả khi hủy xảy ra trước lúc có requestID.
+private final class RequestBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var requestID: PHImageRequestID?
+    private var cancelled = false
+
+    func set(_ id: PHImageRequestID, manager: PHImageManager) {
+        lock.lock()
+        requestID = id
+        let alreadyCancelled = cancelled
+        lock.unlock()
+        if alreadyCancelled { manager.cancelImageRequest(id) }
+    }
+
+    func cancel(manager: PHImageManager) {
+        lock.lock()
+        cancelled = true
+        let id = requestID
+        lock.unlock()
+        if let id { manager.cancelImageRequest(id) }
+    }
+}
+
+private final class ByteCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Int64 = 0
+    func add(_ n: Int) {
+        lock.lock()
+        value += Int64(n)
+        lock.unlock()
+    }
+    var total: Int64 {
+        lock.lock()
+        defer { lock.unlock() }
+        return value
+    }
+}
+
+/// Truy cập PhotoKit: quyền, liệt kê metadata, thumbnail, dung lượng, xóa.
+/// Không nạp ảnh gốc để phân tích, không dùng mạng (isNetworkAccessAllowed = false).
 final class PhotoLibraryService: @unchecked Sendable {
     private let cachingManager = PHCachingImageManager()
     private let thumbnailSize: CGSize
     /// Tạo 1 lần, không sửa sau đó. startCaching và requestImage phải dùng cùng targetSize/contentMode/options.
     private let thumbnailOptions: PHImageRequestOptions
+
+    /// Quá thời gian này mà PhotoKit chưa trả lời thì coi là không đọc được (tránh treo cả lần quét).
+    /// GIẢ ĐỊNH 30 giây, chưa đo.
+    static let requestTimeout: TimeInterval = 30
 
     init(thumbnailLongSide: CGFloat = 512) {
         thumbnailSize = CGSize(width: thumbnailLongSide, height: thumbnailLongSide)
@@ -86,10 +168,12 @@ final class PhotoLibraryService: @unchecked Sendable {
 
     private static let metaBatchSize = 2000
 
-    func fetchAllImageMetas() -> [AssetMeta] {
+    /// Mọi ảnh và video app được phép thấy. Với quyền Limited, chỉ gồm ảnh người dùng đã chọn.
+    func fetchAllMetas() -> [AssetMeta] {
         let options = PHFetchOptions()
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-        let result = PHAsset.fetchAssets(with: .image, options: options)
+        // Không đặt predicate mediaType: lấy cả ảnh và video, lọc ở meta(from:). Bỏ audio và loại lạ.
+        let result = PHAsset.fetchAssets(with: options)
         var metas: [AssetMeta] = []
         metas.reserveCapacity(result.count)
         var start = 0
@@ -97,14 +181,16 @@ final class PhotoLibraryService: @unchecked Sendable {
             let end = min(result.count, start + Self.metaBatchSize)
             autoreleasepool {
                 let assets = result.objects(at: IndexSet(integersIn: start..<end))
-                for asset in assets { metas.append(Self.meta(from: asset)) }
+                for asset in assets {
+                    if let m = Self.meta(from: asset) { metas.append(m) }
+                }
             }
             start = end
         }
         return metas
     }
 
-    /// Metadata theo danh sách id (dùng cho quét tăng dần). Bỏ qua id không còn hoặc không phải ảnh.
+    /// Metadata theo danh sách id (dùng cho quét tăng dần). Bỏ qua id không còn hoặc không phải ảnh/video.
     func fetchMetas(localIdentifiers: [String]) -> [AssetMeta] {
         guard !localIdentifiers.isEmpty else { return [] }
         var metas: [AssetMeta] = []
@@ -114,21 +200,30 @@ final class PhotoLibraryService: @unchecked Sendable {
             let chunk = Array(localIdentifiers[start..<end])
             let result = PHAsset.fetchAssets(withLocalIdentifiers: chunk, options: nil)
             result.enumerateObjects { asset, _, _ in
-                if asset.mediaType == .image { metas.append(Self.meta(from: asset)) }
+                if let m = Self.meta(from: asset) { metas.append(m) }
             }
             start = end
         }
         return metas
     }
 
-    private static func meta(from asset: PHAsset) -> AssetMeta {
-        AssetMeta(
+    private static func meta(from asset: PHAsset) -> AssetMeta? {
+        let kind: MediaKind
+        switch asset.mediaType {
+        case .image: kind = .image
+        case .video: kind = .video
+        default: return nil
+        }
+        return AssetMeta(
             localIdentifier: asset.localIdentifier,
+            kind: kind,
             creationDate: asset.creationDate,
             modificationDate: asset.modificationDate,
             pixelWidth: asset.pixelWidth,
             pixelHeight: asset.pixelHeight,
-            isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot),
+            duration: kind == .video ? asset.duration : nil,
+            isScreenshot: kind == .image && asset.mediaSubtypes.contains(.photoScreenshot),
+            isFavorite: asset.isFavorite,
             // TODO(Mac): kiểm burstIdentifier có đủ dùng để gom burst không.
             burstId: asset.burstIdentifier
         )
@@ -162,33 +257,68 @@ final class PhotoLibraryService: @unchecked Sendable {
         return out
     }
 
-    /// Thumbnail ~512 px cho phân tích. Nil nếu ảnh chỉ có trên iCloud hoặc lỗi.
+    /// Thumbnail ~512 px cho phân tích, phân biệt "chỉ có trên iCloud", "lỗi" và "bị hủy".
+    func loadThumbnailResult(localIdentifier: String) async -> ThumbnailResult {
+        switch await rawRequest(localIdentifier: localIdentifier, size: thumbnailSize, options: thumbnailOptions) {
+        case .image(let image):
+            if let cg = image.cgImage { return .image(cg) }
+            return .unavailable
+        case .inCloud: return .inCloud
+        case .unavailable: return .unavailable
+        case .cancelled: return .cancelled
+        }
+    }
+
+    /// Nil nếu ảnh chỉ có trên iCloud, lỗi hoặc bị hủy.
     func loadThumbnail(localIdentifier: String) async -> CGImage? {
-        await requestImage(localIdentifier: localIdentifier, size: thumbnailSize, options: thumbnailOptions)?.cgImage
+        if case .image(let cg) = await loadThumbnailResult(localIdentifier: localIdentifier) { return cg }
+        return nil
     }
 
     /// Ảnh hiển thị trên UI (giữ orientation của UIImage).
     func loadDisplayImage(localIdentifier: String, side: CGFloat) async -> UIImage? {
-        await requestImage(
+        let raw = await rawRequest(
             localIdentifier: localIdentifier,
             size: CGSize(width: side, height: side),
             options: Self.makeOptions()
         )
+        if case .image(let image) = raw { return image }
+        return nil
     }
 
-    private func requestImage(localIdentifier: String, size: CGSize, options: PHImageRequestOptions) async -> UIImage? {
+    private func rawRequest(
+        localIdentifier: String, size: CGSize, options: PHImageRequestOptions
+    ) async -> RawImageResult {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil).firstObject else {
-            return nil
+            return .unavailable
         }
-        return await withCheckedContinuation { (continuation: CheckedContinuation<UIImage?, Never>) in
-            let once = ResumeOnce()
-            cachingManager.requestImage(for: asset, targetSize: size, contentMode: .aspectFit, options: options) { image, info in
-                // Bỏ qua bản degraded (nếu có); highQualityFormat chỉ nên gọi 1 lần.
-                // TODO(Mac): kiểm chất lượng thumbnail và số lần gọi callback khi tắt mạng.
-                if (info?[PHImageResultIsDegradedKey] as? Bool) == true { return }
-                guard once.claim() else { return }
-                continuation.resume(returning: image)
+        let manager = cachingManager
+        let box = RequestBox()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<RawImageResult, Never>) in
+                let once = ResumeOnce()
+                let finish: @Sendable (RawImageResult) -> Void = { result in
+                    if once.claim() { continuation.resume(returning: result) }
+                }
+                let id = manager.requestImage(for: asset, targetSize: size, contentMode: .aspectFit, options: options) { image, info in
+                    if (info?[PHImageCancelledKey] as? Bool) == true { return finish(.cancelled) }
+                    // Bản degraded có ảnh: chờ bản đầy đủ. highQualityFormat chỉ nên gọi 1 lần.
+                    // TODO(Mac): kiểm chất lượng thumbnail và số lần gọi callback khi tắt mạng.
+                    if (info?[PHImageResultIsDegradedKey] as? Bool) == true, image != nil { return }
+                    if let image { return finish(.image(image)) }
+                    let inCloud = (info?[PHImageResultIsInCloudKey] as? Bool) == true
+                    finish(inCloud ? .inCloud : .unavailable)
+                }
+                box.set(id, manager: manager)
+                // Chốt kết quả TRƯỚC khi hủy, để callback "cancelled" đến sau không thắng cuộc đua
+                // (tránh ảnh quá hạn bị coi là "bị hủy" rồi quét lại vô hạn).
+                DispatchQueue.global().asyncAfter(deadline: .now() + Self.requestTimeout) {
+                    finish(.unavailable)
+                    box.cancel(manager: manager)
+                }
             }
+        } onCancel: {
+            box.cancel(manager: manager)
         }
     }
 
@@ -214,7 +344,81 @@ final class PhotoLibraryService: @unchecked Sendable {
         return ok ? GrayImage(pixels: pixels, width: w, height: h) : nil
     }
 
+    // MARK: - Dung lượng
+
+    /// Dung lượng video (byte) bằng API có tài liệu: requestAVAsset -> AVURLAsset.url -> fileSizeKey.
+    /// Trả nil khi không có URL tệp (video quay chậm, video đã chỉnh sửa trả AVComposition) hoặc video chỉ có trên iCloud:
+    /// khi đó nơi gọi dùng `SizeEstimator` và đánh dấu "ước tính".
+    /// KHÔNG dùng KVC "fileSize" trên PHAssetResource (khóa không công bố, rủi ro App Review).
+    /// TODO(Mac): kiểm version .original có trả AVURLAsset cho video thường; đo tỷ lệ video rơi vào ước tính.
+    func videoFileSize(localIdentifier: String) async -> Int64? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil).firstObject,
+              asset.mediaType == .video
+        else { return nil }
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = false
+        options.deliveryMode = .highQualityFormat
+        options.version = .original
+        return await withCheckedContinuation { (continuation: CheckedContinuation<Int64?, Never>) in
+            let once = ResumeOnce()
+            let finish: @Sendable (Int64?) -> Void = { value in
+                if once.claim() { continuation.resume(returning: value) }
+            }
+            PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { avAsset, _, _ in
+                guard let url = (avAsset as? AVURLAsset)?.url,
+                      let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+                else { return finish(nil) }
+                finish(Int64(size))
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + Self.requestTimeout) { finish(nil) }
+        }
+    }
+
+    /// Dung lượng ảnh chính xác bằng cách đếm byte của resource gốc (và bản chỉnh sửa nếu có) qua
+    /// PHAssetResourceManager.requestData (API có tài liệu, không nạp cả tệp vào RAM, không dùng mạng).
+    /// Phải ĐỌC hết tệp nên chậm: chỉ gọi lười cho ảnh có trong kết quả. Nil nếu ảnh chỉ có trên iCloud hoặc lỗi.
+    /// TODO(Mac): đo thời gian mỗi ảnh; chậm thì chỉ tinh chỉnh ảnh người dùng chọn.
+    func imageFileSize(localIdentifier: String) async -> Int64? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil).firstObject
+        else { return nil }
+        let targets = PHAssetResource.assetResources(for: asset).filter { $0.type == .photo || $0.type == .fullSizePhoto }
+        guard !targets.isEmpty else { return nil }
+        var total: Int64 = 0
+        for resource in targets {
+            guard let n = await readLength(of: resource) else { return nil }
+            total += n
+        }
+        return total
+    }
+
+    private func readLength(of resource: PHAssetResource) async -> Int64? {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Int64?, Never>) in
+            let options = PHAssetResourceRequestOptions()
+            options.isNetworkAccessAllowed = false
+            let counter = ByteCounter()
+            let once = ResumeOnce()
+            _ = PHAssetResourceManager.default().requestData(
+                for: resource, options: options,
+                dataReceivedHandler: { data in counter.add(data.count) },
+                completionHandler: { error in
+                    if once.claim() { continuation.resume(returning: error == nil ? counter.total : nil) }
+                }
+            )
+        }
+    }
+
     // MARK: - Xóa
+
+    /// Trong `localIdentifiers`, các ảnh HIỆN đang là yêu thích (đọc lại từ PhotoKit, không dùng kết quả quét cũ).
+    func currentFavoriteIdentifiers(in localIdentifiers: [String]) -> Set<String> {
+        guard !localIdentifiers.isEmpty else { return [] }
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: localIdentifiers, options: nil)
+        var favorites = Set<String>()
+        assets.enumerateObjects { asset, _, _ in
+            if asset.isFavorite { favorites.insert(asset.localIdentifier) }
+        }
+        return favorites
+    }
 
     /// Xóa qua PhotoKit (hệ thống tự hiện hộp thoại xác nhận, ảnh vào Recently Deleted).
     /// Trả false nếu người dùng bấm hủy.

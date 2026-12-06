@@ -238,10 +238,386 @@ final class ThresholdsTests: XCTestCase {
         let data = try JSONEncoder().encode(Thresholds.fallback)
         let decoded = try Thresholds.decode(from: data)
         XCTAssertEqual(decoded, Thresholds.fallback)
-        XCTAssertEqual(decoded.algorithmVersion, 1)
+        XCTAssertEqual(decoded.algorithmVersion, 2)
     }
 
     func testDecodeFailsOnMissingFields() {
         XCTAssertThrowsError(try Thresholds.decode(from: Data("{}".utf8)))
+    }
+}
+
+// MARK: - Bổ sung Đợt 1: xoay, viền cắt, mờ chuẩn hóa, vùng biên, ảnh giữ, video/chụp màn hình cũ
+
+/// Xoay ảnh vuông 90 độ theo chiều kim đồng hồ (cùng quy ước với PerceptualHash.rotateClockwise).
+private func rotateCW(_ px: [UInt8], side: Int) -> [UInt8] {
+    var out = [UInt8](repeating: 0, count: side * side)
+    for y in 0..<side {
+        for x in 0..<side { out[y * side + x] = px[(side - 1 - x) * side + y] }
+    }
+    return out
+}
+
+/// Phóng gấp đôi bằng lặp pixel.
+private func upscale2x(_ px: [UInt8], side: Int) -> [UInt8] {
+    let n = side * 2
+    var out = [UInt8](repeating: 0, count: n * n)
+    for y in 0..<n {
+        for x in 0..<n { out[y * n + x] = px[(y / 2) * side + (x / 2)] }
+    }
+    return out
+}
+
+private func cropCenter(_ px: [UInt8], side: Int, inset: Int) -> [UInt8] {
+    let n = side - 2 * inset
+    var out = [UInt8](repeating: 0, count: n * n)
+    for y in 0..<n {
+        for x in 0..<n { out[y * n + x] = px[(y + inset) * side + (x + inset)] }
+    }
+    return out
+}
+
+private func variants(_ px: [UInt8], side: Int) throws -> PerceptualHash.Variants {
+    try XCTUnwrap(PerceptualHash.computeVariants(gray: px, width: side, height: side))
+}
+
+private func gItem(
+    _ id: String, _ v: PerceptualHash.Variants? = nil, hash: UInt64 = 0,
+    pixels: Int = 1000, sharp: Double = 0, fav: Bool = false, t: Double? = nil, bytes: Int64 = 0
+) -> GroupItem {
+    GroupItem(
+        id: id, hash: v?.base ?? hash, date: t.map { Date(timeIntervalSince1970: $0) },
+        pixelWidth: pixels, pixelHeight: 1, sharpness: sharp, byteSize: bytes, isFavorite: fav,
+        rotatedHashes: v?.rotated ?? [], cropHash: v?.crop
+    )
+}
+
+final class RotationAndCropTests: XCTestCase {
+    func testRotatedVariantsEqualHashOfTrulyRotatedImage() throws {
+        let a = noiseImage(seed: 21, side: 64)
+        let va = try variants(a, side: 64)
+        var cur = a
+        for k in 1...3 {
+            cur = rotateCW(cur, side: 64)
+            let direct = try XCTUnwrap(PerceptualHash.compute(gray: cur, width: 64, height: 64))
+            XCTAssertEqual(va.rotated[k - 1], direct, "xoay \(k * 90) độ")
+        }
+        XCTAssertEqual(va.base, PerceptualHash.compute(gray: a, width: 64, height: 64))
+    }
+
+    func testMatcherFindsRotatedImageAndReportsTurns() throws {
+        let a = noiseImage(seed: 22, side: 64)
+        let rotated90 = rotateCW(a, side: 64)
+        let ia = gItem("A", try variants(a, side: 64))
+        let ib = gItem("B", try variants(rotated90, side: 64))
+        // B là A xoay 90 CW; để B khớp A cần xoay B thêm 270 CW (3 lần).
+        let m = HashMatcher.matches(ia, ib, maxHamming: 5, variantMaxHamming: 5)
+        XCTAssertFalse(m.contains { $0.kind == .direct })
+        XCTAssertTrue(m.contains { $0.kind == .rotated && $0.quarterTurns == 3 && $0.hamming == 0 })
+    }
+
+    func testRotatedPairIsNotCandidateWhenRotationsDisabled() throws {
+        let a = noiseImage(seed: 23, side: 64)
+        let ia = GroupItem(id: "A", hash: try variants(a, side: 64).base, date: nil, pixelWidth: 1, pixelHeight: 1)
+        let ib = GroupItem(
+            id: "B", hash: try variants(rotateCW(a, side: 64), side: 64).base, date: nil, pixelWidth: 1, pixelHeight: 1
+        )
+        XCTAssertTrue(DuplicateGrouper.candidateIds(items: [ia, ib], maxHamming: 5).isEmpty)
+    }
+
+    func testRotatedDuplicateNeedsRotatedConfirmationAndIsReported() throws {
+        let a = noiseImage(seed: 24, side: 64)
+        let ia = gItem("A", try variants(a, side: 64), pixels: 4000)
+        let ib = gItem("B", try variants(rotateCW(a, side: 64), side: 64), pixels: 1000)
+        let cands = DuplicateGrouper.candidates(items: [ia, ib], maxHamming: 5, variantMaxHamming: 5)
+        XCTAssertEqual(cands.ids, ["A", "B"])
+        XCTAssertEqual(cands.rotatedRequests, [RotatedRef(id: "B", quarterTurns: 3)])
+
+        // Feature print ở hướng gốc rất xa, chỉ hướng xoay đúng mới gần: nhóm phải dùng hướng xoay.
+        let groups = DuplicateGrouper.group(
+            items: [ia, ib], maxHamming: 5, variantMaxHamming: 5, maxDistance: 0.4,
+            distance: { _, _, turns in turns == 3 ? 0.05 : 0.9 }
+        )
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(groups[0].keeperId, "A")
+        let m = try XCTUnwrap(groups[0].members.first)
+        XCTAssertEqual(m.matchKind, .rotated)
+        XCTAssertEqual(m.quarterTurns, 3)
+
+        // Không có ảnh xoay xác nhận (provider chỉ biết hướng gốc) thì không thành nhóm.
+        let none = DuplicateGrouper.group(
+            items: [ia, ib], maxHamming: 5, maxDistance: 0.4, distance: { _, _ in 0.9 }
+        )
+        XCTAssertTrue(none.isEmpty)
+    }
+
+    func testCroppedBorderCandidate() throws {
+        let side = 100
+        let a = noiseImage(seed: 25, side: side)
+        let cropped = cropCenter(a, side: side, inset: 10) // 10% mỗi cạnh, khớp cropInsetFraction
+        let va = try variants(a, side: side)
+        let vb = try variants(cropped, side: 80)
+        XCTAssertNotNil(va.crop)
+        let ia = gItem("A", va, pixels: 4000)
+        let ib = gItem("B", vb, pixels: 1000)
+        let m = HashMatcher.matches(ia, ib, maxHamming: 5, variantMaxHamming: 5)
+        XCTAssertTrue(m.contains { $0.kind == .cropped && $0.hamming == 0 })
+        // Hash gốc của hai ảnh khác hẳn: không có viền cắt thì không thành ứng viên.
+        XCTAssertGreaterThan(PerceptualHash.hamming(va.base, vb.base), 5)
+    }
+
+    func testCropReturnsNilForTinyImage() {
+        let tiny = noiseImage(seed: 26, side: 30)
+        XCTAssertNil(PerceptualHash.computeCrop(gray: tiny, width: 30, height: 30))
+    }
+
+    func testCandidateAndMatchesAgree() throws {
+        let a = noiseImage(seed: 27, side: 64)
+        let items = [
+            gItem("A", try variants(a, side: 64), pixels: 3000),
+            gItem("B", try variants(rotateCW(a, side: 64), side: 64), pixels: 2000),
+            gItem("C", try variants(noiseImage(seed: 99, side: 64), side: 64), pixels: 1000)
+        ]
+        let ids = DuplicateGrouper.candidateIds(items: items, maxHamming: 4, variantMaxHamming: 4)
+        XCTAssertEqual(ids, ["A", "B"])
+    }
+}
+
+final class NormalizedBlurTests: XCTestCase {
+    func testScoreDoesNotDependOnThumbnailSize() throws {
+        // 256 và bản phóng 2x (512) phải cho cùng điểm vì cùng thu về 128x128.
+        let small = noiseImage(seed: 31, side: 256)
+        let big = upscale2x(small, side: 256)
+        let a = try XCTUnwrap(BlurMetric.analyzeNormalized(gray: small, width: 256, height: 256))
+        let b = try XCTUnwrap(BlurMetric.analyzeNormalized(gray: big, width: 512, height: 512))
+        XCTAssertEqual(a.sharpestCellScore, b.sharpestCellScore, accuracy: 1e-9)
+        XCTAssertEqual(a.wholeImageScore, b.wholeImageScore, accuracy: 1e-9)
+        // Không chuẩn hóa thì hai cỡ cho điểm khác nhau xa (chứng minh lỗi cũ có thật).
+        let raw512 = try XCTUnwrap(BlurMetric.analyze(gray: big, width: 512, height: 512))
+        XCTAssertNotEqual(raw512.wholeImageScore, a.wholeImageScore, accuracy: 1)
+    }
+
+    func testBlurredImageStillScoresLowerAfterNormalizing() throws {
+        let sharp = noiseImage(seed: 32, side: 256)
+        let blurred = boxBlur(sharp, side: 256, passes: 3)
+        let s = try XCTUnwrap(BlurMetric.analyzeNormalized(gray: sharp, width: 256, height: 256))
+        let b = try XCTUnwrap(BlurMetric.analyzeNormalized(gray: blurred, width: 256, height: 256))
+        XCTAssertGreaterThan(s.sharpestCellScore, b.sharpestCellScore * 2)
+    }
+
+    func testBlurRuleRespectsContrast() {
+        XCTAssertTrue(BlurRule.isBlurryCandidate(score: 100, contrast: 30, limit: 250, minContrast: 12))
+        XCTAssertFalse(BlurRule.isBlurryCandidate(score: 100, contrast: 5, limit: 250, minContrast: 12))
+        XCTAssertFalse(BlurRule.isBlurryCandidate(score: 250, contrast: 30, limit: 250, minContrast: 12))
+    }
+}
+
+final class SelectionPolicyTests: XCTestCase {
+    private let policy = SelectionPolicy(borderlineMargin: 0.25)
+
+    func testBorderlineBoundariesAtMost() {
+        // limit 0,4 margin 0,25: sát ngưỡng khi > 0,30.
+        XCTAssertFalse(policy.isBorderlineAtMost(0.29, limit: 0.4))
+        XCTAssertTrue(policy.isBorderlineAtMost(0.31, limit: 0.4))
+        XCTAssertTrue(policy.isBorderlineAtMost(0.4, limit: 0.4))
+    }
+
+    func testBorderlineBoundariesAtLeast() {
+        // limit 100 margin 0,25: sát ngưỡng khi < 125.
+        XCTAssertTrue(policy.isBorderlineAtLeast(100, limit: 100))
+        XCTAssertTrue(policy.isBorderlineAtLeast(124, limit: 100))
+        XCTAssertFalse(policy.isBorderlineAtLeast(126, limit: 100))
+    }
+
+    func testMarginIsClamped() {
+        XCTAssertEqual(SelectionPolicy(borderlineMargin: -1).borderlineMargin, 0)
+        XCTAssertEqual(SelectionPolicy(borderlineMargin: 5).borderlineMargin, 0.9)
+    }
+
+    private func group(_ members: [(String, Float, MatchKind)], keeper: String = "K") -> PhotoGroup {
+        PhotoGroup(
+            representativeId: keeper, keeperId: keeper,
+            members: members.map { GroupMember(id: $0.0, hamming: 1, distance: $0.1, matchKind: $0.2) }
+        )
+    }
+
+    func testGroupDecisionsNeverPreselectBorderlineKeeperOrFavorite() {
+        let g = group([
+            ("sure", 0.10, .direct),
+            ("edge", 0.35, .direct),      // > 0,30: vùng biên
+            ("rot", 0.05, .rotated),
+            ("crop", 0.05, .cropped),
+            ("fav", 0.05, .direct)
+        ])
+        let d = policy.decideGroup(g, maxDistance: 0.4, favorites: ["fav"], autoSelect: true)
+        let byId = Dictionary(uniqueKeysWithValues: d.map { ($0.id, $0) })
+        XCTAssertEqual(d.first?.id, "K")
+        XCTAssertEqual(byId["K"]?.reason, .keeper)
+        XCTAssertEqual(byId["K"]?.preselected, false)
+        XCTAssertEqual(byId["sure"]?.preselected, true)
+        XCTAssertEqual(byId["sure"]?.reason, .confident)
+        XCTAssertEqual(byId["edge"]?.preselected, false)
+        XCTAssertEqual(byId["edge"]?.isBorderline, true)
+        XCTAssertEqual(byId["edge"]?.reason, .nearThreshold)
+        XCTAssertEqual(byId["rot"]?.reason, .rotatedMatch)
+        XCTAssertEqual(byId["rot"]?.preselected, false)
+        XCTAssertEqual(byId["crop"]?.reason, .croppedMatch)
+        XCTAssertEqual(byId["fav"]?.reason, .favorite)
+        XCTAssertEqual(byId["fav"]?.preselected, false)
+    }
+
+    func testGroupAutoSelectOffSelectsNothing() {
+        let g = group([("a", 0.05, .direct)])
+        let d = policy.decideGroup(g, maxDistance: 0.4, favorites: [], autoSelect: false)
+        XCTAssertFalse(d.contains { $0.preselected })
+        XCTAssertEqual(d.first { $0.id == "a" }?.reason, .autoSelectOff)
+    }
+
+    func testSimilarRepresentativeThatIsNotKeeperUsesKeeperDistance() {
+        // Nhóm giống: ảnh đại diện R, ảnh giữ là thành viên M có khoảng cách sát ngưỡng -> R cũng là vùng biên.
+        let g = PhotoGroup(
+            representativeId: "R", keeperId: "M",
+            members: [GroupMember(id: "M", hamming: 0, distance: 0.7)]
+        )
+        let d = policy.decideGroup(g, maxDistance: 0.8, favorites: [], autoSelect: true)
+        XCTAssertEqual(d.first?.id, "M")
+        XCTAssertEqual(d.first { $0.id == "R" }?.reason, .nearThreshold)
+        XCTAssertEqual(d.first { $0.id == "R" }?.preselected, false)
+    }
+
+    func testScalarDecisionBlur() {
+        // Ngưỡng 250, margin 0,25: chắc chắn mờ khi <= 187,5.
+        let sure = policy.decideScalar(id: "a", value: 100, limit: 250, direction: .atMost, autoSelect: true)
+        XCTAssertTrue(sure.preselected)
+        let edge = policy.decideScalar(id: "b", value: 240, limit: 250, direction: .atMost, autoSelect: true)
+        XCTAssertFalse(edge.preselected)
+        XCTAssertTrue(edge.isBorderline)
+        let keeper = policy.decideScalar(
+            id: "c", value: 100, limit: 250, direction: .atMost, protectedAsKeeper: true, autoSelect: true
+        )
+        XCTAssertEqual(keeper.reason, .keeperElsewhere)
+        XCTAssertFalse(keeper.preselected)
+        let fav = policy.decideScalar(
+            id: "d", value: 100, limit: 250, direction: .atMost, isFavorite: true, autoSelect: true
+        )
+        XCTAssertFalse(fav.preselected)
+    }
+
+    func testEstimatedValueIsNeverPreselected() {
+        let d = policy.decideScalar(
+            id: "v", value: 900_000_000, limit: 52_428_800, direction: .atLeast,
+            valueIsEstimate: true, autoSelect: true
+        )
+        XCTAssertFalse(d.preselected)
+        XCTAssertEqual(d.reason, .estimatedSize)
+    }
+}
+
+final class KeeperRuleTests: XCTestCase {
+    private func best(_ items: [GroupItem]) -> String {
+        items.sorted { $0.isBetterKeeper(than: $1) }.first!.id
+    }
+
+    func testFavoriteBeatsResolution() {
+        XCTAssertEqual(best([gItem("big", pixels: 9000), gItem("fav", pixels: 100, fav: true)]), "fav")
+    }
+
+    func testResolutionBeatsSharpness() {
+        XCTAssertEqual(best([gItem("sharp", pixels: 100, sharp: 900), gItem("big", pixels: 200, sharp: 10)]), "big")
+    }
+
+    func testSharpnessBeatsDateWhenResolutionEqual() {
+        XCTAssertEqual(best([gItem("new", sharp: 10, t: 200), gItem("sharp", sharp: 20, t: 100)]), "sharp")
+    }
+
+    func testNewerDateWinsThenSizeThenId() {
+        XCTAssertEqual(best([gItem("old", t: 100), gItem("new", t: 200)]), "new")
+        XCTAssertEqual(best([gItem("small", t: 100, bytes: 1), gItem("large", t: 100, bytes: 5)]), "large")
+        XCTAssertEqual(best([gItem("b"), gItem("a")]), "a")
+        // Có ngày thắng không có ngày.
+        XCTAssertEqual(best([gItem("none"), gItem("dated", t: 1)]), "dated")
+    }
+
+    func testKeeperReasonFollowsCriteriaOrder() {
+        let fav = gItem("a", pixels: 100, fav: true)
+        let big = gItem("b", pixels: 900)
+        XCTAssertEqual(fav.keeperReason(against: [big]), .favorite)
+        XCTAssertEqual(big.keeperReason(against: [gItem("c", pixels: 100)]), .resolution)
+        XCTAssertEqual(gItem("d", sharp: 9).keeperReason(against: [gItem("e", sharp: 1)]), .sharpness)
+        XCTAssertEqual(gItem("f", t: 200).keeperReason(against: [gItem("g", t: 100)]), .newer)
+        XCTAssertEqual(gItem("h", bytes: 9).keeperReason(against: [gItem("i", bytes: 1)]), .fileSize)
+        XCTAssertEqual(gItem("a").keeperReason(against: [gItem("b")]), .tieBreak)
+        XCTAssertEqual(gItem("a").keeperReason(against: []), .tieBreak)
+    }
+
+    func testGroupKeeperIsFavoriteEvenIfLowerResolution() {
+        let groups = DuplicateGrouper.group(
+            items: [gItem("big", hash: 0, pixels: 5000), gItem("fav", hash: 0, pixels: 100, fav: true)],
+            maxHamming: 5, maxDistance: 1, distance: { _, _ in 0 }
+        )
+        XCTAssertEqual(groups.first?.keeperId, "fav")
+    }
+}
+
+final class ScreenshotVideoRuleTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 100 * 86_400)
+
+    func testOldScreenshotBoundary() {
+        let exactly30 = Date(timeIntervalSince1970: 70 * 86_400)
+        let almost30 = Date(timeIntervalSince1970: 70 * 86_400 + 1)
+        XCTAssertTrue(ScreenshotRule.isOld(date: exactly30, now: now, olderThanDays: 30))
+        XCTAssertFalse(ScreenshotRule.isOld(date: almost30, now: now, olderThanDays: 30))
+        XCTAssertFalse(ScreenshotRule.isOld(date: nil, now: now, olderThanDays: 30))
+    }
+
+    func testFutureDateHasZeroAge() {
+        XCTAssertEqual(ScreenshotRule.ageDays(of: Date(timeIntervalSince1970: 200 * 86_400), now: now), 0)
+    }
+
+    func testOldScreenshotNearThresholdIsNotPreselected() {
+        let policy = SelectionPolicy(borderlineMargin: 0.25)
+        // 31 ngày: qua ngưỡng 30 nhưng < 37,5 -> vùng biên. 60 ngày: chắc chắn.
+        XCTAssertFalse(policy.decideScalar(id: "a", value: 31, limit: 30, direction: .atLeast, autoSelect: true).preselected)
+        XCTAssertTrue(policy.decideScalar(id: "b", value: 60, limit: 30, direction: .atLeast, autoSelect: true).preselected)
+    }
+
+    func testLargeVideoThresholdAndFloor() {
+        XCTAssertEqual(LargeVideoRule.defaultMinBytes, 52_428_800)
+        XCTAssertTrue(LargeVideoRule.isLarge(bytes: 52_428_800, minBytes: LargeVideoRule.defaultMinBytes))
+        XCTAssertFalse(LargeVideoRule.isLarge(bytes: 52_428_799, minBytes: LargeVideoRule.defaultMinBytes))
+        XCTAssertEqual(LargeVideoRule.clampedMinBytes(1), LargeVideoRule.floorMinBytes)
+    }
+
+    func testSizeEstimatorIsMonotonic() {
+        XCTAssertGreaterThan(
+            SizeEstimator.imageBytes(pixelWidth: 4000, pixelHeight: 3000),
+            SizeEstimator.imageBytes(pixelWidth: 2000, pixelHeight: 1500)
+        )
+        XCTAssertGreaterThan(
+            SizeEstimator.videoBytes(duration: 60, pixelWidth: 1920, pixelHeight: 1080),
+            SizeEstimator.videoBytes(duration: 30, pixelWidth: 1920, pixelHeight: 1080)
+        )
+        XCTAssertEqual(SizeEstimator.videoBytes(duration: -5, pixelWidth: 10, pixelHeight: 10), 0)
+    }
+}
+
+final class ThresholdsFileTests: XCTestCase {
+    /// thresholds.json trong app phải khớp `Thresholds.fallback` (comment trong Thresholds.swift hứa vậy).
+    func testBundledJSONMatchesFallback() throws {
+        // .../03_iOS/Packages/PhotoCleanerCore/Tests/PhotoCleanerCoreTests/File.swift -> lên 5 cấp tới 03_iOS
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { url.deleteLastPathComponent() }
+        let json = url.appendingPathComponent("PhotoCleaner/Resources/thresholds.json")
+        guard FileManager.default.fileExists(atPath: json.path) else {
+            throw XCTSkip("Không thấy thresholds.json tại \(json.path)")
+        }
+        let decoded = try Thresholds.decode(from: Data(contentsOf: json))
+        XCTAssertEqual(decoded, Thresholds.fallback)
+    }
+
+    func testAutoSelectDefaultsAreConservative() {
+        let a = Thresholds.fallback.autoSelect
+        XCTAssertFalse(a.largeVideo)   // video là nội dung riêng, không tự chọn
+        XCTAssertFalse(a.screenshot)   // ảnh chụp màn hình còn mới có thể còn dùng
+        XCTAssertFalse(a.similar)
     }
 }

@@ -1,0 +1,2038 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ (close to the limit, take a closer look)": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (gần ngưỡng, hãy xem kỹ)"
+          }
+        }
+      }
+    },
+    "%lld days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ngày"
+          }
+        }
+      }
+    },
+    "%lld deleted. About %@ will be freed once Recently Deleted is emptied.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa %lld. Khoảng %@ sẽ được giải phóng sau khi dọn \"Đã xóa gần đây\"."
+          }
+        }
+      }
+    },
+    "%lld groups": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld group"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld groups"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nhóm"
+          }
+        }
+      }
+    },
+    "%lld groups have every photo selected. Deleting would remove all copies.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld group has every photo selected. Deleting would remove all copies."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld groups have every photo selected. Deleting would remove all copies."
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nhóm đang bị chọn hết ảnh. Xóa sẽ mất mọi bản sao."
+          }
+        }
+      }
+    },
+    "%lld items selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item selected"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items selected"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chọn %lld mục"
+          }
+        }
+      }
+    },
+    "%lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld"
+          }
+        }
+      }
+    },
+    "%lld photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photo"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photos"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ảnh"
+          }
+        }
+      }
+    },
+    "%lld selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chọn %lld"
+          }
+        }
+      }
+    },
+    "%lld videos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld video"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld videos"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld video"
+          }
+        }
+      }
+    },
+    "About": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới thiệu"
+          }
+        }
+      }
+    },
+    "About %@": {
+      "comment": "Dung lượng ước tính",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khoảng %@"
+          }
+        }
+      }
+    },
+    "Allow access to your photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép truy cập ảnh"
+          }
+        }
+      }
+    },
+    "Allow full access": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép toàn quyền"
+          }
+        }
+      }
+    },
+    "Allow photo access": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép truy cập ảnh"
+          }
+        }
+      }
+    },
+    "Allowed by you": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã cho phép"
+          }
+        }
+      }
+    },
+    "Another scan is already running (it may be the background scan).": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang có lần quét khác chạy (có thể là quét nền)."
+          }
+        }
+      }
+    },
+    "Best match": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phù hợp nhất"
+          }
+        }
+      }
+    },
+    "Blurry photos": {
+      "comment": "Tên loại",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh mờ"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hủy"
+          }
+        }
+      }
+    },
+    "Changing these rebuilds the results and resets your selection to the suggested items. Videos smaller than 25 MB are never listed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi các mục này sẽ dựng lại kết quả và đặt lựa chọn về các mục gợi ý. Video dưới 25 MB không bao giờ được liệt kê."
+          }
+        }
+      }
+    },
+    "Check": {
+      "comment": "Nhãn trên ảnh",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem kỹ"
+          }
+        }
+      }
+    },
+    "Clear index": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa chỉ mục"
+          }
+        }
+      }
+    },
+    "Clear index and scan again": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa chỉ mục và quét lại"
+          }
+        }
+      }
+    },
+    "Clear the index and scan again?": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa chỉ mục và quét lại?"
+          }
+        }
+      }
+    },
+    "Close": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục"
+          }
+        }
+      }
+    },
+    "Could not be read": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được"
+          }
+        }
+      }
+    },
+    "Could not open the photo index: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không mở được chỉ mục ảnh: %@"
+          }
+        }
+      }
+    },
+    "Coverage": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ phủ"
+          }
+        }
+      }
+    },
+    "Daily free limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới hạn miễn phí trong ngày"
+          }
+        }
+      }
+    },
+    "Data": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa"
+          }
+        }
+      }
+    },
+    "Delete %lld items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld items"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa %lld mục"
+          }
+        }
+      }
+    },
+    "Delete %lld items?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld item?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld items?"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa %lld mục?"
+          }
+        }
+      }
+    },
+    "Delete the %lld largest": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa %lld mục lớn nhất"
+          }
+        }
+      }
+    },
+    "Deleted today (free plan)": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa hôm nay (bản miễn phí)"
+          }
+        }
+      }
+    },
+    "Deselect": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ chọn"
+          }
+        }
+      }
+    },
+    "Deselect all": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ chọn hết"
+          }
+        }
+      }
+    },
+    "Detection": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát hiện"
+          }
+        }
+      }
+    },
+    "Difference %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ khác biệt %@"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xong"
+          }
+        }
+      }
+    },
+    "Double-tap to select or deselect.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạm đúp để chọn hoặc bỏ chọn."
+          }
+        }
+      }
+    },
+    "Duplicate photos": {
+      "comment": "Tên loại",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh trùng"
+          }
+        }
+      }
+    },
+    "Favorite": {
+      "comment": "Lý do giữ / nhãn",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu thích"
+          }
+        }
+      }
+    },
+    "Favorite photo, never selected automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh yêu thích, không bao giờ tự chọn."
+          }
+        }
+      }
+    },
+    "Find duplicate photos, similar shots, blurry photos, screenshots and large videos in one place.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm ảnh trùng, ảnh giống nhau, ảnh mờ, ảnh chụp màn hình và video lớn ở cùng một nơi."
+          }
+        }
+      }
+    },
+    "Free plan: %lld left to delete today. You selected %lld.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản miễn phí: hôm nay còn %lld lượt xóa. Bạn đã chọn %lld."
+          }
+        }
+      }
+    },
+    "Free plan: %lld of %lld left to delete today": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản miễn phí: còn %lld/%lld lượt xóa hôm nay"
+          }
+        }
+      }
+    },
+    "Free up space on your iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải phóng dung lượng iPhone"
+          }
+        }
+      }
+    },
+    "Frees %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải phóng %@"
+          }
+        }
+      }
+    },
+    "Group %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhóm %lld"
+          }
+        }
+      }
+    },
+    "Grouping results…": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang gom nhóm kết quả…"
+          }
+        }
+      }
+    },
+    "Highest resolution": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ phân giải cao nhất"
+          }
+        }
+      }
+    },
+    "If you choose Select Photos, the app only sees those photos and results will be incomplete. You can add more photos later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nếu bạn chọn \"Chọn ảnh\", app chỉ thấy những ảnh đó và kết quả sẽ không đầy đủ. Bạn có thể chọn thêm ảnh sau."
+          }
+        }
+      }
+    },
+    "Keep": {
+      "comment": "Nhãn trên ảnh",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ"
+          }
+        }
+      }
+    },
+    "Keep one photo in each group": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ lại một ảnh mỗi nhóm"
+          }
+        }
+      }
+    },
+    "Large video size": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng video lớn"
+          }
+        }
+      }
+    },
+    "Large videos": {
+      "comment": "Tên loại",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video lớn"
+          }
+        }
+      }
+    },
+    "Larger file": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng lớn hơn"
+          }
+        }
+      }
+    },
+    "Last full scan: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần quét đầy đủ gần nhất: %@"
+          }
+        }
+      }
+    },
+    "Limited photo access": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quyền truy cập ảnh có giới hạn"
+          }
+        }
+      }
+    },
+    "Looks like a cropped copy of another photo. Take a closer look.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có vẻ là bản cắt của ảnh khác. Hãy xem kỹ."
+          }
+        }
+      }
+    },
+    "Measuring video sizes…": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đo dung lượng video…"
+          }
+        }
+      }
+    },
+    "Needs a closer look": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần xem kỹ"
+          }
+        }
+      }
+    },
+    "Newer": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mới hơn"
+          }
+        }
+      }
+    },
+    "No ads, ever": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không bao giờ có quảng cáo"
+          }
+        }
+      }
+    },
+    "No daily limit on deleting photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không giới hạn số ảnh xóa mỗi ngày"
+          }
+        }
+      }
+    },
+    "No full scan yet, so the background scan was skipped.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có lần quét đầy đủ nên bỏ qua quét nền."
+          }
+        }
+      }
+    },
+    "None found": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có"
+          }
+        }
+      }
+    },
+    "Not selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa chọn"
+          }
+        }
+      }
+    },
+    "Nothing to clean here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì để dọn ở đây."
+          }
+        }
+      }
+    },
+    "OK": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Old screenshot age": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuổi ảnh chụp màn hình cũ"
+          }
+        }
+      }
+    },
+    "Old screenshots": {
+      "comment": "Tên loại",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình cũ"
+          }
+        }
+      }
+    },
+    "One-time purchase, no subscription": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mua một lần, không thuê bao"
+          }
+        }
+      }
+    },
+    "One-time purchase, no subscription, no ads.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mua một lần, không thuê bao, không quảng cáo."
+          }
+        }
+      }
+    },
+    "Only in iCloud, not scanned": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ có trên iCloud, chưa quét"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Cài đặt"
+          }
+        }
+      }
+    },
+    "Photo": {
+      "comment": "VoiceOver",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh"
+          }
+        }
+      }
+    },
+    "Photo access is restricted on this device, for example by Screen Time or a device profile. The app cannot change this.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quyền truy cập ảnh bị hạn chế trên máy này, ví dụ do Thời gian sử dụng hoặc cấu hình thiết bị. App không thể thay đổi điều này."
+          }
+        }
+      }
+    },
+    "Photo access is turned off. Turn it on in Settings, under Photos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quyền truy cập ảnh đang tắt. Hãy bật trong Cài đặt, mục Ảnh."
+          }
+        }
+      }
+    },
+    "Photos are analyzed on your device and never uploaded": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh được phân tích trên máy, không bao giờ tải lên"
+          }
+        }
+      }
+    },
+    "Photos are analyzed on your device and never uploaded. The app has no ads and no tracking.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh được phân tích ngay trên máy và không bao giờ tải lên. App không có quảng cáo và không theo dõi."
+          }
+        }
+      }
+    },
+    "Photos in the gray zone, favorites and cropped or rotated copies are never selected for you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh sát ngưỡng, ảnh yêu thích và bản cắt/xoay không bao giờ được tự chọn."
+          }
+        }
+      }
+    },
+    "Photos scanned": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh đã quét"
+          }
+        }
+      }
+    },
+    "Photos scanned: %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã quét: %lld/%lld ảnh"
+          }
+        }
+      }
+    },
+    "Photos stored only in iCloud are skipped because the app never uses the network for your photos. Download the originals in the Photos app to include them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chỉ nằm trên iCloud bị bỏ qua vì app không bao giờ dùng mạng cho ảnh của bạn. Hãy tải ảnh gốc về máy trong app Ảnh để đưa vào quét."
+          }
+        }
+      }
+    },
+    "Photos taken close together that look alike. Nothing is selected for you, so pick what to remove.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp liên tiếp, trông gần giống nhau. App không tự chọn, bạn tự chọn ảnh cần xóa."
+          }
+        }
+      }
+    },
+    "Photos that look out of focus. Check each one before you delete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh có vẻ bị mờ. Hãy xem từng ảnh trước khi xóa."
+          }
+        }
+      }
+    },
+    "Photos that look the same. The best one in each group is marked Keep.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh trông giống hệt nhau. Ảnh tốt nhất trong mỗi nhóm được đánh dấu Giữ."
+          }
+        }
+      }
+    },
+    "Preparing…": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chuẩn bị…"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quyền riêng tư"
+          }
+        }
+      }
+    },
+    "Privacy Policy": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chính sách quyền riêng tư"
+          }
+        }
+      }
+    },
+    "Private by design": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riêng tư ngay từ thiết kế"
+          }
+        }
+      }
+    },
+    "Purchase": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mua"
+          }
+        }
+      }
+    },
+    "Recent screenshots. Nothing is selected for you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình gần đây. App không tự chọn."
+          }
+        }
+      }
+    },
+    "Restore purchase": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục giao dịch"
+          }
+        }
+      }
+    },
+    "Restoring…": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang khôi phục…"
+          }
+        }
+      }
+    },
+    "Resume scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét tiếp"
+          }
+        }
+      }
+    },
+    "Retry loading price": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử tải lại giá"
+          }
+        }
+      }
+    },
+    "Review": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem lại"
+          }
+        }
+      }
+    },
+    "Review and delete %lld items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Review and delete %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Review and delete %lld items"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem lại và xóa %lld mục"
+          }
+        }
+      }
+    },
+    "Review before deleting": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem lại trước khi xóa"
+          }
+        }
+      }
+    },
+    "Same picture in a different orientation. Take a closer look.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cùng một ảnh nhưng khác hướng xoay. Hãy xem kỹ."
+          }
+        }
+      }
+    },
+    "Scan again": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét lại"
+          }
+        }
+      }
+    },
+    "Scan progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiến độ quét"
+          }
+        }
+      }
+    },
+    "Scan stopped. Progress is saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã dừng quét. Tiến độ được giữ lại."
+          }
+        }
+      }
+    },
+    "Scan your library to find duplicates, blurry photos, screenshots and large videos. Everything stays on your device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét thư viện để tìm ảnh trùng, ảnh mờ, ảnh chụp màn hình và video lớn. Mọi thứ nằm trên máy của bạn."
+          }
+        }
+      }
+    },
+    "Scanning paused while the app was in the background. Progress is saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tạm dừng quét khi app ở nền. Tiến độ được giữ lại."
+          }
+        }
+      }
+    },
+    "Scanning photos…": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang quét ảnh…"
+          }
+        }
+      }
+    },
+    "Screenshots": {
+      "comment": "Tên loại",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình"
+          }
+        }
+      }
+    },
+    "Screenshots older than the age you set in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình cũ hơn số ngày bạn đặt trong Cài đặt."
+          }
+        }
+      }
+    },
+    "Select all": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn tất cả"
+          }
+        }
+      }
+    },
+    "Select all except Keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn tất cả trừ ảnh giữ"
+          }
+        }
+      }
+    },
+    "Select for deletion": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn để xóa"
+          }
+        }
+      }
+    },
+    "Select more photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn thêm ảnh"
+          }
+        }
+      }
+    },
+    "Select suggested": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn theo gợi ý"
+          }
+        }
+      }
+    },
+    "Selected for deletion": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chọn để xóa"
+          }
+        }
+      }
+    },
+    "Selection options": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tùy chọn chọn ảnh"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt"
+          }
+        }
+      }
+    },
+    "Sharpest": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nét nhất"
+          }
+        }
+      }
+    },
+    "Sharpness score %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điểm độ nét %@"
+          }
+        }
+      }
+    },
+    "Similar photos": {
+      "comment": "Tên loại",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh giống nhau"
+          }
+        }
+      }
+    },
+    "Some sizes are estimates until the files are measured.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một số dung lượng chỉ là ước tính cho đến khi đo xong."
+          }
+        }
+      }
+    },
+    "Something went wrong": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có lỗi xảy ra"
+          }
+        }
+      }
+    },
+    "Start scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu quét"
+          }
+        }
+      }
+    },
+    "Still selected: %lld. Free deletions left today: %lld.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn chọn: %lld. Lượt xóa miễn phí còn lại hôm nay: %lld."
+          }
+        }
+      }
+    },
+    "Stop scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dừng quét"
+          }
+        }
+      }
+    },
+    "Stop the scan first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy dừng quét trước."
+          }
+        }
+      }
+    },
+    "Suggested to keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nên giữ"
+          }
+        }
+      }
+    },
+    "Suggested to keep: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nên giữ: %@"
+          }
+        }
+      }
+    },
+    "Taken %lld days ago": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Taken %lld day ago"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Taken %lld days ago"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chụp cách đây %lld ngày"
+          }
+        }
+      }
+    },
+    "Tap a photo to deselect it. Deleted photos go to Recently Deleted for 30 days. The space is only given back when you empty that album in the Photos app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạm vào ảnh để bỏ chọn. Ảnh đã xóa nằm trong \"Đã xóa gần đây\" 30 ngày. Dung lượng chỉ được trả lại khi bạn dọn album đó trong app Ảnh."
+          }
+        }
+      }
+    },
+    "Terms of Use": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều khoản sử dụng"
+          }
+        }
+      }
+    },
+    "The app needs your permission to find duplicate and blurry photos and to delete the ones you choose. Choose Full Access for the best results.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App cần quyền để tìm ảnh trùng, ảnh mờ và xóa những ảnh bạn chọn. Hãy chọn Toàn quyền truy cập để có kết quả tốt nhất."
+          }
+        }
+      }
+    },
+    "The daily limit counts photos deleted with this app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới hạn ngày chỉ tính ảnh xóa bằng app này."
+          }
+        }
+      }
+    },
+    "The device is warm, so scanning paused. Open the app again once it has cooled down.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy đang nóng nên đã tạm dừng quét. Hãy mở lại app khi máy nguội."
+          }
+        }
+      }
+    },
+    "The device is warm, so scanning paused. Progress is saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy đang nóng nên đã tạm dừng quét. Tiến độ được giữ lại."
+          }
+        }
+      }
+    },
+    "The file size is only an estimate. Take a closer look.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng chỉ là ước tính. Hãy xem kỹ."
+          }
+        }
+      }
+    },
+    "The first scan can take a while on a large library. Keep the app open and the device charging.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần quét đầu có thể mất nhiều thời gian với thư viện lớn. Hãy giữ app mở và cắm sạc."
+          }
+        }
+      }
+    },
+    "The purchase is not available right now. Please check your connection and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chưa thể mua. Hãy kiểm tra kết nối mạng và thử lại."
+          }
+        }
+      }
+    },
+    "The scan could not finish.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần quét chưa hoàn tất."
+          }
+        }
+      }
+    },
+    "They move to Recently Deleted and stay there for 30 days. iOS will ask you to confirm once more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh được chuyển vào \"Đã xóa gần đây\" và giữ 30 ngày. iOS sẽ hỏi xác nhận thêm một lần nữa."
+          }
+        }
+      }
+    },
+    "This is the photo to keep in another group.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là ảnh nên giữ của một nhóm khác."
+          }
+        }
+      }
+    },
+    "This only clears the app's own analysis data. Your photos are not touched. The next scan starts from the beginning.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thao tác này chỉ xóa dữ liệu phân tích của app. Ảnh của bạn không bị đụng tới. Lần quét sau bắt đầu lại từ đầu."
+          }
+        }
+      }
+    },
+    "This photo is only in iCloud, or could not be loaded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh này chỉ có trên iCloud hoặc không nạp được."
+          }
+        }
+      }
+    },
+    "To get the space back now, open Photos, go to Albums > Recently Deleted and delete them there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muốn lấy lại dung lượng ngay, hãy mở Ảnh, vào Album > Đã xóa gần đây rồi xóa ở đó."
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khóa"
+          }
+        }
+      }
+    },
+    "Unlock for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khóa với giá %@"
+          }
+        }
+      }
+    },
+    "Unlock unlimited cleanup": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khóa dọn không giới hạn"
+          }
+        }
+      }
+    },
+    "Unlocked. Thank you for your support!": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã mở khóa. Cảm ơn bạn đã ủng hộ!"
+          }
+        }
+      }
+    },
+    "Version": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản"
+          }
+        }
+      }
+    },
+    "Video": {
+      "comment": "VoiceOver",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
+    "Videos above the size you set in Settings. Nothing is selected for you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video lớn hơn mức dung lượng bạn đặt trong Cài đặt. App không tự chọn."
+          }
+        }
+      }
+    },
+    "View full size": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem ảnh lớn"
+          }
+        }
+      }
+    },
+    "We could not verify this purchase with the App Store.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xác minh được giao dịch này với App Store."
+          }
+        }
+      }
+    },
+    "What you can clean": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thể dọn"
+          }
+        }
+      }
+    },
+    "You allowed %lld items. Results only include those, so duplicates of photos you did not allow cannot be found.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You allowed %lld item. Results only include that one, so duplicates of photos you did not allow cannot be found."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You allowed %lld items. Results only include those, so duplicates of photos you did not allow cannot be found."
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã cho phép %lld mục. Kết quả chỉ gồm các mục đó, nên không tìm được bản trùng của ảnh bạn chưa cho phép."
+          }
+        }
+      }
+    },
+    "You can delete %lld more photos today on the free plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You can delete %lld more photo today on the free plan."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You can delete %lld more photos today on the free plan."
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôm nay bạn còn xóa được %lld ảnh trên bản miễn phí."
+          }
+        }
+      }
+    },
+    "You can free up": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thể giải phóng"
+          }
+        }
+      }
+    },
+    "You selected %lld, but the free plan allows %lld more today. The rest stay selected for tomorrow.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã chọn %lld nhưng bản miễn phí hôm nay chỉ cho xóa thêm %lld. Phần còn lại vẫn được giữ trong lựa chọn cho ngày mai."
+          }
+        }
+      }
+    },
+    "Your photos are analyzed on your device and never uploaded. You review everything and choose what to delete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh được phân tích ngay trên máy và không bao giờ tải lên. Bạn xem lại mọi thứ và tự chọn ảnh cần xóa."
+          }
+        }
+      }
+    },
+    "Your purchase is waiting for approval. It will unlock automatically once approved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giao dịch đang chờ duyệt. App sẽ tự mở khóa khi được duyệt."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,14 +1,20 @@
 import Foundation
 import Photos
+import os
 import PhotoCleanerCore
 
 struct ScanConfig: Sendable {
     /// Số ảnh mỗi lô (200-500, giả định khởi đầu 200; chốt bằng Instruments ở M2).
+    /// Cũng là phần việc tối đa mất khi app bị tắt đột ngột: mỗi lô được ghi trong 1 transaction.
     var batchSize: Int = 200
     /// Số tác vụ đồng thời, giới hạn trong 2...4 (giả định 3).
     var maxConcurrent: Int = 3
     var algoVersion: Int
     var blurGrid: Int
+    /// Cạnh ảnh chuẩn đo độ nét (128 khớp Android).
+    var blurSide: Int = BlurMetric.standardSide
+    /// Số video xử lý dung lượng mỗi lượt ghi.
+    var videoSizeBatch: Int = 20
 }
 
 enum ScanMode: Sendable {
@@ -20,55 +26,101 @@ enum ScanMode: Sendable {
 
 struct ScanProgress: Sendable, Equatable {
     enum Phase: Sendable, Equatable {
-        case idle, preparing, analyzing, finished, skipped, pausedThermal, cancelled, failed
+        case idle, preparing, analyzing, sizingVideos
+        case finished, skipped
+        case pausedThermal, pausedBackground, cancelled
+        /// Có lần quét khác đang chạy (vd quét nền).
+        case busy
+        case failed
     }
     var phase: Phase = .idle
+    /// Số ảnh trong chỉ mục (không tính video).
     var total: Int = 0
+    /// Ảnh đã có kết quả cùng algorithmVersion.
     var analyzed: Int = 0
-    /// Ảnh chưa đọc được thumbnail (thường chỉ nằm trên iCloud). Dùng báo độ phủ.
-    var unavailable: Int = 0
+    /// Ảnh chỉ nằm trên iCloud (tắt mạng nên không có thumbnail).
+    var inCloud: Int = 0
+    /// Ảnh không đọc được vì lý do khác.
+    var unreadable: Int = 0
+    var videos: Int = 0
+    var videosSized: Int = 0
     var message: String?
 
+    var unavailable: Int { inCloud + unreadable }
+
+    /// Tỷ lệ ảnh đã được xử lý xong (có kết quả hoặc đã biết là không đọc được).
     var fraction: Double {
         guard total > 0 else { return 0 }
         return min(1, Double(analyzed + unavailable) / Double(total))
     }
+
+    var isPaused: Bool { phase == .pausedThermal || phase == .pausedBackground || phase == .cancelled }
+
+    init(phase: Phase = .idle, counts: IndexCounts = IndexCounts(), message: String? = nil) {
+        self.phase = phase
+        self.total = counts.images
+        self.analyzed = counts.analyzed
+        self.inCloud = counts.inCloud
+        self.unreadable = counts.unreadable
+        self.videos = counts.videos
+        self.videosSized = counts.videosSized
+        self.message = message
+    }
 }
 
-/// Phân tích 1 ảnh từ đúng 1 thumbnail: hash + điểm nét + tương phản.
+/// Phân tích 1 ảnh từ đúng 1 thumbnail: 4 hash (gốc + 3 hướng xoay) + hash viền cắt + điểm nét chuẩn hóa + tương phản.
 struct AssetAnalyzer: Sendable {
     enum Outcome: Sendable {
         case analyzed(AnalysisRecord)
-        case unavailable(String)
+        case unavailable(UnavailableAsset)
+        /// Bị hủy trước khi có kết quả: không ghi gì, ảnh vẫn "chưa quét".
+        case cancelled
     }
 
     let library: PhotoLibraryService
     let blurGrid: Int
+    let blurSide: Int
 
     func analyze(_ id: String) async -> Outcome {
-        guard let image = await library.loadThumbnail(localIdentifier: id) else { return .unavailable(id) }
-        return autoreleasepool { () -> Outcome in
-            guard let gray = PhotoLibraryService.grayImage(from: image),
-                  let hash = PerceptualHash.compute(gray: gray.pixels, width: gray.width, height: gray.height),
-                  let blur = BlurMetric.analyze(
-                    gray: gray.pixels, width: gray.width, height: gray.height, grid: blurGrid
-                  )
-            else { return .unavailable(id) }
-            return .analyzed(AnalysisRecord(
-                id: id, phash: hash, blurScore: blur.sharpestCellScore, contrast: blur.contrast
-            ))
+        switch await library.loadThumbnailResult(localIdentifier: id) {
+        case .cancelled:
+            // Hủy thật thì không ghi; còn "cancelled" do hệ thống thì coi là lỗi để vòng quét luôn tiến lên.
+            return Task.isCancelled ? .cancelled : .unavailable(UnavailableAsset(id: id, reason: .other))
+        case .inCloud:
+            return .unavailable(UnavailableAsset(id: id, reason: .iCloud))
+        case .unavailable:
+            return .unavailable(UnavailableAsset(id: id, reason: .other))
+        case .image(let image):
+            return autoreleasepool { () -> Outcome in
+                guard let gray = PhotoLibraryService.grayImage(from: image),
+                      let hashes = PerceptualHash.computeVariants(
+                        gray: gray.pixels, width: gray.width, height: gray.height
+                      ),
+                      let blur = BlurMetric.analyzeNormalized(
+                        gray: gray.pixels, width: gray.width, height: gray.height, side: blurSide, grid: blurGrid
+                      )
+                else { return .unavailable(UnavailableAsset(id: id, reason: .other)) }
+                return .analyzed(AnalysisRecord(
+                    id: id, phash: hashes.base, rotatedHashes: hashes.rotated, cropHash: hashes.crop,
+                    blurScore: blur.sharpestCellScore, contrast: blur.contrast
+                ))
+            }
         }
     }
 }
 
-/// Điều phối quét: lô, đồng thời giới hạn, theo dõi nhiệt, lưu tiến độ từng lô, quét tăng dần.
-/// Tiếp tục sau khi bị tắt: ảnh chưa có `analyzedAt` trong chỉ mục chính là phần còn lại.
-/// Hủy bằng cách hủy Task đang gọi `run` (Task.isCancelled).
+/// Điều phối quét: lô, đồng thời giới hạn, theo dõi nhiệt, lưu tiến độ từng lô, quét tăng dần, dung lượng video.
+///
+/// Quét tiếp sau khi app bị tắt: không cần con trỏ riêng. Phần còn lại luôn là "ảnh chưa có `analyzedAt` cùng
+/// `algoVersion`" trong chỉ mục; token thay đổi được lưu cùng transaction với metadata. Gọi `run` lại là tiếp tục.
+/// Hủy bằng cách hủy Task đang gọi `run`: các request thumbnail đang chờ bị hủy, kết quả đã tính của lô hiện tại
+/// vẫn được ghi, rồi trả `.cancelled`.
 actor ScanCoordinator {
     private let library: PhotoLibraryService
     private let store: IndexStore
     private let config: ScanConfig
     private var isRunning = false
+    private static let log = Logger(subsystem: "com.hatvott.photocleaner", category: "scan")
 
     init(library: PhotoLibraryService, store: IndexStore, config: ScanConfig) {
         self.library = library
@@ -76,8 +128,15 @@ actor ScanCoordinator {
         self.config = config
     }
 
+    /// Số liệu hiện tại từ chỉ mục, không quét gì.
+    func snapshot(phase: ScanProgress.Phase = .idle) -> ScanProgress {
+        makeProgress(phase, nil)
+    }
+
     func run(mode: ScanMode, onProgress: @escaping @Sendable (ScanProgress) -> Void) async -> ScanProgress {
-        guard !isRunning else { return makeProgress(.failed, "Đang có lần quét khác") }
+        guard !isRunning else {
+            return ScanProgress(phase: .busy, message: String(localized: "Another scan is already running (it may be the background scan).", comment: "Thông báo: đang có lần quét khác"))
+        }
         isRunning = true
         defer { isRunning = false }
 
@@ -85,13 +144,14 @@ actor ScanCoordinator {
             try store.clearUnavailableFlags()
             emit(.preparing, nil, onProgress)
             guard try prepareIndex(mode: mode) else {
-                return emit(.skipped, "Chưa có lần quét đầy đủ, bỏ qua quét nền", onProgress)
+                return finish(.skipped, String(localized: "No full scan yet, so the background scan was skipped.", comment: "Quét nền bị bỏ qua"), onProgress)
             }
 
+            // 1. Ảnh.
             while true {
-                if Task.isCancelled { return emit(.cancelled, nil, onProgress) }
+                if Task.isCancelled { return finish(.cancelled, nil, onProgress) }
                 if isOverheated() {
-                    return emit(.pausedThermal, "Máy nóng, tạm dừng quét. Mở lại sau khi máy nguội", onProgress)
+                    return finish(.pausedThermal, String(localized: "The device is warm, so scanning paused. Open the app again once it has cooled down.", comment: "Quét tạm dừng vì máy nóng"), onProgress)
                 }
                 let ids = try store.pendingIds(algoVersion: config.algoVersion, limit: config.batchSize * 2)
                 if ids.isEmpty { break }
@@ -103,35 +163,34 @@ actor ScanCoordinator {
                 library.stopCaching(ids: current)
 
                 var analyses: [AnalysisRecord] = []
-                var unavailable: [String] = []
+                var unavailable: [UnavailableAsset] = []
                 for outcome in outcomes {
                     switch outcome {
                     case .analyzed(let record): analyses.append(record)
-                    case .unavailable(let id): unavailable.append(id)
+                    case .unavailable(let u): unavailable.append(u)
+                    case .cancelled: break
                     }
                 }
-                // Lô bị hủy giữa chừng: ảnh không có kết quả chưa được ghi, sẽ quét lại lần sau.
-                if analyses.isEmpty && unavailable.isEmpty && Task.isCancelled {
-                    return emit(.cancelled, nil, onProgress)
-                }
+                // Luôn ghi phần đã có, kể cả khi đang bị hủy: không mất công đã làm.
                 try store.saveBatch(analyses: analyses, unavailable: unavailable, algoVersion: config.algoVersion)
                 emit(.analyzing, nil, onProgress)
             }
-            return emit(.finished, nil, onProgress)
+
+            // 2. Dung lượng video.
+            if try await sizeVideos(onProgress) == false {
+                return finish(.cancelled, nil, onProgress)
+            }
+            return finish(.finished, nil, onProgress)
         } catch {
-            return emit(.failed, error.localizedDescription, onProgress)
+            return finish(.failed, error.localizedDescription, onProgress)
         }
     }
 
     // MARK: - Tiến độ
 
     private func makeProgress(_ phase: ScanProgress.Phase, _ message: String?) -> ScanProgress {
-        let counts = (try? store.counts(algoVersion: config.algoVersion))
-            ?? IndexCounts(total: 0, analyzed: 0, unavailable: 0)
-        return ScanProgress(
-            phase: phase, total: counts.total, analyzed: counts.analyzed,
-            unavailable: counts.unavailable, message: message
-        )
+        let counts = (try? store.counts(algoVersion: config.algoVersion)) ?? IndexCounts()
+        return ScanProgress(phase: phase, counts: counts, message: message)
     }
 
     @discardableResult
@@ -141,6 +200,14 @@ actor ScanCoordinator {
         let progress = makeProgress(phase, message)
         onProgress(progress)
         return progress
+    }
+
+    /// Kết thúc lần chạy: ghi kết quả vào chỉ mục (để UI biết lần quét gần nhất) rồi báo.
+    private func finish(
+        _ phase: ScanProgress.Phase, _ message: String?, _ onProgress: @Sendable (ScanProgress) -> Void
+    ) -> ScanProgress {
+        try? store.markRunFinished(result: String(describing: phase))
+        return emit(phase, message, onProgress)
     }
 
     // MARK: - Nhiệt, đồng thời
@@ -156,7 +223,7 @@ actor ScanCoordinator {
     }
 
     private func analyzeBatch(_ ids: [String]) async -> [AssetAnalyzer.Outcome] {
-        let analyzer = AssetAnalyzer(library: library, blurGrid: config.blurGrid)
+        let analyzer = AssetAnalyzer(library: library, blurGrid: config.blurGrid, blurSide: config.blurSide)
         let limit = allowedConcurrency()
         return await withTaskGroup(of: AssetAnalyzer.Outcome.self) { group -> [AssetAnalyzer.Outcome] in
             var iterator = ids.makeIterator()
@@ -169,6 +236,7 @@ actor ScanCoordinator {
             results.reserveCapacity(ids.count)
             while let outcome = await group.next() {
                 results.append(outcome)
+                // Bị hủy: không bắt đầu ảnh mới; các request đang chờ tự hủy qua withTaskCancellationHandler.
                 if Task.isCancelled { continue }
                 if let id = iterator.next() {
                     group.addTask { await analyzer.analyze(id) }
@@ -178,34 +246,70 @@ actor ScanCoordinator {
         }
     }
 
+    // MARK: - Dung lượng video
+
+    /// Trả false nếu bị hủy giữa chừng. Video không đọc được dung lượng thì ước tính (đánh dấu không chính xác).
+    private func sizeVideos(_ onProgress: @Sendable (ScanProgress) -> Void) async throws -> Bool {
+        while true {
+            if Task.isCancelled { return false }
+            let pending = try store.videosNeedingSize(limit: config.videoSizeBatch)
+            if pending.isEmpty { return true }
+            emit(.sizingVideos, nil, onProgress)
+            var records: [SizeRecord] = []
+            for video in pending {
+                if Task.isCancelled { break }
+                if let bytes = await library.videoFileSize(localIdentifier: video.id) {
+                    records.append(SizeRecord(id: video.id, bytes: bytes, isExact: true))
+                } else {
+                    let estimate = SizeEstimator.videoBytes(
+                        duration: video.duration ?? 0, pixelWidth: video.width, pixelHeight: video.height
+                    )
+                    records.append(SizeRecord(id: video.id, bytes: estimate, isExact: false))
+                }
+            }
+            try store.saveSizes(records)
+        }
+    }
+
     // MARK: - Chuẩn bị chỉ mục (đầy đủ hoặc tăng dần)
 
-    /// Trả false nếu bị bỏ qua (chế độ nền chưa có lần quét đầy đủ).
+    /// Trả false nếu bị bỏ qua (chế độ nền chưa có lần quét đầy đủ hoặc token hết hạn).
     private func prepareIndex(mode: ScanMode) throws -> Bool {
         // Lấy token TRƯỚC khi liệt kê để không sót thay đổi xảy ra trong lúc quét.
         let newTokenData = Self.archiveToken(PHPhotoLibrary.shared().currentChangeToken)
 
         if let storedData = try store.changeToken(), let stored = Self.unarchiveToken(storedData) {
-            if let delta = incrementalDelta(since: stored) {
-                let metas = library.fetchMetas(localIdentifiers: Array(delta.changed))
-                try store.syncMetadata(metas, removeMissing: false)
-                try store.deleteAssets(ids: Array(delta.deleted))
-                try store.saveChangeToken(newTokenData)
+            switch fetchChanges(since: stored) {
+            case .delta(let changed, let deleted):
+                let metas = library.fetchMetas(localIdentifiers: Array(changed))
+                // Id có thay đổi nhưng không còn thấy được (đã xóa, hoặc bị bỏ khỏi vùng Limited) thì gỡ khỏi chỉ mục.
+                let visible = Set(metas.map { $0.localIdentifier })
+                let gone = deleted.union(changed.subtracting(visible))
+                try store.applyDelta(changed: metas, deleted: Array(gone), token: newTokenData)
                 return true
+            case .mustRelist(let reason):
+                Self.log.info("Quét lại đầy đủ vì: \(reason, privacy: .public)")
             }
-            // Token hết hạn hoặc lỗi: rơi xuống quét đầy đủ theo localIdentifier + modificationDate.
         }
         if mode == .incrementalOnly { return false }
 
-        let metas = library.fetchAllImageMetas()
-        try store.syncMetadata(metas, removeMissing: true)
-        try store.saveChangeToken(newTokenData)
+        let metas = library.fetchAllMetas()
+        try store.applyFullListing(metas, token: newTokenData)
         return true
     }
 
+    private enum ChangeFetch {
+        case delta(changed: Set<String>, deleted: Set<String>)
+        /// Token hết hạn hoặc không đọc được thay đổi: phải liệt kê lại toàn bộ.
+        case mustRelist(String)
+    }
+
     /// TODO(Mac): kiểm chữ ký fetchPersistentChanges(since:) / changeDetails(for:) và các lỗi
-    /// persistentChangeTokenExpired / persistentChangeDetailsUnavailable. Mọi lỗi đều coi là cần quét đầy đủ.
-    private func incrementalDelta(since token: PHPersistentChangeToken) -> (changed: Set<String>, deleted: Set<String>)? {
+    /// PHPhotosError.persistentChangeTokenExpired / .persistentChangeDetailsUnavailable.
+    /// TODO(Mac): kiểm `for change in result` biên dịch được (PHPersistentChangeFetchResult theo NSFastEnumeration?);
+    /// nếu không thì dùng result.enumerateChanges.
+    /// Mọi lỗi đều coi là cần liệt kê lại (an toàn, chỉ tốn thời gian).
+    private func fetchChanges(since token: PHPersistentChangeToken) -> ChangeFetch {
         do {
             let result = try PHPhotoLibrary.shared().fetchPersistentChanges(since: token)
             var changed = Set<String>()
@@ -217,9 +321,12 @@ actor ScanCoordinator {
                 deleted.formUnion(details.deletedLocalIdentifiers)
             }
             changed.subtract(deleted)
-            return (changed, deleted)
+            return .delta(changed: changed, deleted: deleted)
         } catch {
-            return nil
+            if let photosError = error as? PHPhotosError, photosError.code == .persistentChangeTokenExpired {
+                return .mustRelist("token hết hạn")
+            }
+            return .mustRelist("lỗi đọc thay đổi: \(error.localizedDescription)")
         }
     }
 

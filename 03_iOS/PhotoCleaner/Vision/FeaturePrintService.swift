@@ -1,6 +1,8 @@
 import Foundation
 import Vision
 import CoreGraphics
+import ImageIO
+import PhotoCleanerCore
 
 /// Dữ liệu feature print đã lưu: bản archive của VNFeaturePrintObservation + thông tin mô tả.
 struct FeaturePrintData: Sendable {
@@ -24,6 +26,7 @@ final class FeaturePrintService: @unchecked Sendable {
     private let library: PhotoLibraryService
     private let store: IndexStore
     private let lock = NSLock()
+    /// Khóa "id" cho hướng gốc, "id#k" cho ảnh xoay k lần 90 độ thuận chiều kim đồng hồ (chỉ trong RAM, không lưu DB).
     private var cache: [String: VNFeaturePrintObservation] = [:]
 
     init(library: PhotoLibraryService, store: IndexStore) {
@@ -70,6 +73,37 @@ final class FeaturePrintService: @unchecked Sendable {
         }
     }
 
+    /// Tính feature print cho ảnh xoay (chỉ các cặp khớp nhờ xoay, thường rất ít). Không ghi DB.
+    /// Hướng xoay do Vision thực hiện qua `orientation`, không phải ta vẽ lại ảnh.
+    func prepareRotated(_ refs: Set<RotatedRef>) async {
+        for ref in refs where ref.quarterTurns > 0 && ref.quarterTurns < 4 {
+            if Task.isCancelled { return }
+            let key = Self.key(ref.id, ref.quarterTurns)
+            if cachedObservation(key) != nil { continue }
+            guard let image = await library.loadThumbnail(localIdentifier: ref.id) else { continue }
+            let observation = autoreleasepool { () -> VNFeaturePrintObservation? in
+                try? Self.makeObservation(from: image, orientation: Self.orientation(forQuarterTurns: ref.quarterTurns))
+            }
+            if let observation { setCached(key, observation) }
+        }
+    }
+
+    static func key(_ id: String, _ quarterTurns: Int) -> String {
+        quarterTurns == 0 ? id : "\(id)#\(quarterTurns)"
+    }
+
+    /// Ảnh xoay k lần 90 độ thuận chiều kim đồng hồ ~ EXIF orientation: 1 -> .right, 2 -> .down, 3 -> .left
+    /// (".right" = 0th row ở bên phải, cần xoay 90 độ thuận chiều kim đồng hồ để hiển thị đúng).
+    /// TODO(Mac): kiểm hướng bằng 1 ảnh có chữ: feature print của ảnh A xoay thật 90 CW phải gần A khi dùng .left cho ảnh đó.
+    static func orientation(forQuarterTurns k: Int) -> CGImagePropertyOrientation {
+        switch ((k % 4) + 4) % 4 {
+        case 1: return .right
+        case 2: return .down
+        case 3: return .left
+        default: return .up
+        }
+    }
+
     private func compute(id: String) async -> (String, FeaturePrintData)? {
         guard let image = await library.loadThumbnail(localIdentifier: id) else { return nil }
         return autoreleasepool { () -> (String, FeaturePrintData)? in
@@ -89,9 +123,12 @@ final class FeaturePrintService: @unchecked Sendable {
 
     // MARK: - Khoảng cách
 
-    /// Khoảng cách giữa hai ảnh qua computeDistance. Nil nếu thiếu feature print hoặc lỗi.
-    func distance(_ a: String, _ b: String) -> Float? {
-        guard let oa = cachedObservation(a), let ob = cachedObservation(b) else { return nil }
+    /// Khoảng cách giữa hai ảnh qua computeDistance, với ảnh B xoay `quarterTurnsOfB` lần 90 độ.
+    /// Nil nếu thiếu feature print hoặc lỗi.
+    func distance(_ a: String, _ b: String, quarterTurnsOfB: Int = 0) -> Float? {
+        guard let oa = cachedObservation(a), let ob = cachedObservation(Self.key(b, quarterTurnsOfB)) else {
+            return nil
+        }
         var d: Float = 0
         do {
             try oa.computeDistance(&d, to: ob)
@@ -122,12 +159,14 @@ final class FeaturePrintService: @unchecked Sendable {
         lock.unlock()
     }
 
-    static func makeObservation(from image: CGImage) throws -> VNFeaturePrintObservation {
+    static func makeObservation(
+        from image: CGImage, orientation: CGImagePropertyOrientation = .up
+    ) throws -> VNFeaturePrintObservation {
         let request = VNGenerateImageFeaturePrintRequest()
         request.revision = revision
         // TODO(Mac): kiểm imageCropAndScaleOption mặc định (centerCrop) có làm lệch ảnh dọc/ngang; thử .scaleFill.
         // TODO(Mac): trên Simulator Vision có thể chạy CPU; kiểm kết quả giống thiết bị thật.
-        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        let handler = VNImageRequestHandler(cgImage: image, orientation: orientation, options: [:])
         try handler.perform([request])
         guard let observation = request.results?.first as? VNFeaturePrintObservation else {
             throw FeaturePrintError.noResult

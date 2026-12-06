@@ -5,3 +5,5 @@
 - 06/12/2026 — Git: project cá nhân dùng tài khoản hatvott, dự án OSP dùng hatvosp — tách tài sản cá nhân và công ty — Telegram
 - 06/12/2026 — Báo cáo chỉ .md, đặt ở 02_Bao_cao/; NOTES/TASKS/QUYET_DINH ở gốc — người dùng không chọn khác, theo phương án gợi ý — điều hành tự quyết
 - 06/12/2026 — Duyệt đề xuất kiến trúc iOS, bắt đầu triển khai phần làm được trên Windows (khung mã iOS, bộ công cụ đo) — người dùng nhắn "Triển đi" — Telegram ([[De_xuat_kien_truc_iOS_PhotoCleaner_20261206]])
+- 06/12/2026 — Dùng máy Mac sẵn có của chủ máy để build M0-b (không thuê Mac từ xa) — chủ máy báo có Mac — Telegram ([[Huong_dan_build_tren_Mac_20261206]])
+- 06/12/2026 — Hoàn thiện mã đủ tính năng trên Windows trước, test trên Mac một lần sau; chọn theo gợi ý: CI macOS trên repo riêng tư hatvott, miễn phí 50 ảnh/ngày + mua một lần không quảng cáo, tên hiển thị ECleanup AI — người dùng duyệt phương án — Telegram ([[PA_20261206_1904]])

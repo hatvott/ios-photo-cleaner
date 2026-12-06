@@ -1,20 +1,27 @@
 {
-  "algorithmVersion": 1,
+  "algorithmVersion": 2,
   "status": "TAM_CHO_DO_M1",
   "thumbnailLongSide": 512,
   "phashCandidateMaxHamming": 15,
+  "phashVariantMaxHamming": 12,
+  "matchRotations": true,
+  "matchCroppedBorders": true,
   "duplicateMaxDistance": 0.4,
-  "duplicateAutoSelectMaxDistance": 0.25,
   "similarWindowSeconds": 120,
   "similarMaxDistance": 0.8,
-  "blurCandidateBelow": 150,
-  "blurAutoSelectBelow": 60,
+  "blurNormalizedSide": 128,
+  "blurCandidateBelow": 250,
   "minContrast": 12,
   "blurGrid": 3,
+  "borderlineMargin": 0.25,
+  "largeVideoMinBytes": 52428800,
+  "oldScreenshotDays": 30,
   "autoSelect": {
     "duplicate": true,
     "similar": false,
     "blurry": true,
-    "screenshot": true
+    "screenshot": false,
+    "oldScreenshot": true,
+    "largeVideo": false
   }
 }

@@ -12,14 +12,80 @@ public enum PerceptualHash {
     public static func compute(gray: [UInt8], width: Int, height: Int) -> UInt64? {
         guard width > 0, height > 0, gray.count >= width * height else { return nil }
         let small = resizeBox(gray: gray, width: width, height: height, toSide: resizeSide)
+        return hash(ofMatrix: small)
+    }
+
+    /// Hash từ ma trận 32x32 đã thu nhỏ.
+    static func hash(ofMatrix small: [Double]) -> UInt64 {
         let coeffs = dctLowFrequency(small, side: resizeSide, keep: lowFreqSide)
         let acSorted = coeffs.dropFirst().sorted()
         let median = acSorted[acSorted.count / 2]
-        var hash: UInt64 = 0
+        var bits: UInt64 = 0
         for i in 1..<coeffs.count where coeffs[i] > median {
-            hash |= UInt64(1) << UInt64(i)
+            bits |= UInt64(1) << UInt64(i)
         }
-        return hash
+        return bits
+    }
+
+    // MARK: - Biến thể: xoay 90/180/270 và viền cắt
+
+    /// Hash của ảnh gốc, của ảnh xoay thuận chiều kim đồng hồ 90/180/270 độ, và của vùng giữa ảnh (bỏ viền).
+    public struct Variants: Sendable, Equatable {
+        public let base: UInt64
+        /// `rotated[k - 1]` là hash của ảnh xoay k lần 90 độ theo chiều kim đồng hồ (k = 1...3).
+        public let rotated: [UInt64]
+        /// Hash của vùng giữa ảnh sau khi bỏ `cropInsetFraction` mỗi cạnh; nil nếu ảnh quá nhỏ.
+        public let crop: UInt64?
+    }
+
+    /// Phần viền bỏ ở MỖI cạnh khi tính `crop` (0,10 = giữ 80% mỗi chiều). GIẢ ĐỊNH, chưa đo trên ảnh cắt thật.
+    public static let cropInsetFraction = 0.10
+
+    /// Tính hash gốc + 3 hướng xoay + hash vùng giữa trong 1 lần.
+    /// Hướng xoay tính trên ma trận 32x32 đã thu nhỏ (rẻ: 1 lần resize, 4 lần DCT 8x8 tần số thấp),
+    /// nên với ảnh vuông chia hết cho 32 kết quả trùng đúng hash của ảnh xoay thật.
+    public static func computeVariants(gray: [UInt8], width: Int, height: Int) -> Variants? {
+        guard width > 0, height > 0, gray.count >= width * height else { return nil }
+        let small = resizeBox(gray: gray, width: width, height: height, toSide: resizeSide)
+        var matrix = small
+        var hashes: [UInt64] = []
+        for _ in 0..<4 {
+            hashes.append(hash(ofMatrix: matrix))
+            matrix = rotateClockwise(matrix, side: resizeSide)
+        }
+        return Variants(
+            base: hashes[0],
+            rotated: Array(hashes[1...3]),
+            crop: computeCrop(gray: gray, width: width, height: height)
+        )
+    }
+
+    /// Hash của vùng giữa ảnh. Vùng cắt tính bằng số nguyên: inset = Int(cạnh * cropInsetFraction).
+    public static func computeCrop(gray: [UInt8], width: Int, height: Int) -> UInt64? {
+        guard width > 0, height > 0, gray.count >= width * height else { return nil }
+        let ix = Int(Double(width) * cropInsetFraction)
+        let iy = Int(Double(height) * cropInsetFraction)
+        let w = width - 2 * ix
+        let h = height - 2 * iy
+        // Vùng cắt nhỏ hơn lưới 32 thì hash không còn ý nghĩa.
+        guard w >= resizeSide, h >= resizeSide else { return nil }
+        var sub = [UInt8](repeating: 0, count: w * h)
+        for y in 0..<h {
+            let src = (y + iy) * width + ix
+            for x in 0..<w { sub[y * w + x] = gray[src + x] }
+        }
+        return compute(gray: sub, width: w, height: h)
+    }
+
+    /// Xoay ma trận vuông 90 độ theo chiều kim đồng hồ: new[y][x] = old[n-1-x][y].
+    static func rotateClockwise(_ m: [Double], side n: Int) -> [Double] {
+        var out = [Double](repeating: 0, count: n * n)
+        for y in 0..<n {
+            for x in 0..<n {
+                out[y * n + x] = m[(n - 1 - x) * n + y]
+            }
+        }
+        return out
     }
 
     /// Khoảng cách Hamming giữa hai hash.

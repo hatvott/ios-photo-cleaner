@@ -21,3 +21,6 @@ __pycache__/
 Thumbs.db
 inbox/
 .claude/settings.local.json
+
+# Gói gửi qua Telegram
+output/

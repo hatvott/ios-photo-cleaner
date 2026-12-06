@@ -1,113 +1,636 @@
 import SwiftUI
 import UIKit
 import Photos
+import PhotoCleanerCore
 
+// MARK: - Model cho UI
+
+/// Độ phủ quét: đủ để UI hiển thị "đã quét X/Y ảnh, Z ảnh chỉ có trên iCloud, quyền Limited N ảnh".
+struct ScanCoverage: Equatable, Sendable {
+    var authState: LibraryAuthState = .notDetermined
+    /// Số ảnh app thấy được (với quyền Limited là số ảnh được cấp quyền).
+    var totalImages: Int = 0
+    /// Ảnh đã có kết quả phân tích.
+    var scannedImages: Int = 0
+    /// Ảnh chỉ nằm trên iCloud, không có thumbnail khi tắt mạng (chưa được quét).
+    var inCloudOnly: Int = 0
+    /// Ảnh không đọc được vì lý do khác.
+    var unreadable: Int = 0
+    var videos: Int = 0
+    var videosSized: Int = 0
+
+    var isLimited: Bool { authState == .limited }
+    /// Số ảnh + video người dùng đã cấp quyền (chỉ có nghĩa khi Limited).
+    var limitedGrantedCount: Int? { isLimited ? totalImages + videos : nil }
+    /// Ảnh đã xử lý xong (có kết quả hoặc đã biết là không đọc được), 0...1. Dùng cho thanh tiến độ.
+    var processedFraction: Double {
+        totalImages > 0 ? min(1, Double(scannedImages + inCloudOnly + unreadable) / Double(totalImages)) : 0
+    }
+    /// Ảnh đã thật sự được quét, 0...1. Dùng cho dòng "độ phủ".
+    var scannedFraction: Double {
+        totalImages > 0 ? min(1, Double(scannedImages) / Double(totalImages)) : 0
+    }
+    /// Số ảnh chưa được xử lý (còn phải quét).
+    var remainingImages: Int { max(0, totalImages - scannedImages - inCloudOnly - unreadable) }
+    var isComplete: Bool { totalImages > 0 && remainingImages == 0 }
+    /// Số ảnh KHÔNG được quét dù quét xong (iCloud + lỗi): kết quả thiếu những ảnh này.
+    var notScannable: Int { inCloudOnly + unreadable }
+
+    init() {}
+
+    init(counts: IndexCounts, authState: LibraryAuthState) {
+        self.authState = authState
+        totalImages = counts.images
+        scannedImages = counts.analyzed
+        inCloudOnly = counts.inCloud
+        unreadable = counts.unreadable
+        videos = counts.videos
+        videosSized = counts.videosSized
+    }
+}
+
+/// Dung lượng một mục. `isExact` false nghĩa là ước tính (theo pixel/thời lượng).
+struct SizeInfo: Equatable, Sendable {
+    var bytes: Int64
+    var isExact: Bool
+}
+
+struct SectionSummary: Equatable, Sendable {
+    let kind: CleanupKind
+    let groupCount: Int
+    let itemCount: Int
+    /// Dung lượng có thể giải phóng nếu xóa mọi mục trừ ảnh giữ.
+    let reclaimableBytes: Int64
+    let reclaimableIsEstimated: Bool
+    let selectedCount: Int
+    let selectedBytes: Int64
+    let selectedIsEstimated: Bool
+}
+
+struct SelectionSummary: Equatable, Sendable {
+    var count: Int
+    var bytes: Int64
+    /// True nếu ít nhất một mục chưa biết dung lượng đúng.
+    var isEstimated: Bool
+}
+
+/// Kết quả một lần xóa.
+struct DeletionOutcome: Equatable, Sendable {
+    /// Số ảnh/video đã xóa (0 nếu người dùng bấm hủy ở hộp thoại hệ thống hoặc lỗi).
+    var deletedCount: Int = 0
+    /// Tổng dung lượng các mục đã xóa.
+    var freedBytes: Int64 = 0
+    var freedBytesIsEstimated: Bool = false
+    var cancelledByUser: Bool = false
+    var errorMessage: String?
+    /// Mục xóa nằm trong "Đã xóa gần đây" 30 ngày: dung lượng chỉ thật sự trả lại cho máy khi album đó được dọn.
+    /// UI nên nói rõ điều này.
+    var spaceReleasedAfterRecentlyDeletedPurged: Bool = true
+}
+
+/// Cài đặt phát hiện do người dùng chỉnh (lưu UserDefaults). Giá trị mặc định lấy từ `thresholds.json`.
+/// Mọi mốc trong danh sách lựa chọn là GIẢ ĐỊNH, chưa kiểm với người dùng.
+struct DetectionPreferences: Equatable, Sendable {
+    var largeVideoMinMB: Int
+    var oldScreenshotDays: Int
+
+    static let largeVideoOptionsMB = [25, 50, 100, 250, 500]
+    static let oldScreenshotOptionsDays = [7, 14, 30, 60, 90]
+
+    init(largeVideoMinMB: Int, oldScreenshotDays: Int) {
+        self.largeVideoMinMB = largeVideoMinMB
+        self.oldScreenshotDays = oldScreenshotDays
+    }
+
+    /// Mặc định theo ngưỡng trong file cấu hình (video kẹp sàn 25 MiB).
+    init(defaults t: Thresholds) {
+        self.init(
+            largeVideoMinMB: Int(t.effectiveLargeVideoMinBytes / 1_048_576),
+            oldScreenshotDays: max(1, Int(t.oldScreenshotDays.rounded()))
+        )
+    }
+
+    var overrides: DetectionOverrides {
+        DetectionOverrides(
+            largeVideoMinBytes: Int64(max(largeVideoMinMB, 25)) * 1_048_576,
+            oldScreenshotDays: Double(max(oldScreenshotDays, 1))
+        )
+    }
+}
+
+enum SelectionScope {
+    /// Đúng các mục được tick mặc định (đã loại vùng biên, ảnh yêu thích, ảnh giữ).
+    case suggested
+    /// Mọi mục trừ ảnh giữ (ở bất kỳ nhóm nào) và ảnh yêu thích; kể cả vùng biên.
+    case allExceptKeepers
+}
+
+// MARK: - ViewModel
+
+/// API duy nhất cho UI: quyền, quét, độ phủ, kết quả theo loại, chọn, xóa.
+/// Mọi thuộc tính @Published chỉ đọc từ UI; đổi trạng thái qua các hàm.
 @MainActor
 final class AppViewModel: ObservableObject {
-    @Published var authState: LibraryAuthState
-    @Published var progress = ScanProgress()
-    @Published var isScanning = false
-    @Published var result: DetectionResult?
-    @Published var isDetecting = false
-    @Published var selected: Set<String> = []
+    // Quyền
+    @Published private(set) var authState: LibraryAuthState
+
+    // Quét
+    @Published private(set) var progress = ScanProgress()
+    @Published private(set) var isScanning = false
+    @Published private(set) var coverage = ScanCoverage()
+    /// Ngày lần quét đầy đủ gần nhất (nil nếu chưa từng).
+    @Published private(set) var lastFullScanDate: Date?
+    /// Đã liệt kê thư viện và còn ảnh chưa quét (quét dở, hoặc ảnh mới): nút nên là "Quét tiếp".
+    @Published private(set) var canResumeScan = false
+
+    // Kết quả
+    @Published private(set) var result: DetectionResult?
+    @Published private(set) var isDetecting = false
+    /// Dung lượng đã tinh chỉnh (số đúng) theo id, ghi đè lên ước tính trong CleanupItem.
+    @Published private(set) var exactSizes: [String: Int64] = [:]
+
+    // Chọn
+    @Published private(set) var selected: Set<String> = []
+
+    // Cài đặt phát hiện
+    @Published private(set) var preferences: DetectionPreferences
+
+    // Xóa và lỗi
+    @Published private(set) var lastDeletion: DeletionOutcome?
     @Published var errorMessage: String?
 
     let env: AppEnvironment
     private var scanTask: Task<Void, Never>?
+    private var refineTask: Task<Void, Never>?
+    private var pausedByBackground = false
+    private var backgroundGrace: UIBackgroundTaskIdentifier = .invalid
+    /// Tra nhanh mục theo id (lấy từ kết quả).
+    private var itemIndex: [String: CleanupItem] = [:]
+    /// Số ảnh tinh chỉnh dung lượng tối đa mỗi lần dựng kết quả (đọc cả tệp nên chậm). GIẢ ĐỊNH, chưa đo.
+    private let maxRefinedItems = 1500
+    private let defaults: UserDefaults
+    /// Có yêu cầu dựng lại kết quả đến khi đang dựng dở (đổi cài đặt liên tiếp).
+    private var reloadRequested = false
 
-    init(env: AppEnvironment) {
+    private enum PrefKey {
+        static let largeVideoMB = "prefs.largeVideoMinMB"
+        static let oldScreenshotDays = "prefs.oldScreenshotDays"
+    }
+
+    init(env: AppEnvironment, defaults: UserDefaults = .standard) {
         self.env = env
+        self.defaults = defaults
         self.authState = PhotoLibraryService.currentAuthState()
+        var prefs = DetectionPreferences(defaults: env.thresholds)
+        if let mb = defaults.object(forKey: PrefKey.largeVideoMB) as? Int, mb >= 25 { prefs.largeVideoMinMB = mb }
+        if let days = defaults.object(forKey: PrefKey.oldScreenshotDays) as? Int, days >= 1 { prefs.oldScreenshotDays = days }
+        self.preferences = prefs
+        reloadCoverageFromStore()
     }
 
     var library: PhotoLibraryService { env.library }
     var hasAccess: Bool { authState == .authorized || authState == .limited }
+    var isLimited: Bool { authState == .limited }
 
     // MARK: - Quyền
 
     func requestPermission() async {
         authState = await PhotoLibraryService.requestAuthorization()
+        coverage.authState = authState
     }
 
     func refreshAuthState() {
-        authState = PhotoLibraryService.currentAuthState()
+        let newState = PhotoLibraryService.currentAuthState()
+        authState = newState
+        coverage.authState = newState
+    }
+
+    /// Mở bộ chọn ảnh hệ thống khi quyền là .limited. Khi đóng, buộc liệt kê lại thư viện (vùng được cấp đã đổi) và quét.
+    func presentLimitedPicker() {
+        guard let root = Self.topViewController() else { return }
+        // TODO(Mac): kiểm chữ ký presentLimitedLibraryPicker(from:completionHandler:) (iOS 15+) và hành vi khi người dùng không đổi gì.
+        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: root) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                try? self.env.store.invalidateChangeToken()
+                self.refreshAuthState()
+                self.startScan()
+            }
+        }
     }
 
     // MARK: - Quét
 
+    /// Quét hoặc quét tiếp (tiến độ lưu trong chỉ mục, không quét lại ảnh đã có kết quả cùng algorithmVersion).
     func startScan() {
         guard !isScanning, hasAccess else { return }
         isScanning = true
+        pausedByBackground = false
         errorMessage = nil
+        let hadResult = result != nil
+        let scannedBefore = coverage.scannedImages
         // Giữ màn hình sáng trong lúc quét foreground.
         UIApplication.shared.isIdleTimerDisabled = true
         scanTask = Task { [weak self] in
             guard let self else { return }
             let outcome = await self.env.coordinator.run(mode: .full) { [weak self] p in
-                Task { @MainActor in self?.progress = p }
+                Task { @MainActor in self?.applyProgress(p) }
             }
-            self.progress = outcome
-            self.isScanning = false
-            UIApplication.shared.isIdleTimerDisabled = false
-            if outcome.phase == .finished {
-                await self.loadResults()
-            } else if outcome.phase == .failed {
-                self.errorMessage = outcome.message
-            }
+            await self.finishScan(outcome, hadResult: hadResult, scannedBefore: scannedBefore)
         }
     }
 
+    /// Dừng quét. Phần đã quét được giữ, bấm `startScan` để quét tiếp.
     func cancelScan() {
         scanTask?.cancel()
     }
 
-    func loadResults() async {
-        isDetecting = true
-        defer { isDetecting = false }
-        do {
-            let detected = try await env.detection.detect()
-            result = detected
-            selected = detected.preselectedIds
-        } catch {
-            errorMessage = error.localizedDescription
+    /// Gọi từ RootView khi scenePhase đổi. Vào nền: tạm dừng an toàn và đặt lịch quét bù. Về lại: tự tiếp tục.
+    func scenePhaseChanged(_ phase: ScenePhase) {
+        switch phase {
+        case .background:
+            BackgroundScan.schedule()
+            refineTask?.cancel()
+            if isScanning { pauseForBackground() }
+        case .active:
+            refreshAuthState()
+            if pausedByBackground {
+                startScan()
+            } else if hasAccess, !isScanning, lastFullScanDate != nil {
+                // Quét tăng dần nhẹ để bắt ảnh mới chụp khi app đang ở nền.
+                startScan()
+            }
+        default:
+            break
         }
     }
 
-    // MARK: - Chọn và xóa
+    private func pauseForBackground() {
+        pausedByBackground = true
+        // Xin thêm ít thời gian để ghi lô đang chạy trước khi hệ thống treo app.
+        backgroundGrace = UIApplication.shared.beginBackgroundTask(withName: "scan-flush") { [weak self] in
+            Task { @MainActor in self?.endBackgroundGrace() }
+        }
+        scanTask?.cancel()
+    }
 
-    func binding(for id: String) -> Binding<Bool> {
-        Binding(
-            get: { self.selected.contains(id) },
-            set: { isOn in
-                if isOn { self.selected.insert(id) } else { self.selected.remove(id) }
-            }
+    private func endBackgroundGrace() {
+        guard backgroundGrace != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundGrace)
+        backgroundGrace = .invalid
+    }
+
+    private func applyProgress(_ p: ScanProgress) {
+        // Bỏ qua tiến độ đến muộn sau khi lần quét đã kết thúc.
+        guard isScanning else { return }
+        progress = p
+        coverage = ScanCoverage(
+            counts: IndexCounts(
+                images: p.total, analyzed: p.analyzed, inCloud: p.inCloud, unreadable: p.unreadable,
+                videos: p.videos, videosSized: p.videosSized
+            ),
+            authState: authState
         )
     }
 
-    /// Xóa các ảnh đang chọn. Trả true nếu đã xóa.
-    func deleteSelected() async -> Bool {
-        let ids = Array(selected)
-        guard !ids.isEmpty else { return false }
-        do {
-            let done = try await env.library.deleteAssets(localIdentifiers: ids)
-            guard done else { return false }
-            try? env.store.deleteAssets(ids: ids)
-            result = result?.removing(ids: Set(ids))
-            selected.subtract(ids)
-            return true
-        } catch {
-            errorMessage = error.localizedDescription
-            return false
+    private func finishScan(_ outcome: ScanProgress, hadResult: Bool, scannedBefore: Int) async {
+        isScanning = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        var shown = outcome
+        if outcome.phase == .cancelled && pausedByBackground { shown.phase = .pausedBackground }
+        progress = shown
+        reloadCoverageFromStore()
+        endBackgroundGrace()
+
+        switch outcome.phase {
+        case .finished:
+            // Dựng lại kết quả khi chưa có, hoặc khi có ảnh mới được quét. Không dựng lại nếu không có gì đổi.
+            if !hadResult || coverage.scannedImages != scannedBefore { await loadResults() }
+        case .failed:
+            errorMessage = outcome.message
+        case .busy:
+            errorMessage = outcome.message
+        default:
+            break
         }
     }
 
-    // MARK: - Limited Access
-
-    /// Mở bộ chọn ảnh của hệ thống khi quyền là .limited.
-    func presentLimitedPicker() {
-        guard let root = Self.topViewController() else { return }
-        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: root)
+    private func reloadCoverageFromStore() {
+        let counts = (try? env.store.counts(algoVersion: env.thresholds.algorithmVersion)) ?? IndexCounts()
+        coverage = ScanCoverage(counts: counts, authState: authState)
+        let state = try? env.store.scanState()
+        lastFullScanDate = state?.fullListingAt
+        canResumeScan = state?.fullListingAt != nil && coverage.remainingImages > 0
     }
+
+    // MARK: - Kết quả
+
+    var sections: [CleanupSection] { result?.sections ?? [] }
+
+    func section(_ kind: CleanupKind) -> CleanupSection? {
+        result?.sections.first { $0.kind == kind }
+    }
+
+    /// Dựng nhóm từ chỉ mục (không quét lại ảnh). Gọi tự động sau khi quét xong.
+    func loadResults() async {
+        guard !isDetecting else { reloadRequested = true; return }
+        isDetecting = true
+        defer { isDetecting = false }
+        do {
+            let detected = try await env.detection.detect(overrides: preferences.overrides)
+            result = detected
+            rebuildIndex()
+            selected = detected.preselectedIds
+            exactSizes = [:]
+            startRefiningSizes()
+        } catch is CancellationError {
+            // Bị hủy khi vào nền: giữ kết quả cũ.
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        if reloadRequested {
+            reloadRequested = false
+            isDetecting = false
+            await loadResults()
+        }
+    }
+
+    /// Đổi ngưỡng video lớn (MB, tối thiểu 25). Dựng lại kết quả nếu đã có; lựa chọn của người dùng về mặc định gợi ý.
+    func setLargeVideoMinMB(_ mb: Int) {
+        let value = max(25, mb)
+        guard value != preferences.largeVideoMinMB else { return }
+        preferences.largeVideoMinMB = value
+        defaults.set(value, forKey: PrefKey.largeVideoMB)
+        reloadResultsIfPresent()
+    }
+
+    /// Đổi tuổi (ngày) để ảnh chụp màn hình vào nhóm "cũ" (tối thiểu 1).
+    func setOldScreenshotDays(_ days: Int) {
+        let value = max(1, days)
+        guard value != preferences.oldScreenshotDays else { return }
+        preferences.oldScreenshotDays = value
+        defaults.set(value, forKey: PrefKey.oldScreenshotDays)
+        reloadResultsIfPresent()
+    }
+
+    private func reloadResultsIfPresent() {
+        guard result != nil else { return }
+        Task { await loadResults() }
+    }
+
+    /// Xóa chỉ mục và kết quả để quét lại từ đầu. Không đụng tới ảnh trong thư viện. Bỏ qua khi đang quét/dựng nhóm.
+    func resetIndex() {
+        guard !isScanning, !isDetecting else { return }
+        do {
+            try env.store.resetAll()
+        } catch {
+            errorMessage = error.localizedDescription
+            return
+        }
+        resetResults()
+    }
+
+    /// Bỏ kết quả hiện có để quay về màn quét.
+    func resetResults() {
+        refineTask?.cancel()
+        result = nil
+        itemIndex = [:]
+        selected = []
+        exactSizes = [:]
+        progress = ScanProgress()
+        reloadCoverageFromStore()
+    }
+
+    private func rebuildIndex() {
+        var index: [String: CleanupItem] = [:]
+        for section in result?.sections ?? [] {
+            for group in section.groups {
+                for item in group.items where index[item.id] == nil { index[item.id] = item }
+            }
+        }
+        itemIndex = index
+    }
+
+    func item(id: String) -> CleanupItem? { itemIndex[id] }
+
+    // MARK: - Dung lượng
+
+    /// Dung lượng mới nhất của một mục: số đúng nếu đã tinh chỉnh, không thì ước tính.
+    func sizeInfo(for id: String) -> SizeInfo {
+        if let exact = exactSizes[id] { return SizeInfo(bytes: exact, isExact: true) }
+        guard let item = itemIndex[id] else { return SizeInfo(bytes: 0, isExact: false) }
+        return SizeInfo(bytes: item.byteSize, isExact: !item.sizeIsEstimated)
+    }
+
+    func summary(for kind: CleanupKind) -> SectionSummary {
+        let section = self.section(kind)
+        var reclaimable: Int64 = 0
+        var reclaimableEstimated = false
+        var selCount = 0
+        var selBytes: Int64 = 0
+        var selEstimated = false
+        for group in section?.groups ?? [] {
+            for item in group.items {
+                let size = sizeInfo(for: item.id)
+                if !item.isKeeper {
+                    reclaimable += size.bytes
+                    if !size.isExact { reclaimableEstimated = true }
+                }
+                if selected.contains(item.id) {
+                    selCount += 1
+                    selBytes += size.bytes
+                    if !size.isExact { selEstimated = true }
+                }
+            }
+        }
+        return SectionSummary(
+            kind: kind, groupCount: section?.groupCount ?? 0, itemCount: section?.itemCount ?? 0,
+            reclaimableBytes: reclaimable, reclaimableIsEstimated: reclaimableEstimated,
+            selectedCount: selCount, selectedBytes: selBytes, selectedIsEstimated: selEstimated
+        )
+    }
+
+    /// Tổng các mục đang chọn (mỗi id tính 1 lần dù nằm ở nhiều loại).
+    var selection: SelectionSummary {
+        var bytes: Int64 = 0
+        var estimated = false
+        for id in selected {
+            let size = sizeInfo(for: id)
+            bytes += size.bytes
+            if !size.isExact { estimated = true }
+        }
+        return SelectionSummary(count: selected.count, bytes: bytes, isEstimated: estimated)
+    }
+
+    /// Tinh chỉnh dung lượng ảnh (ước tính -> số đúng) trong nền: ưu tiên ảnh đang chọn, tối đa `maxRefinedItems`.
+    private func startRefiningSizes() {
+        refineTask?.cancel()
+        let candidates = itemIndex.values
+            .filter { $0.sizeIsEstimated && $0.kind != .largeVideo }
+            .sorted { a, b in
+                let sa = selected.contains(a.id), sb = selected.contains(b.id)
+                if sa != sb { return sa }
+                return a.byteSize > b.byteSize
+            }
+            .prefix(maxRefinedItems)
+            .map { $0.id }
+        guard !candidates.isEmpty else { return }
+        let refiner = env.sizeRefiner
+        refineTask = Task { [weak self] in
+            await refiner.refine(ids: Array(candidates)) { records in
+                await MainActor.run {
+                    guard let self else { return }
+                    for r in records { self.exactSizes[r.id] = r.bytes }
+                }
+            }
+        }
+    }
+
+    // MARK: - Chọn
+
+    func isSelected(_ id: String) -> Bool { selected.contains(id) }
+
+    func setSelected(_ id: String, _ isOn: Bool) {
+        if isOn { selected.insert(id) } else { selected.remove(id) }
+    }
+
+    func toggle(_ id: String) {
+        setSelected(id, !selected.contains(id))
+    }
+
+    func binding(for id: String) -> Binding<Bool> {
+        Binding(get: { self.selected.contains(id) }, set: { self.setSelected(id, $0) })
+    }
+
+    /// Chọn theo `scope` trong một loại (nil = mọi loại). Không bỏ chọn các mục đã chọn trước đó.
+    func select(_ scope: SelectionScope, in kind: CleanupKind? = nil) {
+        for section in result?.sections ?? [] where kind == nil || section.kind == kind {
+            for group in section.groups {
+                for item in group.items {
+                    switch scope {
+                    case .suggested: if item.preselected { selected.insert(item.id) }
+                    case .allExceptKeepers:
+                        // Không chọn ảnh giữ ở BẤT KỲ nhóm nào (ảnh mờ/chụp màn hình có thể là ảnh giữ của nhóm trùng:
+                        // reason == .keeperElsewhere, isKeeper chỉ đúng trong chính nhóm) và không chọn ảnh yêu thích.
+                        if !item.isKeeper, item.reason != .keeperElsewhere, !item.isFavorite { selected.insert(item.id) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Bỏ chọn trong một loại (nil = tất cả).
+    func deselectAll(in kind: CleanupKind? = nil) {
+        guard let kind else { selected = []; return }
+        for group in section(kind)?.groups ?? [] {
+            for item in group.items { selected.remove(item.id) }
+        }
+    }
+
+    /// Tổng dung lượng có thể giải phóng: mọi mục không phải ảnh giữ, mỗi id tính 1 lần, bỏ ảnh là ảnh giữ ở BẤT KỲ nhóm nào
+    /// (nên có thể nhỏ hơn tổng các loại cộng lại). `count` là số mục.
+    var totalReclaimable: SelectionSummary {
+        var keepers = Set<String>()
+        for section in result?.sections ?? [] {
+            for group in section.groups { for item in group.items where item.isKeeper { keepers.insert(item.id) } }
+        }
+        var seen = Set<String>()
+        var bytes: Int64 = 0
+        var estimated = false
+        for section in result?.sections ?? [] {
+            for group in section.groups {
+                for item in group.items where !keepers.contains(item.id) && seen.insert(item.id).inserted {
+                    let size = sizeInfo(for: item.id)
+                    bytes += size.bytes
+                    if !size.isExact { estimated = true }
+                }
+            }
+        }
+        return SelectionSummary(count: seen.count, bytes: bytes, isEstimated: estimated)
+    }
+
+    /// Các mục đang chọn theo thứ tự trong kết quả (mỗi id một lần): dùng cho lưới xem trước khi xóa.
+    var selectedItems: [CleanupItem] {
+        var seen = Set<String>()
+        var out: [CleanupItem] = []
+        for section in result?.sections ?? [] {
+            for group in section.groups {
+                for item in group.items where selected.contains(item.id) && seen.insert(item.id).inserted {
+                    out.append(item)
+                }
+            }
+        }
+        return out
+    }
+
+    /// Id các nhóm trùng/giống mà MỌI ảnh (kể cả ảnh giữ) đang được chọn xóa: UI nên cảnh báo trước khi xóa.
+    var fullySelectedGroupIds: [String] {
+        var ids: [String] = []
+        for section in result?.sections ?? [] where section.kind.isGrouped {
+            for group in section.groups where group.items.allSatisfy({ selected.contains($0.id) }) {
+                ids.append(group.id)
+            }
+        }
+        return ids
+    }
+
+    // MARK: - Xóa
+
+    /// Xóa các mục đang chọn qua PHAssetChangeRequest.deleteAssets (hệ thống tự hiện hộp thoại xác nhận).
+    /// Trả số mục và dung lượng đã xóa; `cancelledByUser` khi bấm hủy ở hộp thoại hệ thống.
+    @discardableResult
+    func deleteSelected() async -> DeletionOutcome {
+        await delete(ids: Array(selected))
+    }
+
+    /// Xóa đúng các `ids` (tập con của lựa chọn, vd khi hạn mức ngày chỉ cho xóa một phần). Mục không còn trong kết quả vẫn được xóa nếu id hợp lệ.
+    @discardableResult
+    func delete(ids requested: [String]) async -> DeletionOutcome {
+        var seen = Set<String>()
+        var ids = requested.filter { seen.insert($0).inserted }
+        // Chống xóa nhầm (review TODO 47): ảnh được đặt yêu thích SAU lần quét vẫn có thể đang được tick từ kết quả cũ.
+        // Đọc lại cờ yêu thích ngay trước khi xóa; ảnh nay là yêu thích mà kết quả quét chưa biết thì bỏ khỏi lần xóa và bỏ chọn.
+        let nowFavorite = env.library.currentFavoriteIdentifiers(in: ids)
+        let newlyFavorite = nowFavorite.filter { !(item(id: $0)?.isFavorite ?? false) }
+        if !newlyFavorite.isEmpty {
+            ids.removeAll { newlyFavorite.contains($0) }
+            selected.subtract(newlyFavorite)
+        }
+        var outcome = DeletionOutcome()
+        guard !ids.isEmpty else { return outcome }
+        var bytes: Int64 = 0
+        var estimated = false
+        for id in ids {
+            let size = sizeInfo(for: id)
+            bytes += size.bytes
+            if !size.isExact { estimated = true }
+        }
+        do {
+            let done = try await env.library.deleteAssets(localIdentifiers: ids)
+            guard done else {
+                outcome.cancelledByUser = true
+                lastDeletion = outcome
+                return outcome
+            }
+            try? env.store.deleteAssets(ids: ids)
+            let idSet = Set(ids)
+            result = result?.removing(ids: idSet)
+            rebuildIndex()
+            selected.subtract(idSet)
+            for id in ids { exactSizes[id] = nil }
+            reloadCoverageFromStore()
+            outcome.deletedCount = ids.count
+            outcome.freedBytes = bytes
+            outcome.freedBytesIsEstimated = estimated
+        } catch {
+            outcome.errorMessage = error.localizedDescription
+            errorMessage = error.localizedDescription
+        }
+        lastDeletion = outcome
+        return outcome
+    }
+
+    // MARK: - Nội bộ UI
 
     private static func topViewController() -> UIViewController? {
         let scene = UIApplication.shared.connectedScenes

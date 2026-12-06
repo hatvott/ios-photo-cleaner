@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "ECleanup AI";
+"CFBundleName" = "ECleanup AI";
+"NSPhotoLibraryUsageDescription" = "Ứng dụng cần truy cập thư viện ảnh để tìm ảnh trùng, ảnh mờ, ảnh chụp màn hình và xóa ảnh bạn chọn. Ảnh được xử lý ngay trên máy, không gửi đi đâu.";

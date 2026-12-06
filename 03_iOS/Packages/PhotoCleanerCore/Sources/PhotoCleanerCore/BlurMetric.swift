@@ -10,7 +10,7 @@ public struct BlurAnalysis: Equatable, Sendable {
 }
 
 /// Đo độ nét bằng phương sai Laplacian 3x3 [0 1 0; 1 -4 1; 0 1 0].
-/// Thang điểm phụ thuộc kích thước thumbnail: ngưỡng phải chốt trên cùng cỡ thumbnail (khởi đầu 512 px).
+/// `analyze` phụ thuộc kích thước ảnh đầu vào; dùng `analyzeNormalized` để có thang cố định 128x128.
 public enum BlurMetric {
     public static func analyze(gray: [UInt8], width: Int, height: Int, grid: Int = 3) -> BlurAnalysis? {
         guard width >= 3, height >= 3, grid >= 1, gray.count >= width * height else { return nil }
@@ -35,6 +35,22 @@ public enum BlurMetric {
             wholeImageScore: whole,
             contrast: contrast(gray: gray, count: width * height)
         )
+    }
+
+    /// Cỡ chuẩn của thang điểm nét (khớp bản Android: ảnh xám 128x128, ngưỡng lịch sử 250).
+    public static let standardSide = 128
+
+    /// Đo độ nét trên ảnh luôn được thu về `side` x `side` (trung bình ô) trước khi tính,
+    /// nên điểm không phụ thuộc cỡ thumbnail (512, 1024...). Android bóp vuông 128x128 bằng bilinear,
+    /// còn đây dùng trung bình ô (ít răng cưa hơn, điểm thường thấp hơn một chút): GIẢ ĐỊNH, chưa đo, cần hiệu chuẩn lại ở M1.
+    /// Ảnh nhỏ hơn `side` được phóng bằng lặp pixel (điểm thấp hơn thực tế; thumbnail 512 thì không gặp).
+    public static func analyzeNormalized(
+        gray: [UInt8], width: Int, height: Int, side: Int = standardSide, grid: Int = 3
+    ) -> BlurAnalysis? {
+        guard width >= 3, height >= 3, side >= 3, gray.count >= width * height else { return nil }
+        let small = PerceptualHash.resizeBox(gray: gray, width: width, height: height, toSide: side)
+        let bytes = small.map { UInt8(min(255.0, max(0.0, $0.rounded()))) }
+        return analyze(gray: bytes, width: side, height: side, grid: grid)
     }
 
     /// Phương sai Laplacian toàn ảnh. Nil nếu ảnh nhỏ hơn 3x3.

@@ -1,45 +1,82 @@
 import Foundation
 import PhotoCleanerCore
 
+/// Loại mục trong kết quả. Thứ tự `allCases` là thứ tự hiển thị gợi ý.
+/// `screenshot` chỉ gồm ảnh chụp màn hình CÒN MỚI (chưa quá `oldScreenshotDays`); ảnh cũ nằm ở `oldScreenshot`.
+/// Hai loại này không giao nhau nên cộng dung lượng không bị đếm đôi.
 enum CleanupKind: String, Sendable, CaseIterable {
-    case duplicate, similar, blurry, screenshot
+    case duplicate, similar, blurry, screenshot, oldScreenshot, largeVideo
 
+    /// Tên loại đã dịch (key tiếng Anh trong Localizable.xcstrings).
     var title: String {
         switch self {
-        case .duplicate: return "Ảnh trùng"
-        case .similar: return "Ảnh giống nhau"
-        case .blurry: return "Ảnh mờ"
-        case .screenshot: return "Ảnh chụp màn hình"
+        case .duplicate: return String(localized: "Duplicate photos", comment: "Tên loại: ảnh trùng")
+        case .similar: return String(localized: "Similar photos", comment: "Tên loại: ảnh giống nhau")
+        case .blurry: return String(localized: "Blurry photos", comment: "Tên loại: ảnh mờ")
+        case .screenshot: return String(localized: "Screenshots", comment: "Tên loại: ảnh chụp màn hình")
+        case .oldScreenshot: return String(localized: "Old screenshots", comment: "Tên loại: ảnh chụp màn hình cũ")
+        case .largeVideo: return String(localized: "Large videos", comment: "Tên loại: video lớn")
         }
     }
+
+    /// Loại có ảnh giữ lại (nhóm trùng/giống): dung lượng giải phóng không tính ảnh giữ.
+    var isGrouped: Bool { self == .duplicate || self == .similar }
 }
 
+/// Một ảnh/video trong kết quả. Dung lượng ở đây là giá trị lúc dựng kết quả; số mới nhất lấy qua
+/// `AppViewModel.sizeInfo(for:)` (có thể đã được tinh chỉnh từ ước tính thành số đúng).
 struct CleanupItem: Identifiable, Sendable, Hashable {
     let id: String
+    let kind: CleanupKind
     /// Ảnh được đề nghị giữ trong nhóm trùng/giống.
     let isKeeper: Bool
-    /// Nằm ở vùng biên ngưỡng: không bao giờ tự tick.
+    /// Vì sao giữ ảnh này (chỉ khi `isKeeper`): yêu thích > độ phân giải > nét > mới hơn > dung lượng.
+    let keeperReason: KeeperReason?
+    /// Cần người dùng xem kỹ (sát ngưỡng, xoay, viền cắt, dung lượng ước tính): không bao giờ tự tick.
     let isBorderline: Bool
-    let note: String
+    let reason: DecisionReason
+    /// Khoảng cách (nhóm trùng/giống), điểm nét (mờ), số ngày tuổi (chụp màn hình), byte (video).
+    let score: Double?
     /// Có tự tick lúc đầu hay không.
     let preselected: Bool
+    let byteSize: Int64
+    let sizeIsEstimated: Bool
+    let creationDate: Date?
+    let pixelWidth: Int
+    let pixelHeight: Int
+    /// Giây, chỉ có với video.
+    let duration: Double?
+    let isFavorite: Bool
 }
 
 struct CleanupGroup: Identifiable, Sendable, Hashable {
     let id: String
     let kind: CleanupKind
     let items: [CleanupItem]
+
+    /// Dung lượng có thể giải phóng nếu xóa mọi ảnh trừ ảnh giữ.
+    var reclaimableBytes: Int64 { items.filter { !$0.isKeeper }.reduce(0) { $0 + $1.byteSize } }
+    var reclaimableIsEstimated: Bool { items.contains { !$0.isKeeper && $0.sizeIsEstimated } }
 }
 
 struct CleanupSection: Identifiable, Sendable {
     var id: String { kind.rawValue }
     let kind: CleanupKind
     let groups: [CleanupGroup]
+    var groupCount: Int { groups.count }
     var itemCount: Int { groups.reduce(0) { $0 + $1.items.count } }
+    var reclaimableBytes: Int64 { groups.reduce(0) { $0 + $1.reclaimableBytes } }
+    var reclaimableIsEstimated: Bool { groups.contains { $0.reclaimableIsEstimated } }
 }
 
 struct DetectionResult: Sendable {
     let sections: [CleanupSection]
+    let generatedAt: Date
+
+    init(sections: [CleanupSection], generatedAt: Date = Date()) {
+        self.sections = sections
+        self.generatedAt = generatedAt
+    }
 
     var preselectedIds: Set<String> {
         var ids = Set<String>()
@@ -56,18 +93,31 @@ struct DetectionResult: Sendable {
         let newSections = sections.map { section -> CleanupSection in
             let groups = section.groups.compactMap { group -> CleanupGroup? in
                 let items = group.items.filter { !ids.contains($0.id) }
-                let isGrouping = group.kind == .duplicate || group.kind == .similar
-                if items.isEmpty || (isGrouping && items.count < 2) { return nil }
+                if items.isEmpty || (group.kind.isGrouped && items.count < 2) { return nil }
                 return CleanupGroup(id: group.id, kind: group.kind, items: items)
             }
             return CleanupSection(kind: section.kind, groups: groups)
         }
-        return DetectionResult(sections: newSections)
+        return DetectionResult(sections: newSections, generatedAt: generatedAt)
     }
 }
 
-/// Nối Core + Vision + Index: dựng nhóm trùng/giống/mờ/screenshot trên chỉ mục, không đọc lại ảnh
-/// (trừ khi cần tính feature print cho ảnh trong cặp ứng viên).
+/// Giá trị người dùng chỉnh trong Cài đặt, ghi đè lên `thresholds.json`. Nil = giữ giá trị trong file.
+/// Ngưỡng video vẫn bị kẹp sàn 25 MiB (`Thresholds.effectiveLargeVideoMinBytes`).
+struct DetectionOverrides: Sendable, Equatable {
+    var largeVideoMinBytes: Int64?
+    var oldScreenshotDays: Double?
+
+    func applied(to base: Thresholds) -> Thresholds {
+        var t = base
+        if let largeVideoMinBytes { t.largeVideoMinBytes = largeVideoMinBytes }
+        if let oldScreenshotDays, oldScreenshotDays > 0 { t.oldScreenshotDays = oldScreenshotDays }
+        return t
+    }
+}
+
+/// Nối Core + Vision + Index: dựng nhóm trùng/giống/mờ/chụp màn hình/video lớn trên chỉ mục, không đọc lại ảnh
+/// (trừ khi cần tính feature print cho ảnh trong cặp ứng viên). Mọi quyết định tự tick đi qua `SelectionPolicy` (Core).
 final class DetectionService: @unchecked Sendable {
     private let store: IndexStore
     private let featurePrints: FeaturePrintService
@@ -79,27 +129,44 @@ final class DetectionService: @unchecked Sendable {
         self.thresholds = thresholds
     }
 
-    func detect() async throws -> DetectionResult {
-        let t = thresholds
-        let rows = try store.fetchIndexed(algoVersion: t.algorithmVersion)
+    func detect(now: Date = Date(), overrides: DetectionOverrides = DetectionOverrides()) async throws -> DetectionResult {
+        let t = overrides.applied(to: thresholds)
+        let policy = t.selectionPolicy
+        let rows = try store.fetchIndexedImages(algoVersion: t.algorithmVersion)
+        let videoRows = try store.fetchVideos()
+        let byId = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let favorites = Set(rows.filter { $0.isFavorite }.map { $0.id })
 
         let items: [GroupItem] = rows.compactMap { row in
             guard let hash = row.phash else { return nil }
             return GroupItem(
                 id: row.id, hash: hash, date: row.creationDate,
                 pixelWidth: row.pixelWidth, pixelHeight: row.pixelHeight,
-                sharpness: row.blurScore ?? 0
+                sharpness: row.blurScore ?? 0,
+                byteSize: Self.size(of: row).bytes,
+                isFavorite: row.isFavorite,
+                rotatedHashes: t.matchRotations ? row.rotatedHashes : [],
+                cropHash: t.matchCroppedBorders ? row.cropHash : nil
             )
         }
+        let itemById = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        // Âm = tắt biến thể.
+        let variantMax = (t.matchRotations || t.matchCroppedBorders) ? t.phashVariantMaxHamming : -1
 
-        // 1. Trùng: hash lọc ứng viên, feature print xác nhận.
-        let duplicateCandidates = DuplicateGrouper.candidateIds(items: items, maxHamming: t.phashCandidateMaxHamming)
-        await featurePrints.prepare(ids: Array(duplicateCandidates))
+        // 1. Trùng: hash (chịu xoay, viền cắt) lọc ứng viên, feature print xác nhận.
+        try Task.checkCancellation()
+        let candidates = DuplicateGrouper.candidates(
+            items: items, maxHamming: t.phashCandidateMaxHamming, variantMaxHamming: variantMax
+        )
+        await featurePrints.prepare(ids: Array(candidates.ids))
+        await featurePrints.prepareRotated(candidates.rotatedRequests)
+        try Task.checkCancellation()
         let duplicateGroups = DuplicateGrouper.group(
             items: items,
             maxHamming: t.phashCandidateMaxHamming,
+            variantMaxHamming: variantMax,
             maxDistance: t.duplicateMaxDistance,
-            distance: { [featurePrints] a, b in featurePrints.distance(a, b) }
+            distance: { [featurePrints] a, b, turns in featurePrints.distance(a, b, quarterTurnsOfB: turns) }
         )
         let inDuplicates = Set(duplicateGroups.flatMap { $0.allIds })
 
@@ -108,6 +175,7 @@ final class DetectionService: @unchecked Sendable {
             items: items, windowSeconds: t.similarWindowSeconds, excluding: inDuplicates
         )
         await featurePrints.prepare(ids: Array(similarCandidates))
+        try Task.checkCancellation()
         let similarGroups = SimilarGrouper.group(
             items: items,
             windowSeconds: t.similarWindowSeconds,
@@ -119,81 +187,127 @@ final class DetectionService: @unchecked Sendable {
 
         let keeperIds = Set(duplicateGroups.map { $0.keeperId } + similarGroups.map { $0.keeperId })
 
-        // 3. Mờ và screenshot: truy vấn theo cột đã lưu.
-        let blurry = rows
+        func makeGroups(_ groups: [PhotoGroup], kind: CleanupKind) -> [CleanupGroup] {
+            let maxDistance = kind == .duplicate ? t.duplicateMaxDistance : t.similarMaxDistance
+            let autoSelect = kind == .duplicate ? t.autoSelect.duplicate : t.autoSelect.similar
+            return groups.map { group in
+                let decisions = policy.decideGroup(
+                    group, maxDistance: maxDistance, favorites: favorites, autoSelect: autoSelect
+                )
+                let keeperItem = itemById[group.keeperId]
+                let others = group.allIds.filter { $0 != group.keeperId }.compactMap { itemById[$0] }
+                let keeperWhy = keeperItem?.keeperReason(against: others)
+                let cleanup = decisions.compactMap { d -> CleanupItem? in
+                    guard let row = byId[d.id] else { return nil }
+                    return Self.makeItem(row, kind: kind, decision: d, keeperReason: d.isKeeper ? keeperWhy : nil, now: now)
+                }
+                return CleanupGroup(id: "\(kind.rawValue)-\(group.representativeId)", kind: kind, items: cleanup)
+            }
+            .sorted { $0.reclaimableBytes > $1.reclaimableBytes }
+        }
+
+        // 3. Mờ: điểm trên ảnh chuẩn 128x128; chọn theo SelectionPolicy.
+        let blurryRows = rows
             .filter { row in
                 guard !row.isScreenshot, let score = row.blurScore, let contrast = row.contrast else { return false }
-                return score < t.blurCandidateBelow && contrast >= t.minContrast
+                return BlurRule.isBlurryCandidate(
+                    score: score, contrast: contrast, limit: t.blurCandidateBelow, minContrast: t.minContrast
+                )
             }
             .sorted { ($0.blurScore ?? 0) < ($1.blurScore ?? 0) }
-        let screenshots = rows
-            .filter { $0.isScreenshot }
-            .sorted { ($0.creationDate ?? .distantPast) > ($1.creationDate ?? .distantPast) }
-
-        let blurryItems = blurry.map { row -> CleanupItem in
-            let score = row.blurScore ?? 0
-            let borderline = score >= t.blurAutoSelectBelow
-            return CleanupItem(
-                id: row.id, isKeeper: false, isBorderline: borderline,
-                note: String(format: "Độ nét %.0f%@", score, borderline ? " (vùng biên)" : ""),
-                preselected: t.autoSelect.blurry && !borderline && !keeperIds.contains(row.id)
+        let blurryItems = blurryRows.map { row -> CleanupItem in
+            let d = policy.decideScalar(
+                id: row.id, value: row.blurScore ?? 0, limit: t.blurCandidateBelow, direction: .atMost,
+                isFavorite: row.isFavorite, protectedAsKeeper: keeperIds.contains(row.id),
+                autoSelect: t.autoSelect.blurry
             )
-        }
-        let screenshotItems = screenshots.map { row in
-            CleanupItem(
-                id: row.id, isKeeper: false, isBorderline: false, note: "Ảnh chụp màn hình",
-                preselected: t.autoSelect.screenshot && !keeperIds.contains(row.id)
-            )
+            return Self.makeItem(row, kind: .blurry, decision: d, keeperReason: nil, now: now)
         }
 
-        var sections: [CleanupSection] = [
-            CleanupSection(
-                kind: .duplicate,
-                groups: duplicateGroups.map { Self.makeGroup($0, kind: .duplicate, t: t) }
-            ),
-            CleanupSection(
-                kind: .similar,
-                groups: similarGroups.map { Self.makeGroup($0, kind: .similar, t: t) }
-            )
-        ]
-        sections.append(CleanupSection(
-            kind: .blurry,
-            groups: blurryItems.isEmpty ? [] : [CleanupGroup(id: "blurry", kind: .blurry, items: blurryItems)]
-        ))
-        sections.append(CleanupSection(
-            kind: .screenshot,
-            groups: screenshotItems.isEmpty
-                ? [] : [CleanupGroup(id: "screenshot", kind: .screenshot, items: screenshotItems)]
-        ))
-        return DetectionResult(sections: sections)
+        // 4. Chụp màn hình: mới và cũ tách riêng. Ảnh không có ngày không bao giờ coi là cũ.
+        let screenshots = rows.filter { $0.isScreenshot }
+        var recentItems: [CleanupItem] = []
+        var oldItems: [CleanupItem] = []
+        for row in screenshots.sorted(by: { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }) {
+            let age = ScreenshotRule.ageDays(of: row.creationDate, now: now) ?? 0
+            let protectedKeeper = keeperIds.contains(row.id)
+            if ScreenshotRule.isOld(date: row.creationDate, now: now, olderThanDays: t.oldScreenshotDays) {
+                let d = policy.decideScalar(
+                    id: row.id, value: age, limit: t.oldScreenshotDays, direction: .atLeast,
+                    isFavorite: row.isFavorite, protectedAsKeeper: protectedKeeper,
+                    autoSelect: t.autoSelect.oldScreenshot
+                )
+                oldItems.append(Self.makeItem(row, kind: .oldScreenshot, decision: d, keeperReason: nil, now: now))
+            } else {
+                // Không có ngưỡng để so (limit 0 nên không bao giờ "sát ngưỡng"): chỉ theo autoSelect.screenshot.
+                let d = policy.decideScalar(
+                    id: row.id, value: age, limit: 0, direction: .atLeast,
+                    isFavorite: row.isFavorite, protectedAsKeeper: protectedKeeper,
+                    autoSelect: t.autoSelect.screenshot
+                )
+                recentItems.append(Self.makeItem(row, kind: .screenshot, decision: d, keeperReason: nil, now: now))
+            }
+        }
+        recentItems.reverse() // mới nhất trước
+        // Cũ nhất trước đã đúng thứ tự mong muốn cho ảnh cũ.
+
+        // 5. Video lớn: từ ngưỡng dung lượng trở lên; dung lượng ước tính thì không tự chọn.
+        let minBytes = t.effectiveLargeVideoMinBytes
+        let largeVideos = videoRows
+            .map { row -> (IndexedAsset, Int64, Bool) in
+                let s = Self.size(of: row)
+                return (row, s.bytes, s.isExact)
+            }
+            .filter { LargeVideoRule.isLarge(bytes: $0.1, minBytes: minBytes) }
+            .sorted { $0.1 > $1.1 }
+            .map { entry -> CleanupItem in
+                let d = policy.decideScalar(
+                    id: entry.0.id, value: Double(entry.1), limit: Double(minBytes), direction: .atLeast,
+                    isFavorite: entry.0.isFavorite, valueIsEstimate: !entry.2, autoSelect: t.autoSelect.largeVideo
+                )
+                return Self.makeItem(entry.0, kind: .largeVideo, decision: d, keeperReason: nil, now: now)
+            }
+
+        func single(_ id: String, _ kind: CleanupKind, _ list: [CleanupItem]) -> [CleanupGroup] {
+            list.isEmpty ? [] : [CleanupGroup(id: id, kind: kind, items: list)]
+        }
+
+        return DetectionResult(sections: [
+            CleanupSection(kind: .duplicate, groups: makeGroups(duplicateGroups, kind: .duplicate)),
+            CleanupSection(kind: .similar, groups: makeGroups(similarGroups, kind: .similar)),
+            CleanupSection(kind: .blurry, groups: single("blurry", .blurry, blurryItems)),
+            CleanupSection(kind: .screenshot, groups: single("screenshot", .screenshot, recentItems)),
+            CleanupSection(kind: .oldScreenshot, groups: single("oldScreenshot", .oldScreenshot, oldItems)),
+            CleanupSection(kind: .largeVideo, groups: single("largeVideo", .largeVideo, largeVideos))
+        ], generatedAt: now)
     }
 
-    private static func makeGroup(_ group: PhotoGroup, kind: CleanupKind, t: Thresholds) -> CleanupGroup {
-        let autoTick = kind == .duplicate ? t.autoSelect.duplicate : t.autoSelect.similar
-        // Vượt mức này (nhưng vẫn trong ngưỡng nhóm) là vùng biên.
-        let limit = kind == .duplicate ? t.duplicateAutoSelectMaxDistance : t.similarMaxDistance
-        var items: [CleanupItem] = []
-        // Thành viên đã xác nhận gần ảnh đại diện; ảnh đại diện không có khoảng cách riêng.
-        let distanceById = Dictionary(uniqueKeysWithValues: group.members.map { ($0.id, $0.distance) })
-        for id in group.allIds {
-            let isKeeper = id == group.keeperId
-            let distance = distanceById[id]
-            let borderline = !isKeeper && (distance ?? 0) > limit
-            let note: String
-            if isKeeper {
-                note = "Nên giữ"
-            } else if let distance {
-                note = String(format: "Khoảng cách %.2f%@", distance, borderline ? " (vùng biên)" : "")
-            } else {
-                note = "Ảnh đại diện"
-            }
-            items.append(CleanupItem(
-                id: id, isKeeper: isKeeper, isBorderline: borderline, note: note,
-                preselected: autoTick && !isKeeper && !borderline
-            ))
+    // MARK: - Nội bộ
+
+    /// Dung lượng đã lưu nếu có, không thì ước tính theo kích thước pixel (ảnh) hoặc thời lượng (video).
+    private static func size(of row: IndexedAsset) -> (bytes: Int64, isExact: Bool) {
+        if let bytes = row.byteSize { return (bytes, row.sizeIsExact) }
+        switch row.kind {
+        case .image:
+            return (SizeEstimator.imageBytes(pixelWidth: row.pixelWidth, pixelHeight: row.pixelHeight), false)
+        case .video:
+            return (SizeEstimator.videoBytes(
+                duration: row.duration ?? 0, pixelWidth: row.pixelWidth, pixelHeight: row.pixelHeight
+            ), false)
         }
-        // Ảnh nên giữ lên đầu.
-        items.sort { a, b in a.isKeeper && !b.isKeeper }
-        return CleanupGroup(id: "\(kind.rawValue)-\(group.representativeId)", kind: kind, items: items)
+    }
+
+    private static func makeItem(
+        _ row: IndexedAsset, kind: CleanupKind, decision d: MemberDecision, keeperReason: KeeperReason?, now: Date
+    ) -> CleanupItem {
+        let s = size(of: row)
+        return CleanupItem(
+            id: row.id, kind: kind, isKeeper: d.isKeeper, keeperReason: keeperReason,
+            isBorderline: d.isBorderline, reason: d.reason,
+            score: d.score, preselected: d.preselected,
+            byteSize: s.bytes, sizeIsEstimated: !s.isExact,
+            creationDate: row.creationDate, pixelWidth: row.pixelWidth, pixelHeight: row.pixelHeight,
+            duration: row.duration, isFavorite: row.isFavorite
+        )
     }
 }

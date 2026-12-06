@@ -2,7 +2,8 @@
 name: PhotoCleaner
 options:
   bundleIdPrefix: com.hatvott
-  developmentLanguage: vi
+  # Chuỗi trong mã dùng key tiếng Anh (Resources/Localizable.xcstrings, bản dịch vi). Vùng phát triển = en.
+  developmentLanguage: en
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "16.0"
@@ -17,7 +18,8 @@ packages:
 
 settings:
   base:
-    SWIFT_VERSION: "5.9"
+    # Xcode chỉ nhận 4.0, 4.2, 5.0, 6.0 (không nhận "5.9"); 5.0 = chế độ ngôn ngữ Swift 5 (trình biên dịch vẫn là bản Xcode đang dùng).
+    SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     # TODO(Mac): bật SWIFT_STRICT_CONCURRENCY: complete khi build sạch, rồi chuyển Swift 6 mode.
@@ -30,7 +32,14 @@ targets:
     type: application
     platform: iOS
     sources:
-      - PhotoCleaner
+      - path: PhotoCleaner
+        excludes:
+          # Tệp thử StoreKit cục bộ và ghi chú: không đóng gói vào app. Scheme trỏ thẳng tới Products.storekit.
+          - Store/Products.storekit
+          - Store/TICH_HOP.md
+      # Mọi tệp khác (Store/*.swift, Resources/Localizable.xcstrings, PrivacyInfo.xcprivacy, *.lproj, thresholds.json)
+      # nằm trong thư mục PhotoCleaner nên tự vào target. TODO(Mac): kiểm xcstrings, xcprivacy, InfoPlist.strings có trong Copy Bundle Resources
+      # (xcstrings cần XcodeGen >= 2.38 và Xcode 15+).
     dependencies:
       - package: GRDB
       - package: PhotoCleanerCore
@@ -45,16 +54,18 @@ targets:
     info:
       path: PhotoCleaner/Info.plist
       properties:
-        CFBundleDisplayName: Photo Cleaner
-        CFBundleDevelopmentRegion: vi
-        CFBundleLocalizations: [vi, en]
+        # Tên hiển thị thật theo ngôn ngữ nằm ở Resources/{en,vi}.lproj/InfoPlist.strings; giá trị này là nền.
+        CFBundleDisplayName: ECleanup AI
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, vi]
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         # Cần quyền đọc/ghi vì app xóa ảnh (PHAssetChangeRequest.deleteAssets).
-        NSPhotoLibraryUsageDescription: "Ứng dụng cần truy cập thư viện ảnh để tìm ảnh trùng, ảnh mờ, ảnh chụp màn hình và xóa ảnh bạn chọn. Ảnh được xử lý ngay trên máy, không gửi đi đâu."
+        # Bản dịch vi/en: InfoPlist.strings. Đây là giá trị nền (en).
+        NSPhotoLibraryUsageDescription: "The app needs access to your photo library to find duplicate, blurry and screenshot photos and to delete the photos you choose. Photos are processed on your device and never sent anywhere."
         UIBackgroundModes: [processing]
         BGTaskSchedulerPermittedIdentifiers:
           - com.hatvott.photocleaner.refresh
@@ -66,6 +77,8 @@ targets:
       - PhotoCleanerTests
     dependencies:
       - target: PhotoCleaner
+      # Test chỉ mục import GRDB trực tiếp (review TODO 44). TODO(Mac): nếu báo trùng symbol GRDB khi link thì bỏ dòng này.
+      - package: GRDB
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hatvott.photocleaner.tests
@@ -76,6 +89,10 @@ schemes:
     build:
       targets:
         PhotoCleaner: all
+    run:
+      # Thử mua hàng cục bộ trên Simulator/thiết bị (không cần App Store Connect).
+      # TODO(Mac): kiểm XcodeGen cài đặt có khóa storeKitConfiguration; nếu không, đặt tay: Scheme > Run > Options > StoreKit Configuration.
+      storeKitConfiguration: PhotoCleaner/Store/Products.storekit
     test:
       targets:
         - PhotoCleanerTests
