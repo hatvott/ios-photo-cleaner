@@ -29,7 +29,7 @@ Rủi ro chính:
 - [x] Tạo repo riêng tư trên hatvott và push — 07/12/2026, github.com/hatvott/ios-photo-cleaner (riêng tư), đẩy nhánh main đến 98c0aca sau khi người dùng duyệt
 - [x] M0-a (làm trên Windows): khung mã iOS — 06/12/2026, 03_iOS/ (21 file Swift ~2.500 dòng, XcodeGen, package PhotoCleanerCore + test, PhotoKit/Vision/GRDB/BGTask, SwiftUI tối thiểu, workflow CI); review đọc mã đạt, CHƯA build, 16 TODO(Mac) trong 03_iOS/README.md
 - [ ] M0-b: mở 03_iOS trên Mac, build, chạy trên iPhone, đếm PHAsset — chủ máy test một lần trên Mac theo hướng dẫn + checklist (gói zip v2 gửi 06/12/2026; nên dùng bản v3 output/2026-12/iOS_PhotoCleaner_ma_nguon_v3_20261206.zip)
-- [ ] Cách sửa lỗi build trên Mac (đã duyệt 06/12/2026: A-a, CI macOS trên repo riêng tư hatvott) — bước: [x] repo + push main 07/12/2026; [x] workflow .github/workflows/ios.yml trên nhánh ci/macos (commit 00319e3, cục bộ); [ ] (chờ: duyệt push nhánh ci/macos để CI chạy lần đầu); [ ] đọc log, sửa lỗi build đến khi xanh
+- [ ] Cách sửa lỗi build trên Mac (đã duyệt 06/12/2026: A-a, CI macOS trên repo riêng tư hatvott) — bước: [x] repo + push main 07/12/2026; [x] workflow .github/workflows/ios.yml trên nhánh ci/macos (commit 00319e3, cục bộ); [x] push nhánh ci/macos (đã duyệt 07/12/2026, CI chạy lần đầu, run 47718259587); [ ] đọc log, sửa lỗi build đến khi xanh
 
 ### Mục tiêu: M1 Bộ ảnh nhãn và công cụ đo — đạt khi: có precision/recall/F1 từng loại và ngưỡng chốt theo đường PR
 - [ ] Người gán nhãn bộ ảnh kiểm (chờ: ai gán — gợi ý: chủ máy gán 2.000 ảnh, 1 người khác gán lại 300 ảnh để đo mức đồng thuận)

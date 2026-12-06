@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import Photos
+import PhotosUI // presentLimitedLibraryPicker(from:completionHandler:) là extension của PHPhotoLibrary trong PhotosUI
 import PhotoCleanerCore
 
 // MARK: - Model cho UI
@@ -208,8 +209,8 @@ final class AppViewModel: ObservableObject {
     /// Mở bộ chọn ảnh hệ thống khi quyền là .limited. Khi đóng, buộc liệt kê lại thư viện (vùng được cấp đã đổi) và quét.
     func presentLimitedPicker() {
         guard let root = Self.topViewController() else { return }
-        // TODO(Mac): kiểm chữ ký presentLimitedLibraryPicker(from:completionHandler:) (iOS 15+) và hành vi khi người dùng không đổi gì.
-        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: root) { [weak self] _ in
+        // Chữ ký đã kiểm qua CI 07/12/2026 (cần PhotosUI). TODO(Mac): kiểm hành vi khi người dùng không đổi gì.
+        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: root) { [weak self] (_: [String]) in
             Task { @MainActor in
                 guard let self else { return }
                 try? self.env.store.invalidateChangeToken()
