@@ -48,7 +48,7 @@ Cập nhật 06/12/2026, cuối phiên.
   - UI: Onboarding, Dashboard, Groups (Category, Viewer, DeletePreview), Settings; StoreKit 2 (Store/), hạn mức 50 ảnh/ngày; vi/en (Localizable.xcstrings).
   - Review chéo ĐẠT có điều kiện, đã sửa 5 lỗi (SWIFT_VERSION 5.0, Text(Text), "Chọn tất cả" tick ảnh giữ/yêu thích, kiểm lại yêu thích trước khi xóa, GRDB cho target test). 48 TODO(Mac) trong 03_iOS/README.md.
 - Đã gửi chủ máy qua Telegram: zip v2, hướng dẫn build, checklist. Chủ máy sẽ test MỘT LẦN trên Mac (đã có Mac, chưa biết chip/macOS).
-- 07/12/2026: đã commit cục bộ 1406ffa (toàn bộ mã đủ tính năng + đo biến thể); chưa có remote.
+- 07/12/2026: đã commit cục bộ 1406ffa (toàn bộ mã đủ tính năng + đo biến thể); 07/12/2026: remote origin = github.com/hatvott/ios-photo-cleaner (riêng tư), main đã đẩy; nhánh ci/macos có workflow CI, chưa đẩy.
 - Quyết định/quy ước mới (06/12/2026, xem [[QUYET_DINH]]):
   - Viết đủ mã trên Windows trước, test Mac một lần sau.
   - Kiểm compile: CI macOS trên repo riêng tư hatvott (đã duyệt hướng, chưa làm vì gh chỉ đăng nhập hatvosp).

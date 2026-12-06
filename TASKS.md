@@ -26,10 +26,10 @@ Rủi ro chính:
 ### Mục tiêu: M0 Mac, Xcode, iPhone thử — đạt khi: app chạy trên iPhone thật và đếm đúng số PHAsset
 - [ ] Máy build (đã duyệt 06/12/2026: dùng máy Mac sẵn có của chủ máy; chưa biết chip/macOS) — hướng dẫn: 02_Bao_cao/Huong_dan_build_tren_Mac_20261206.md, mã gửi kèm zip
 - [ ] Thiết bị thử (chờ: iPhone nào — gợi ý: 1 iPhone đời mới ≥128 GB để riêng cho thư viện thử 50.000 ảnh, thêm 1 máy đời cũ nếu có sẵn)
-- [ ] Tạo repo riêng tư trên hatvott và push (chờ: duyệt khi muốn chạy CI macOS — cần đăng nhập gh tài khoản hatvott, hiện gh chỉ có hatvosp)
+- [x] Tạo repo riêng tư trên hatvott và push — 07/12/2026, github.com/hatvott/ios-photo-cleaner (riêng tư), đẩy nhánh main đến 98c0aca sau khi người dùng duyệt
 - [x] M0-a (làm trên Windows): khung mã iOS — 06/12/2026, 03_iOS/ (21 file Swift ~2.500 dòng, XcodeGen, package PhotoCleanerCore + test, PhotoKit/Vision/GRDB/BGTask, SwiftUI tối thiểu, workflow CI); review đọc mã đạt, CHƯA build, 16 TODO(Mac) trong 03_iOS/README.md
 - [ ] M0-b: mở 03_iOS trên Mac, build, chạy trên iPhone, đếm PHAsset — chủ máy test một lần trên Mac theo hướng dẫn + checklist (gói zip v2 gửi 06/12/2026; nên dùng bản v3 output/2026-12/iOS_PhotoCleaner_ma_nguon_v3_20261206.zip)
-- [ ] Cách sửa lỗi build trên Mac (đã duyệt 06/12/2026: A-a, CI macOS trên repo riêng tư hatvott; còn chờ chủ máy đăng nhập gh bằng hatvott và duyệt lệnh tạo repo/push) (cũ: chọn A gửi log qua Telegram / B cài Claude Code trên Mac / C repo GitHub riêng tư hatvott — gợi ý: B, thêm C khi cần CI)
+- [ ] Cách sửa lỗi build trên Mac (đã duyệt 06/12/2026: A-a, CI macOS trên repo riêng tư hatvott) — bước: [x] repo + push main 07/12/2026; [x] workflow .github/workflows/ios.yml trên nhánh ci/macos (commit 00319e3, cục bộ); [ ] (chờ: duyệt push nhánh ci/macos để CI chạy lần đầu); [ ] đọc log, sửa lỗi build đến khi xanh
 
 ### Mục tiêu: M1 Bộ ảnh nhãn và công cụ đo — đạt khi: có precision/recall/F1 từng loại và ngưỡng chốt theo đường PR
 - [ ] Người gán nhãn bộ ảnh kiểm (chờ: ai gán — gợi ý: chủ máy gán 2.000 ảnh, 1 người khác gán lại 300 ảnh để đo mức đồng thuận)
