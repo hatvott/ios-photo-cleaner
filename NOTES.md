@@ -44,8 +44,8 @@ Cập nhật: 06/12/2026
 Cập nhật 07/12/2026, cuối phiên.
 - Mã iOS đủ tính năng (~6.800 dòng Swift, PA_20261206_1904) CHƯA build lần nào; 75 hàm test Swift chưa chạy. Lần nào nói về build/hiệu năng cũng ghi "cần kiểm trên Mac/CI".
 - Git: remote origin = github.com/hatvott/ios-photo-cleaner (riêng tư, tạo 07/12/2026 bằng thông tin đăng nhập hatvott có sẵn trong Git Credential Manager; gh CLI vẫn chỉ đăng nhập hatvosp, nên gọi API bằng `git credential fill` username=hatvott). Nhánh main đã đẩy đến 98c0aca.
-- ĐANG DỞ: nhánh ci/macos (cục bộ, commit 00319e3 thêm .github/workflows/ios.yml + b778445 cập nhật TASKS/NOTES) chưa đẩy. Đã xin duyệt: `git -c credential.interactive=never push -u origin ci/macos`. Hook chặn push main, push nào cũng phải xin CAN_DUYET từng lần.
-  - Duyệt xong: đẩy nhánh, xem lần chạy Actions qua API (actions/runs), tải artifact ci-logs, sửa lỗi build đến khi CI xanh, rồi xin duyệt merge vào main.
+- ĐANG DỞ: nhánh ci/macos đã đẩy 07/12/2026. CI lần 1 (run 47718259587, ~1 phút): swift test lõi 51/51 đạt, xcodegen đạt, build app lỗi AppViewModel.swift:212 (thiếu import PhotosUI). Đã sửa, commit 6a524a1 cục bộ, chờ duyệt push. Log: output/2026-12/ci_log_47718259587/. Push nào cũng phải xin CAN_DUYET từng lần.
+  - Tiếp: đẩy bản sửa, xem lần chạy Actions qua API (actions/runs), tải artifact ci-logs, sửa lỗi build đến khi CI xanh, rồi xin duyệt merge vào main.
   - Workflow: macos-15, timeout 40 phút, swift test lõi → xcodegen → build-for-testing/test-without-building trên Simulator iPhone 16 → lưu log 7 ngày. Repo riêng tư nên phút macOS tính hệ số 10.
 - Việc xong 06–07/12/2026:
   - 15 ảnh mô phỏng giao diện dựng từ mã (output/2026-12/giao_dien_mo_phong_20261206/, không phải ảnh chụp app thật).
