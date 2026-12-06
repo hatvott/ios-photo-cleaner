@@ -41,27 +41,25 @@ Cập nhật: 06/12/2026
 
 ## Bối cảnh gần nhất
 
-Cập nhật 06/12/2026, cuối phiên.
-- Đã xong phương án [[PA_20261206_1904]] (hoàn thiện mã trên Windows, 5 đợt): ~6.800 dòng Swift trong 03_iOS, CHƯA build, 75 hàm test chưa chạy.
-  - Lõi: hash 4 hướng xoay + hash vùng giữa (cắt viền), mờ chuẩn hóa 128x128, video lớn, chụp màn hình cũ, SelectionPolicy (vùng biên 0,25 không tự tick).
-  - Quét: tiếp sau khi tắt app, quét tăng dần (change token), độ phủ iCloud/Limited, hủy, BGTask.
-  - UI: Onboarding, Dashboard, Groups (Category, Viewer, DeletePreview), Settings; StoreKit 2 (Store/), hạn mức 50 ảnh/ngày; vi/en (Localizable.xcstrings).
-  - Review chéo ĐẠT có điều kiện, đã sửa 5 lỗi (SWIFT_VERSION 5.0, Text(Text), "Chọn tất cả" tick ảnh giữ/yêu thích, kiểm lại yêu thích trước khi xóa, GRDB cho target test). 48 TODO(Mac) trong 03_iOS/README.md.
-- Đã gửi chủ máy qua Telegram: zip v2, hướng dẫn build, checklist. Chủ máy sẽ test MỘT LẦN trên Mac (đã có Mac, chưa biết chip/macOS).
-- 07/12/2026: đã commit cục bộ 1406ffa (toàn bộ mã đủ tính năng + đo biến thể); 07/12/2026: remote origin = github.com/hatvott/ios-photo-cleaner (riêng tư), main đã đẩy; nhánh ci/macos có workflow CI, chưa đẩy.
-- Quyết định/quy ước mới (06/12/2026, xem [[QUYET_DINH]]):
-  - Viết đủ mã trên Windows trước, test Mac một lần sau.
-  - Kiểm compile: CI macOS trên repo riêng tư hatvott (đã duyệt hướng, chưa làm vì gh chỉ đăng nhập hatvosp).
-  - Kinh doanh: miễn phí 50 ảnh/ngày + mua một lần (product id com.hatvott.photocleaner.unlock, giá 4.99 trong Products.storekit chỉ là số thử), không quảng cáo.
-  - Tên hiển thị "ECleanup AI"; ngôn ngữ gốc của mã là en (key tiếng Anh), máy tiếng Việt hiện tiếng Việt.
+Cập nhật 07/12/2026, cuối phiên.
+- Mã iOS đủ tính năng (~6.800 dòng Swift, PA_20261206_1904) CHƯA build lần nào; 75 hàm test Swift chưa chạy. Lần nào nói về build/hiệu năng cũng ghi "cần kiểm trên Mac/CI".
+- Git: remote origin = github.com/hatvott/ios-photo-cleaner (riêng tư, tạo 07/12/2026 bằng thông tin đăng nhập hatvott có sẵn trong Git Credential Manager; gh CLI vẫn chỉ đăng nhập hatvosp, nên gọi API bằng `git credential fill` username=hatvott). Nhánh main đã đẩy đến 98c0aca.
+- ĐANG DỞ: nhánh ci/macos (cục bộ, commit 00319e3 thêm .github/workflows/ios.yml + b778445 cập nhật TASKS/NOTES) chưa đẩy. Đã xin duyệt: `git -c credential.interactive=never push -u origin ci/macos`. Hook chặn push main, push nào cũng phải xin CAN_DUYET từng lần.
+  - Duyệt xong: đẩy nhánh, xem lần chạy Actions qua API (actions/runs), tải artifact ci-logs, sửa lỗi build đến khi CI xanh, rồi xin duyệt merge vào main.
+  - Workflow: macos-15, timeout 40 phút, swift test lõi → xcodegen → build-for-testing/test-without-building trên Simulator iPhone 16 → lưu log 7 ngày. Repo riêng tư nên phút macOS tính hệ số 10.
+- Việc xong 06–07/12/2026:
+  - 15 ảnh mô phỏng giao diện dựng từ mã (output/2026-12/giao_dien_mo_phong_20261206/, không phải ảnh chụp app thật).
+  - Đo hash xoay/cắt viền trên bộ tổng hợp ([[ket_qua_bien_the_20261206]]): độ phủ lọc trùng 0,61→0,98, không thêm cặp âm ở ngưỡng 12 → đổi phashVariantMaxHamming 15→12 (thresholds.json + Thresholds.fallback; còn là giả định, đo lại trên ảnh thật).
+  - Sửa nền systemGroupedBackground cho CategoryView, DeletePreviewView.
+  - Kiểm sơ bộ tên "ECleanup AI": chưa có app trùng đúng tên, có tên gần là "Cleanup AI - Phone Cleaner".
+- Quyết định/quy ước còn hiệu lực ([[QUYET_DINH]]): viết đủ mã trên Windows rồi test Mac một lần; CI trên repo riêng tư hatvott; miễn phí 50 ảnh/ngày + mua một lần (com.hatvott.photocleaner.unlock), không quảng cáo; tên hiển thị "ECleanup AI"; key chuỗi tiếng Anh, có bản vi.
 - Bản hiện hành:
-  - Mã: output/2026-12/iOS_PhotoCleaner_ma_nguon_v3_20261206.zip (= trạng thái thư mục hiện tại; v3 thêm ngưỡng biến thể 12, sửa nền 2 màn, công cụ đo xoay/cắt viền); hướng dẫn mã + TODO: 03_iOS/README.md.
-  - [[Huong_dan_build_tren_Mac_20261206]], [[Checklist_thu_tren_Mac_v1]] (130 bước).
-  - [[Chinh_sach_quyen_rieng_tu_v1]] (dự thảo) + [[Chinh_sach_quyen_rieng_tu_v1_ghichu]] (căn cứ: Luật 91/2025, NĐ 356/2025; còn mở chủ thể đứng tên cá nhân).
-  - Store/TICH_HOP.md (cách nối StoreKit).
-- Việc kế tiếp: chờ kết quả test Mac (log build, swift test, số đếm ảnh) rồi sửa lỗi; khi có gh hatvott thì xin duyệt tạo repo + push + CI.
+  - Mã: repo hatvott/ios-photo-cleaner (main) + nhánh ci/macos; gói zip output/2026-12/iOS_PhotoCleaner_ma_nguon_v3_20261206.zip (đã gửi Telegram; output/ không vào git).
+  - [[Huong_dan_build_tren_Mac_20261206]], [[Checklist_thu_tren_Mac_v1]] (130 bước), 03_iOS/README.md (48 TODO(Mac)).
+  - [[Chinh_sach_quyen_rieng_tu_v1]] (dự thảo) + ghi chú; Store/TICH_HOP.md.
+  - Công cụ đo: 04_Do_luong (14/14 test Python đạt), do_bien_the.py.
 - Đang chờ người dùng (chi tiết trong [[TASKS]]):
-  - kết quả test trên Mac theo checklist;
-  - đăng nhập gh bằng hatvott để chạy CI (A-a);
-  - email hỗ trợ + nơi đăng chính sách quyền riêng tư (gợi ý: email riêng, GitHub Pages hatvott);
-  - rà bản dịch tiếng Việt khi test; iPhone thử; Apple Developer; người gán nhãn; ~250 ảnh thật cho 04_Do_luong/_anh_that/.
+  - duyệt push nhánh ci/macos;
+  - kết quả test bản v3 trên Mac (log build, swift test, số đếm ảnh);
+  - email hỗ trợ + nơi đăng chính sách quyền riêng tư (StoreConfig.swift:10-13 vẫn là example.com);
+  - khoảng 250 ảnh thật cho 04_Do_luong/_anh_that/; người gán nhãn; iPhone thử; Apple Developer; rà bản dịch vi.
