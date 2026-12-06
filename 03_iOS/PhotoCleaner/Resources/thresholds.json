@@ -1,0 +1,20 @@
+{
+  "algorithmVersion": 1,
+  "status": "TAM_CHO_DO_M1",
+  "thumbnailLongSide": 512,
+  "phashCandidateMaxHamming": 15,
+  "duplicateMaxDistance": 0.4,
+  "duplicateAutoSelectMaxDistance": 0.25,
+  "similarWindowSeconds": 120,
+  "similarMaxDistance": 0.8,
+  "blurCandidateBelow": 150,
+  "blurAutoSelectBelow": 60,
+  "minContrast": 12,
+  "blurGrid": 3,
+  "autoSelect": {
+    "duplicate": true,
+    "similar": false,
+    "blurry": true,
+    "screenshot": true
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "algorithmVersion": "ref-py-0.1",
+  "ngay": "06/12/2026",
+  "kichCoBoAnh": {
+    "tong": 815,
+    "theoLoai": {
+      "orig": 45,
+      "variant": 585,
+      "blur_level": 120,
+      "negative": 20,
+      "similar": 30,
+      "screenshot": 15
+    },
+    "trung": {
+      "n_anh": 695,
+      "cap_duong": 4095,
+      "cap_am": 237070,
+      "nhom_trung": 45
+    },
+    "mo": {
+      "ro": 40,
+      "net": 40,
+      "bien": 40
+    }
+  },
+  "boAnhTongHop": true,
+  "ghiChu": "Chưa phải ngưỡng chính thức: bộ ảnh tổng hợp, chỉ để chạy thử harness.",
+  "precisionMucTieu": {
+    "trung": 0.98,
+    "mo": 0.9
+  },
+  "trung": {
+    "phash_android": {
+      "hammingMax": 15,
+      "precision": 0.9805,
+      "recall": 0.6139,
+      "f1": 0.7551,
+      "cumPrecision": 0.9794,
+      "cumRecall": 0.6151,
+      "cumF1": 0.7557,
+      "fpTheoLoai": {
+        "variant+variant": 3,
+        "negative+negative": 1,
+        "similar+similar": 30,
+        "screenshot+screenshot": 16
+      }
+    },
+    "phash_swift": {
+      "hammingMax": 15,
+      "precision": 0.9816,
+      "recall": 0.6115,
+      "f1": 0.7535,
+      "cumPrecision": 0.9839,
+      "cumRecall": 0.6125,
+      "cumF1": 0.755,
+      "fpTheoLoai": {
+        "variant+variant": 1,
+        "similar+similar": 30,
+        "screenshot+screenshot": 16
+      }
+    },
+    "dhash": {
+      "hammingMax": 4,
+      "precision": 0.9803,
+      "recall": 0.5116,
+      "f1": 0.6723,
+      "cumPrecision": 0.9803,
+      "cumRecall": 0.5116,
+      "cumF1": 0.6723,
+      "fpTheoLoai": {
+        "similar+similar": 21,
+        "screenshot+screenshot": 21
+      }
+    }
+  },
+  "androidHamming15": {
+    "precision": 0.9805,
+    "recall": 0.6139,
+    "f1": 0.7551,
+    "cumPrecision": 0.9794,
+    "cumRecall": 0.6151,
+    "cumF1": 0.7557
+  },
+  "ungVienPhashSwift": {
+    "hammingMaxDatRecall099": 38,
+    "mucTieu": 0.99
+  },
+  "mo": {
+    "blur_android128": {
+      "diemMax": 176.90778401517656,
+      "bienBiGanMo": 21,
+      "precision": 0.9091,
+      "recall": 1.0,
+      "f1": 0.9524,
+      "android250": {
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "bienBiGanMo": 37
+      }
+    },
+    "blur_full512": {
+      "diemMax": 37.991411131058754,
+      "bienBiGanMo": 40,
+      "precision": 0.9091,
+      "recall": 1.0,
+      "f1": 0.9524,
+      "android250": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "bienBiGanMo": 40
+      }
+    },
+    "blur_tile3x3_512": {
+      "diemMax": 64.88276658670588,
+      "bienBiGanMo": 40,
+      "precision": 0.9091,
+      "recall": 1.0,
+      "f1": 0.9524,
+      "android250": {
+        "precision": 0.5063,
+        "recall": 1.0,
+        "f1": 0.6723,
+        "bienBiGanMo": 40
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# Mã Android tham chiếu là repo git riêng, không đưa vào repo này
+01_Nguon/
+
+# Xcode / Swift
+03_iOS/*.xcodeproj/
+03_iOS/*.xcworkspace/
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+
+# Ảnh thử và ảnh cá nhân: chỉ để trên máy
+04_Do_luong/_bo_tong_hop/
+04_Do_luong/_anh_that/
+__pycache__/
+*.pyc
+
+# Hệ thống, hub
+.DS_Store
+Thumbs.db
+inbox/
+.claude/settings.local.json

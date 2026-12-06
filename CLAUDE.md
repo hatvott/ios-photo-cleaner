@@ -1,0 +1,24 @@
+# CLAUDE.md — 22.iOS_Photo_Cleaner (nguyên tắc riêng)
+
+Project cá nhân của chủ máy: làm app iOS dọn ảnh (trùng, giống, mờ, chụp màn hình...) từ bản Android ECleanup đã phát hành.
+
+## Nguyên tắc & đầu ra
+
+- Đây là project CÁ NHÂN: git/GitHub dùng tài khoản hatvott (không dùng hatvosp). Push, tạo repo, đăng App Store chỉ khi người dùng duyệt từng lần.
+- Mã Android trong `01_Nguon/ECleanup-AI-Photo-Cleaner` là của chủ máy, được tái sử dụng toàn bộ (thuật toán, tài nguyên, tài liệu). Không sửa file trong thư mục này.
+- Xử lý ảnh chạy trên máy (Vision/Core ML), không gửi ảnh ra ngoài.
+- Chưa viết code app khi người dùng chưa duyệt đề xuất kiến trúc.
+- Máy hiện tại là Windows: không build Xcode được; mọi khẳng định về build, hiệu năng ghi rõ "cần kiểm trên Mac/CI".
+- Số hiệu năng, độ chính xác chưa đo trên thiết bị thì ghi là mục tiêu/giả định.
+
+## Thư mục
+
+- `01_Nguon/` mã nguồn tham chiếu (Android).
+- `02_Bao_cao/` báo cáo, đề xuất, tóm tắt kỹ thuật.
+- `03_iOS/` (khi được duyệt) mã nguồn app iOS.
+- `docs/phuong_an/` phương án đã trình (hub tự lưu).
+- Gốc: NOTES.md, TASKS.md, QUYET_DINH.md, CLAUDE.md.
+
+## Nhật ký nguyên tắc
+
+- 06/12/2026 — Tạo file; project cá nhân dùng git hatvott; tái sử dụng toàn bộ mã Android (người dùng nhắn Telegram).

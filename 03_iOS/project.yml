@@ -1,0 +1,81 @@
+# XcodeGen: `xcodegen generate` tạo PhotoCleaner.xcodeproj. CHƯA CHẠY, chưa build (máy Windows).
+name: PhotoCleaner
+options:
+  bundleIdPrefix: com.hatvott
+  developmentLanguage: vi
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "16.0"
+
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    # Ghim major 6 (chạy Swift 5.7+). TODO(Mac): kiểm tag có thật; cân nhắc lên major 7 (cần Swift 6 toolchain).
+    from: 6.29.0
+  PhotoCleanerCore:
+    path: Packages/PhotoCleanerCore
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # TODO(Mac): bật SWIFT_STRICT_CONCURRENCY: complete khi build sạch, rồi chuyển Swift 6 mode.
+    SWIFT_STRICT_CONCURRENCY: targeted
+    # TODO(Mac): điền DEVELOPMENT_TEAM (Personal Team) để chạy trên iPhone thật.
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  PhotoCleaner:
+    type: application
+    platform: iOS
+    sources:
+      - PhotoCleaner
+    dependencies:
+      - package: GRDB
+      - package: PhotoCleanerCore
+    settings:
+      base:
+        # Ghi chú: bundle id đổi được (tên app chưa chốt, cần kiểm trên App Store).
+        PRODUCT_BUNDLE_IDENTIFIER: com.hatvott.photocleaner
+        PRODUCT_NAME: PhotoCleaner
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: PhotoCleaner/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: PhotoCleaner/Info.plist
+      properties:
+        CFBundleDisplayName: Photo Cleaner
+        CFBundleDevelopmentRegion: vi
+        CFBundleLocalizations: [vi, en]
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        # Cần quyền đọc/ghi vì app xóa ảnh (PHAssetChangeRequest.deleteAssets).
+        NSPhotoLibraryUsageDescription: "Ứng dụng cần truy cập thư viện ảnh để tìm ảnh trùng, ảnh mờ, ảnh chụp màn hình và xóa ảnh bạn chọn. Ảnh được xử lý ngay trên máy, không gửi đi đâu."
+        UIBackgroundModes: [processing]
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.hatvott.photocleaner.refresh
+
+  PhotoCleanerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - PhotoCleanerTests
+    dependencies:
+      - target: PhotoCleaner
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hatvott.photocleaner.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  PhotoCleaner:
+    build:
+      targets:
+        PhotoCleaner: all
+    test:
+      targets:
+        - PhotoCleanerTests

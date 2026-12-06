@@ -1,0 +1,12 @@
+# Mẫu nhãn tay cho ảnh thật. Dòng bắt đầu bằng # bị bỏ qua. path tương đối so với file này.
+# loai: orig|variant (do sinh_bien_the.py ghi) | similar (burst/giống, cần nhom S0001..) | negative (âm cứng) | blur_level (cần muc_mo) | screenshot
+path,nhom,loai,nguon_bien_doi,muc_mo
+anh_that/dup/IMG_0001.jpg,D0001,orig,,
+bien_the/IMG_0001__jpeg75.jpg,D0001,variant,jpeg75,
+anh_that/giong/IMG_0100.jpg,S0001,similar,burst,
+anh_that/giong/IMG_0101.jpg,S0001,similar,burst,
+anh_that/am_cung/IMG_0200.jpg,,negative,cung_canh_khac_anh,
+anh_that/mo/IMG_0300.jpg,,blur_level,nhan_tay,ro
+anh_that/mo/IMG_0301.jpg,,blur_level,nhan_tay,bien
+anh_that/mo/IMG_0302.jpg,,blur_level,nhan_tay,net
+anh_that/screenshot/IMG_0400.png,,screenshot,,

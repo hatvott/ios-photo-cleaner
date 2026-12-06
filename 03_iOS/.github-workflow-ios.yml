@@ -1,0 +1,34 @@
+# CHƯA đặt vào .github/workflows vì chưa có repo. Khi có repo: chép thành .github/workflows/ios.yml.
+# Đường dẫn bên dưới giả định 03_iOS nằm trong thư mục gốc repo; nếu repo gốc là 03_iOS thì bỏ tiền tố "03_iOS/".
+# CHƯA chạy lần nào. TODO(Mac): kiểm tên runner, phiên bản Xcode, tên Simulator.
+name: ios
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift test (package Core)
+        working-directory: 03_iOS/Packages/PhotoCleanerCore
+        run: swift test
+
+      - name: Cài XcodeGen
+        run: brew install xcodegen
+
+      - name: Tạo project Xcode
+        working-directory: 03_iOS
+        run: xcodegen generate
+
+      - name: xcodebuild test (Simulator)
+        working-directory: 03_iOS
+        run: |
+          xcodebuild test \
+            -project PhotoCleaner.xcodeproj \
+            -scheme PhotoCleaner \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO
