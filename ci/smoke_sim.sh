@@ -59,6 +59,7 @@ DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null)" -n
 # Khoảng cách mọi cặp (bản DEBUG ghi khi có -smokeAutoScan) để chấm theo manifest, chọn ngưỡng theo revision.
 if [ -n "$DB" ]; then
   cp "$(dirname "$DB")/smoke_pairs.csv" "$OUT/" 2>/dev/null && gzip -f "$OUT/smoke_pairs.csv" && echo "smoke_pairs: da chep" || echo "smoke_pairs: khong co"
+  cp "$(dirname "$DB")/smoke_groups.txt" "$OUT/" 2>/dev/null && echo "smoke_groups: da chep" || echo "smoke_groups: khong co"
 fi
 cp "$OUT/anh/manifest.csv" "$OUT/" 2>/dev/null || true
 # Crash log nếu có

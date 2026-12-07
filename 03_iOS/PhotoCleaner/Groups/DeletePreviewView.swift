@@ -249,8 +249,8 @@ struct DeletePreviewView: View {
                                 comment: "Kết quả xóa; %lld là số mục, %@ là dung lượng"))
         }
         if skippedCount > 0 {
-            parts.append(String(localized: "Not deleted: \(skippedCount) (marked as favorite after the scan).",
-                                comment: "Số mục không xóa vì vừa được đánh dấu yêu thích sau lần quét"))
+            parts.append(String(localized: "Not deleted: \(skippedCount) (marked as favorite or no longer in the library).",
+                                comment: "Số mục không xóa vì vừa được đánh dấu yêu thích hoặc không còn trong thư viện"))
         }
         if report.deletedCount > 0 {
             parts.append(String(localized: "To get the space back now, open Photos, go to Albums > Recently Deleted and delete them there.",

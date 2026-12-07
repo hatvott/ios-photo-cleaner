@@ -346,9 +346,10 @@ actor ScanCoordinator {
         }
 
         let metas = library.fetchAllMetas()
-        if metas.isEmpty {
-            // Có quyền mà danh sách rỗng trong khi chỉ mục đang có ảnh: nhiều khả năng PhotoKit chưa sẵn sàng
-            // (máy đang khóa khi quét nền...). Giữ nguyên chỉ mục thay vì xóa sạch kết quả quét hàng giờ.
+        if metas.isEmpty && mode == .incrementalOnly {
+            // Quét nền mà danh sách rỗng trong khi chỉ mục đang có ảnh: nhiều khả năng PhotoKit chưa sẵn sàng
+            // (máy đang khóa...). Giữ nguyên chỉ mục thay vì xóa sạch kết quả quét hàng giờ. App đang mở (.full)
+            // thì danh sách rỗng là thật (người dùng xóa hết ảnh hoặc bỏ chọn hết ở Limited Access): cập nhật chỉ mục.
             let counts = try store.counts(algoVersion: config.algoVersion)
             if counts.images + counts.videos > 0 {
                 return .skipped(String(localized: "The photo library returned no items, so the index was left unchanged.", comment: "Thư viện trả về rỗng, giữ nguyên chỉ mục"))

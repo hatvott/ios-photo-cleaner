@@ -2044,13 +2044,13 @@
         }
       }
     },
-    "Not deleted: %lld (marked as favorite after the scan).": {
+    "Not deleted: %lld (marked as favorite or no longer in the library).": {
       "extractionState": "manual",
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không xóa: %lld (đã đánh dấu yêu thích sau lần quét)."
+            "value": "Không xóa: %lld (đã đánh dấu yêu thích hoặc không còn trong thư viện)."
           }
         }
       }

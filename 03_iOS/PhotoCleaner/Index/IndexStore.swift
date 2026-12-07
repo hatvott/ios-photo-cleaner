@@ -136,12 +136,12 @@ final class IndexStore: @unchecked Sendable {
         return try openRecreatingIfBroken(path: dir.appendingPathComponent("index.sqlite").path)
     }
 
-    /// Mở chỉ mục; tệp hỏng hoặc migration lỗi thì xóa tệp và tạo mới một lần (chỉ mục chỉ là bản nháp của thư viện ảnh,
-    /// quét lại được). Nếu không thì app không bao giờ mở lại được.
+    /// Mở chỉ mục; tệp hỏng thật (SQLITE_CORRUPT/SQLITE_NOTADB) thì xóa tệp và tạo mới một lần (chỉ mục chỉ là bản nháp
+    /// của thư viện ảnh, quét lại được). Lỗi tạm thời (BUSY, IOERR, FULL...) thì ném lên, không xóa kết quả quét hàng giờ.
     static func openRecreatingIfBroken(path: String) throws -> IndexStore {
         do {
             return try IndexStore(path: path)
-        } catch {
+        } catch let error as DatabaseError where error.resultCode == .SQLITE_CORRUPT || error.resultCode == .SQLITE_NOTADB {
             for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) }
             return try IndexStore(path: path)
         }

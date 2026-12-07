@@ -56,6 +56,9 @@ final class StoreService: ObservableObject {
     // Không có deinit để hủy: StoreService sống suốt vòng đời app (@StateObject ở App).
     // TODO(Mac): nếu sau này cần hủy, dùng isolated deinit hoặc cancel từ chỗ sở hữu.
     private var updatesTask: Task<Void, Never>?
+    /// Đã thấy giao dịch mua hợp lệ trong phiên này: currentEntitlements có thể chưa kịp cập nhật ngay sau khi mua,
+    /// không được để lần đọc lại đó khóa lại người vừa trả tiền. Chỉ xóa khi thấy giao dịch bị thu hồi (hoàn tiền).
+    private var unlockedThisSession = false
     private var loadingTask: Task<Bool, Never>?
 
     init(productId: String = StoreConfig.unlockProductId) {
@@ -124,6 +127,7 @@ final class StoreService: ObservableObject {
                         lastError = StoreError.productUnavailable.localizedDescription
                         return .failed
                     }
+                    unlockedThisSession = true
                     isUnlocked = true
                     didCheckEntitlements = true
                     isPending = false
@@ -180,8 +184,8 @@ final class StoreService: ObservableObject {
                 unlocked = true
             }
         }
-        isUnlocked = unlocked
-        if unlocked { isPending = false }
+        isUnlocked = unlocked || unlockedThisSession
+        if isUnlocked { isPending = false }
         didCheckEntitlements = true
     }
 
@@ -199,6 +203,10 @@ final class StoreService: ObservableObject {
     private func handleUpdate(_ result: VerificationResult<Transaction>) async {
         switch result {
         case .verified(let transaction):
+            if transaction.productID == productId {
+                // Hoàn tiền/thu hồi: khóa lại; giao dịch hợp lệ (vd. "chờ duyệt" vừa được duyệt): mở khóa ngay.
+                unlockedThisSession = transaction.revocationDate == nil
+            }
             await refreshEntitlements()
             await transaction.finish()
         case .unverified:

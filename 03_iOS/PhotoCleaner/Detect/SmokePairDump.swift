@@ -46,6 +46,7 @@ enum SmokePairDump {
         guard !allIds.isEmpty else { return }
         let names = filenames(for: Array(allIds))
         func label(_ id: String) -> String { names[id] ?? id }
+        var lines: [String] = []
         func emit(_ kind: String, _ groups: [PhotoGroup]) {
             for (index, g) in groups.enumerated() {
                 let rest = g.members.map { m -> String in
@@ -53,10 +54,24 @@ enum SmokePairDump {
                 }.joined(separator: " ")
                 let text = "\(kind) \(index) rep=\(label(g.representativeId)) giu=\(label(g.keeperId)) | \(rest)"
                 NSLog("SMOKE grp %@", text)
+                lines.append(text)
             }
         }
         emit("trung", duplicate)
         emit("giong", similar)
+        // Log hệ thống có thể cắt dòng dài và ci/smoke_sim.sh chỉ lấy 40 dòng log cuối: ghi thêm đủ danh sách ra file.
+        do {
+            let dir = try FileManager.default.url(
+                for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            ).appendingPathComponent("PhotoCleaner", isDirectory: true)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try (lines.joined(separator: "
+") + "
+").write(
+                to: dir.appendingPathComponent("smoke_groups.txt"), atomically: true, encoding: .utf8)
+        } catch {
+            NSLog("SMOKE nhom ghi_nhom_loi %@", String(describing: error))
+        }
     }
 
     /// Tên file gốc (PHAssetResource.originalFilename) theo localIdentifier.
