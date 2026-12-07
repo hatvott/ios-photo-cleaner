@@ -67,6 +67,11 @@ jobs:
             -resultBundlePath ../TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-test.log | tail -40
 
+      - name: Chạy thử app trên Simulator (ảnh tổng hợp)
+        if: success()
+        timeout-minutes: 10
+        run: bash ci/smoke_sim.sh
+
       - name: Lưu log
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,5 +82,6 @@ jobs:
             xcodebuild-build.log
             xcodebuild-test.log
             TestResults.xcresult
+            smoke/
           if-no-files-found: ignore
           retention-days: 7

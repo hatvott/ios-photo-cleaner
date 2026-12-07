@@ -58,7 +58,12 @@ struct DashboardView: View {
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .task {
             // Mở app khi đã có lần quét trước: quét tăng dần và dựng kết quả (scenePhase .active cũng gọi; startScan tự chặn gọi đôi).
-            if model.hasAccess, model.result == nil, !model.isScanning, model.lastFullScanDate != nil {
+            var autoScan = model.lastFullScanDate != nil
+            #if DEBUG
+            // Chạy thử tự động trên Simulator (CI, ci/smoke_sim.sh): quét luôn lần đầu, không cần bấm nút.
+            if ProcessInfo.processInfo.arguments.contains("-smokeAutoScan") { autoScan = true }
+            #endif
+            if model.hasAccess, model.result == nil, !model.isScanning, autoScan {
                 model.startScan()
             }
         }
