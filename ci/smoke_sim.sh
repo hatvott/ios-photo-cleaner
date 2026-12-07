@@ -18,14 +18,33 @@ UDID=$(xcrun simctl list devices available -j | python3 -c "import sys,json;d=js
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 find "$OUT/anh" -type f \( -name '*.jpg' -o -name '*.png' \) -print0 | xargs -0 xcrun simctl addmedia "$UDID"
+xcrun simctl privacy "$UDID" grant photos "$BID" || true   # cấp trước khi cài (lần 1 cấp sau khi cài vẫn hiện màn chào)
 xcrun simctl install "$UDID" "$APP"
 xcrun simctl privacy "$UDID" grant photos "$BID"
+TCC="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/TCC/TCC.db"
+tcc_dump() { echo "-- TCC ($1)"; sqlite3 "$TCC" "SELECT service,client,auth_value,auth_reason FROM access WHERE client LIKE '%photocleaner%'" 2>&1; }
+app_log() { xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'eventMessage CONTAINS "SMOKE"' 2>/dev/null | grep SMOKE | tail -3; }
+co_db() { find "$(xcrun simctl get_app_container "$UDID" "$BID" data)" -name index.sqlite 2>/dev/null | head -1; }
+
 xcrun simctl launch "$UDID" "$BID" -smokeAutoScan
 sleep 10; xcrun simctl io "$UDID" screenshot "$OUT/01_sau_10s.png"
+{ tcc_dump "sau simctl privacy"; app_log; } | tee "$OUT/quyen.txt"
+
+if ! app_log | grep -q "hasAccess=true"; then
+  # Cách 2: ghi thẳng quyền đầy đủ (auth_value=2) vào TCC.db của Simulator, khởi động lại Simulator rồi mở lại app.
+  echo "Chua co quyen anh, thu ghi TCC.db" | tee -a "$OUT/quyen.txt"
+  xcrun simctl terminate "$UDID" "$BID" || true
+  xcrun simctl shutdown "$UDID"
+  sqlite3 "$TCC" "DELETE FROM access WHERE service='kTCCServicePhotos' AND client='$BID'; INSERT INTO access (service,client,client_type,auth_value,auth_reason,auth_version,flags,last_modified) VALUES ('kTCCServicePhotos','$BID',0,2,2,1,0,CAST(strftime('%s','now') AS INTEGER));" 2>&1 | tee -a "$OUT/quyen.txt"
+  xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+  xcrun simctl launch "$UDID" "$BID" -smokeAutoScan
+  sleep 10; xcrun simctl io "$UDID" screenshot "$OUT/01b_sau_ghi_tcc.png"
+  { tcc_dump "sau ghi TCC.db"; app_log; } | tee -a "$OUT/quyen.txt"
+fi
 sleep 50; xcrun simctl io "$UDID" screenshot "$OUT/02_sau_60s.png"
 sleep 60; xcrun simctl io "$UDID" screenshot "$OUT/03_sau_120s.png"
 
-DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data)" -name index.sqlite | head -1)
+DB=$(co_db)
 {
   echo "file_nap=$N_FILE"
   if [ -n "$DB" ]; then

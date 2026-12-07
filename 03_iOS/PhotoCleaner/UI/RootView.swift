@@ -19,6 +19,14 @@ struct RootView: View {
             }
         }
         .environmentObject(model)
+        #if DEBUG
+        .onAppear {
+            // Chạy thử trên Simulator (ci/smoke_sim.sh): ghi trạng thái quyền ảnh ra log hệ thống để CI đọc.
+            if ProcessInfo.processInfo.arguments.contains("-smokeAutoScan") {
+                NSLog("SMOKE authState=%@ hasAccess=%@", String(describing: model.authState), String(model.hasAccess))
+            }
+        }
+        #endif
         .onChange(of: scenePhase) { phase in
             model.scenePhaseChanged(phase)
         }
