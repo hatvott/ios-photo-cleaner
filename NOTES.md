@@ -42,13 +42,18 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 07/12/2026 (cuối phiên, Telegram).
-- Mã iOS ~6.800 dòng Swift; CI macOS xanh (76 test). Repo riêng tư hatvott/ios-photo-cleaner, nhánh làm việc ci/macos (đã push tới 9b2bb2f + ghi chú).
-- Quy ước mới 07/12/2026: TỰ push git không hỏi (trừ --force, repo mới/công khai, phát hành) — ghi ở CLAUDE.md, [[QUYET_DINH]]. Hook có thể vẫn chặn push vào main: khi đó ghi CAN_DUYET.
-- Gọi GitHub API: gh CLI chỉ có hatvosp, nên lấy token bằng `git credential fill` (username=hatvott), không ghi token ra file.
-- CI tốn ~10 phút macOS/lần = ~100 phút hạn mức (hệ số 10, Free 2.000 phút/tháng). c5e1d7a thêm paths-ignore '**.md' để commit chỉ sửa ghi chú không chạy CI. 07/12/2026 đã chạy 10 lần + 1 lần hủy.
-- M0-b-sim XONG: ci/smoke_sim.sh nạp 855 ảnh tổng hợp, chạy UI test 03_iOS/PhotoCleanerUITests/SmokeUITests.swift (bấm Continue → Allow photo access → "Allow Full Access" của hệ thống; simctl privacy và ghi TCC.db KHÔNG có tác dụng trên iOS 26.2), chờ hết "Grouping results…" tối đa 9 phút, chụp màn hình vào smoke/. Bước test thường dùng -skip-testing:PhotoCleanerUITests.
-- Lần 4 (run 47827358057): quét 861/861, feature print 836 ảnh 127s, nhóm xong 231s (máy ảo CI, không đại diện iPhone). Dashboard: mờ 32 ảnh 2,8 MB, nút xóa 23 mục. Ảnh: output/2026-12/ci_smoke_47827358057/smoke/ (output/ không vào git).
-- FeaturePrintService.swift có log DEBUG "SMOKE fp ..." (số đã tính, lỗi Vision/archive).
-- 07/12/2026 XONG lỗi Trùng 0/Giống 0 (run 47841789624: Trùng 96, Giống 37, Mờ 32). Khoảng cách feature print giờ là Euclid giữa vector chuẩn hóa (0–2); Revision2 khi iOS 17+ và chạy đúng. Vision trên Simulator KHÔNG phân biệt được ảnh ([[ket_qua_featureprint_simulator_20261207]]), app tự kiểm (FeaturePrintService.isUsable) và lùi về chỉ pHash, không tự tick ảnh trùng. Ngưỡng 0,4/0,8 vẫn là giả định: phải đo trên iPhone thật bằng smoke_pairs.csv + 04_Do_luong/cham_cap_featureprint.py. Bộ ảnh CI có ngày EXIF (ci/gan_ngay_exif.py). 96 nhóm > 45 bộ trùng vì chế độ pHash không so xoay/cắt 10% và gộp cả ảnh mờ nhẹ, ảnh chụp liên tiếp [suy luận, chưa đếm từng nhóm].
-- Xong việc trên thì xin/thực hiện fast-forward ci/macos vào main.
-- CHỜ NGƯỜI DÙNG: chọn cách cài lên iPhone thật (TASKS): A Sideloadly + IPA chưa ký từ CI (miễn phí, 7 ngày), B Apple Developer ~99 USD/năm + TestFlight, C Mac + Xcode. Gợi ý A trước, B khi phát hành.
+- Mã iOS ~7.000 dòng Swift. Repo riêng tư hatvott/ios-photo-cleaner: main = a6ef8dd; nhánh làm việc ci/macos = 1f89923 (đã push, CI xanh run 47841789624).
+- CHỜ DUYỆT: fast-forward main lên ci/macos — `git -c credential.interactive=never push origin ci/macos:main` (hook chặn push main; dòng chờ trong [[TASKS]]). Duyệt xong thì chạy đúng lệnh đó, sửa dòng TASKS thành [x].
+- Quy ước: TỰ push mọi nhánh không hỏi (trừ main bị hook chặn → ghi CAN_DUYET; --force, repo mới/công khai, phát hành vẫn hỏi) — [[QUYET_DINH]], CLAUDE.md.
+- GitHub API: gh CLI chỉ có hatvosp (404 với repo này); lấy token bằng `git credential fill` (username=hatvott), không ghi token ra file. Artifact CI tải về output/2026-12/ci_<run>/ (không vào git).
+- CI ~10–20 phút macOS/lần, hệ số 10 vào hạn mức Free 2.000 phút/tháng; 07/12/2026 đã chạy ~10 lần. Commit chỉ sửa .md không chạy CI (paths-ignore).
+- XONG 07/12/2026 lỗi Trùng 0/Giống 0 (commit 516eb30..9b2bb2f): run 47841789624 Simulator Trùng 96 nhóm, Giống 37, Mờ 32, 28 test + UI test đạt, quét 30 giây.
+  - Lỗi 1: ngưỡng 0,4/0,8 theo thang chuẩn hóa nhưng computeDistance Revision1 thang khác. Giờ FeaturePrintService tự chuẩn hóa vector, khoảng cách Euclid thang 0–2; Revision2 khi iOS 17+ và qua bước thử (revisionWorks), không thì Revision1.
+  - Lỗi 2: Vision trên Simulator không phân biệt ảnh (Revision2 trả vector hằng, "fopen failed for data file"; Revision1 ảnh nén lại cách gốc 0,12 = ảnh khác hẳn). Kết quả chấm 351.000 cặp: [[ket_qua_featureprint_simulator_20261207]].
+  - FeaturePrintService.isUsable kiểm bằng ảnh tự vẽ (cùng cảnh lệch sáng phải < nửa cảnh khác); sai → DetectionService chỉ dùng pHash: trùng Hamming ≤ 6, giống ≤ 15 trong cửa sổ 120 giây, không so xoay, KHÔNG tự tick (số đo Python bộ tổng hợp: trùng P 0,988 / R 0,854).
+  - 96 nhóm > 45 bộ trùng thật: chế độ pHash không so xoay/cắt 10%, gộp ảnh mờ nhẹ, ảnh liên tiếp [suy luận, chưa đếm từng nhóm].
+- Công cụ chẩn đoán (chỉ bản DEBUG, khi có -smokeAutoScan): log "SMOKE nhom ..." (ứng viên, phân bố khoảng cách, số nhóm, chế độ); SmokePairDump ghi smoke_pairs.csv mọi cặp (chỉ khi dùng feature print); ci/smoke_sim.sh chép ra artifact smoke/ cùng manifest.csv. Chấm: `python -I 04_Do_luong/cham_cap_featureprint.py smoke_pairs.csv.gz manifest.csv`.
+- Bộ ảnh CI có ngày chụp EXIF (ci/gan_ngay_exif.py, piexif): mỗi cảnh cách 10 phút, cùng cụm/biến thể cách 2 giây. Simulator có sẵn 6 ảnh mẫu năm cũ (861 = 855 + 6).
+- File test mới: 03_iOS/PhotoCleanerTests/FeaturePrintDistanceTests.swift (in SMOKE_FP vào xcodebuild-test.log; Simulator mà Vision hỏng thì XCTSkip).
+- Việc kế tiếp: (1) chờ duyệt main; (2) đo Revision2 trên iPhone thật để chốt ngưỡng 0,4/0,8 (đang giả định) — cần cách cài app.
+- CHỜ NGƯỜI DÙNG: chọn cách cài lên iPhone thật (TASKS): A Sideloadly + IPA chưa ký từ CI (miễn phí, 7 ngày), B Apple Developer ~99 USD/năm + TestFlight, C Mac + Xcode. Gợi ý A trước, B khi phát hành. Các câu chờ khác (thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple, email hỗ trợ) xem [[TASKS]].
