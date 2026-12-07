@@ -41,33 +41,14 @@ Cập nhật: 06/12/2026
 
 ## Bối cảnh gần nhất
 
-Cập nhật 07/12/2026, cuối phiên.
-- Mã iOS (~6.800 dòng Swift) đã build qua CI macOS: run 47718609609 trên ci/macos và run 47783591065 trên main đều xanh; 76 test đạt (51 lõi PhotoCleanerCore + 25 app trên Simulator iPhone 16). Lần 1 lỗi AppViewModel.swift:212 thiếu `import PhotosUI`, sửa ở 6a524a1. Chưa chạy trên iPhone thật; hiệu năng và quét ảnh thật ghi "cần kiểm trên thiết bị".
-- Git: repo riêng tư github.com/hatvott/ios-photo-cleaner. gh CLI chỉ đăng nhập hatvosp, nên gọi API bằng token lấy từ `git credential fill` (username=hatvott), không ghi token ra file. main = a6ef8dd (fast-forward từ ci/macos, đã duyệt). Hook chặn push: push nào cũng phải xin CAN_DUYET từng lần và chạy lệnh push RIÊNG, không ghép với lệnh khác.
-- CI tốn khoảng 2 phút macOS mỗi lần (repo riêng tư tính hệ số 10, hạn mức Free 2.000 phút/tháng). Không gắn thẻ thì hết hạn mức chỉ dừng, không trừ tiền; người dùng nên tự kiểm ở Settings > Billing.
-- XONG 07/12/2026, M0-b-sim (cách thay tạm khi chưa có Mac): chạy app trên Simulator trong CI.
-  - Dùng ci/smoke_sim.sh: tạo ảnh tổng hợp bằng 04_Do_luong/tao_bo_tong_hop.py (855 file), nạp bằng simctl addmedia, cấp quyền ảnh, mở app với cờ DEBUG `-smokeAutoScan` (DashboardView.task, quét ngay lần đầu), chụp 3 màn hình, đếm dòng bảng assets trong index.sqlite so với số file.
-  - Lần 1 (run 47795932071, xanh): app mở được, không crash, nhưng dừng ở màn chào vì `simctl privacy grant photos` không có tác dụng; chỉ mục 0 dòng. Ảnh chụp app thật đầu tiên: output/2026-12/ci_smoke_47795932071/smoke/.
-  - Lần 2 (run 47797473386): simctl/TCC.db không cấp được quyền ảnh trên iOS 26.2. Lần 3-4: UI test SmokeUITests bấm "Allow Full Access" được. Lần 4 (run 47827358057, daaeed3) ĐẠT: quét 861/861, nhóm xong sau 231s; Dashboard mờ 32 ảnh, nhưng Trùng 0, Giống 0 → việc mới trong TASKS. Ảnh: output/2026-12/ci_smoke_47827358057/smoke/.
-  - Nếu cách 2 vẫn không được: cách 3 là thêm target UI test (XCUITest) bấm Continue và nút Cho phép của hộp thoại quyền.
-  - Đạt khi số dòng assets bằng số file nạp vào và có ảnh chụp Dashboard sau khi quét. Xong thì xin duyệt fast-forward ci/macos vào main.
-- Commit cục bộ chưa đẩy, sẽ đi cùng lần push tới: 3027aa4, acf5485, e74dba1 (TASKS/NOTES); 9b3f225 đã đẩy.
-- Tên app: tra iTunes Search API (US, VN) ngày 07/12/2026, không có app tên "ECleanup"; tên gần là "Cleanup AI - Phone Cleaner" (Maxima Apps). Bước giữ tên trong App Store Connect cần tài khoản Apple Developer.
-- Quyết định và quy ước còn hiệu lực ([[QUYET_DINH]]):
-  - viết đủ mã trên Windows rồi test Mac một lần;
-  - CI chạy trên repo riêng tư hatvott;
-  - miễn phí 50 ảnh/ngày, mua một lần để mở khóa (com.hatvott.photocleaner.unlock), không quảng cáo;
-  - tên hiển thị "ECleanup AI"; key chuỗi tiếng Anh, có bản vi.
-- Bản hiện hành:
-  - Mã: repo hatvott/ios-photo-cleaner (main a6ef8dd, ci/macos đã push, xem git log). Workflow: .github/workflows/ios.yml.
-  - Log CI: output/2026-12/ci_log_47718259587/, ci_log_47718609609/, ci_smoke_47795932071/ (output/ không vào git).
-  - Tài liệu: [[Huong_dan_build_tren_Mac_20261206]], [[Checklist_thu_tren_Mac_v1]], 03_iOS/README.md (TODO(Mac)), [[Chinh_sach_quyen_rieng_tu_v1]] (dự thảo).
-  - Công cụ đo: 04_Do_luong.
-- Đang chờ người dùng (chi tiết trong [[TASKS]]):
-  - duyệt push c308e19;
-  - kết quả test trên Mac/iPhone;
-  - iPhone dùng để thử;
-  - email hỗ trợ và nơi đăng chính sách quyền riêng tư (StoreConfig.swift vẫn là example.com);
-  - khoảng 250 ảnh thật và người gán nhãn;
-  - tài khoản Apple Developer;
-  - rà bản dịch vi.
+Cập nhật 07/12/2026 (cuối phiên, Telegram).
+- Mã iOS ~6.800 dòng Swift; CI macOS xanh (76 test). Repo riêng tư hatvott/ios-photo-cleaner, main = a6ef8dd, nhánh làm việc ci/macos (đã push tới 8b2a678; c5e1d7a CHỈ Ở MÁY NÀY, sẽ lên cùng lần push code tới).
+- Quy ước mới 07/12/2026: TỰ push git không hỏi (trừ --force, repo mới/công khai, phát hành) — ghi ở CLAUDE.md, [[QUYET_DINH]]. Hook có thể vẫn chặn push vào main: khi đó ghi CAN_DUYET.
+- Gọi GitHub API: gh CLI chỉ có hatvosp, nên lấy token bằng `git credential fill` (username=hatvott), không ghi token ra file.
+- CI tốn ~10 phút macOS/lần = ~100 phút hạn mức (hệ số 10, Free 2.000 phút/tháng). c5e1d7a thêm paths-ignore '**.md' để commit chỉ sửa ghi chú không chạy CI. Hôm nay đã chạy 4 lần + 1 lần hủy.
+- M0-b-sim XONG: ci/smoke_sim.sh nạp 855 ảnh tổng hợp, chạy UI test 03_iOS/PhotoCleanerUITests/SmokeUITests.swift (bấm Continue → Allow photo access → "Allow Full Access" của hệ thống; simctl privacy và ghi TCC.db KHÔNG có tác dụng trên iOS 26.2), chờ hết "Grouping results…" tối đa 9 phút, chụp màn hình vào smoke/. Bước test thường dùng -skip-testing:PhotoCleanerUITests.
+- Lần 4 (run 47827358057): quét 861/861, feature print 836 ảnh 127s, nhóm xong 231s (máy ảo CI, không đại diện iPhone). Dashboard: mờ 32 ảnh 2,8 MB, nút xóa 23 mục. Ảnh: output/2026-12/ci_smoke_47827358057/smoke/ (output/ không vào git).
+- FeaturePrintService.swift có log DEBUG "SMOKE fp ..." (số đã tính, lỗi Vision/archive).
+- ĐANG DỞ (việc kế tiếp trong TASKS): Trùng 0, Giống 0 trên Simulator dù bộ tổng hợp có 45 gốc trùng + biến thể, 10 cụm x 3 giống. Lần 4: lượt prepare đầu tính 836 ứng viên (gần như mọi ảnh) nhưng không ra nhóm → nghi ngưỡng khoảng cách feature print (Revision1, iOS 26) hoặc lọc hash/ngày chụp. Cách làm: thêm log DEBUG số cặp ứng viên, phân bố khoảng cách, creationDate trong DetectionService.swift; so với 04_Do_luong/ket_qua/ket_qua_bo_tong_hop_20261206.md; sửa rồi push chạy lại. Chụp màn hình 0 là đúng (addmedia không gắn cờ screenshot).
+- Xong việc trên thì xin/thực hiện fast-forward ci/macos vào main.
+- CHỜ NGƯỜI DÙNG: chọn cách cài lên iPhone thật (TASKS): A Sideloadly + IPA chưa ký từ CI (miễn phí, 7 ngày), B Apple Developer ~99 USD/năm + TestFlight, C Mac + Xcode. Gợi ý A trước, B khi phát hành.
