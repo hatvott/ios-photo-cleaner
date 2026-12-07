@@ -118,7 +118,14 @@ jobs:
         working-directory: 03_iOS
         run: |
           set -o pipefail
-          xcodebuild build             -project PhotoCleaner.xcodeproj             -scheme PhotoCleaner             -configuration Debug             -destination 'generic/platform=iOS'             -derivedDataPath ../DerivedData             ENABLE_DEBUG_DYLIB=NO ENABLE_PREVIEWS=NO \n            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee ../xcodebuild-ipa.log | tail -40
+          xcodebuild build \
+            -project PhotoCleaner.xcodeproj \
+            -scheme PhotoCleaner \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ../DerivedData \
+            ENABLE_DEBUG_DYLIB=NO ENABLE_PREVIEWS=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee ../xcodebuild-ipa.log | tail -40
 
       - name: Đóng gói IPA
         run: |
