@@ -9,7 +9,8 @@ Nhãn cặp:
   am      = mọi cặp khác (am_cung = cùng nền khác vật, cặp âm khó)
 Số đo trên Simulator + bộ tổng hợp: KHÔNG đại diện iPhone/ảnh thật.
 
-Dùng: python -I cham_cap_featureprint.py <smoke_pairs.csv.gz> <manifest.csv> [--ra ket_qua.md]
+Dùng: python -I cham_cap_featureprint.py <smoke_pairs.csv.gz> <manifest.csv> [--ra ket_qua.md] [--chi-manifest] [--nguon "iPhone ..."]
+  --chi-manifest: bỏ cặp có ảnh ngoài manifest (đo trên iPhone có sẵn ảnh riêng: ảnh riêng không được tính là cặp âm).
 """
 import argparse
 import csv
@@ -82,6 +83,8 @@ def main():
     ap.add_argument("pairs")
     ap.add_argument("manifest")
     ap.add_argument("--ra")
+    ap.add_argument("--chi-manifest", action="store_true")
+    ap.add_argument("--nguon", default="Simulator CI")
     a = ap.parse_args()
     man = doc_manifest(a.manifest)
     mo = gzip.open if a.pairs.endswith(".gz") else open
@@ -98,9 +101,13 @@ def main():
                 continue
             x, y, d = line.rstrip("\n").split(",")
             d = float(d)
+            ngoai = False
             for n in (x, y):
                 if n not in man and not goc_mo(n):
                     khong_nhan.add(n)
+                    ngoai = True
+            if ngoai and a.chi_manifest:
+                continue
             k, phu = nhan(x, y, man)
             if k == "bo_qua":
                 continue
@@ -112,9 +119,10 @@ def main():
     for v in list(lop.values()) + list(theo_op.values()):
         v.sort()
 
-    L = [f"# Khoảng cách feature print trên Simulator CI theo nhãn bộ tổng hợp", "",
-         f"Nguồn: {os.path.basename(a.pairs)} ({dau}). Đo trên Simulator + ảnh tổng hợp, không đại diện iPhone/ảnh thật.",
-         f"Tên file không có trong manifest: {len(khong_nhan)} (vd {sorted(khong_nhan)[:3]}).", "",
+    L = [f"# Khoảng cách feature print trên {a.nguon} theo nhãn bộ tổng hợp", "",
+         f"Nguồn: {os.path.basename(a.pairs)} ({dau}). Đo trên {a.nguon} + ảnh tổng hợp, chưa phải ảnh thật.",
+         f"Tên file không có trong manifest: {len(khong_nhan)} (vd {sorted(khong_nhan)[:3]})"
+         + ("; đã bỏ mọi cặp có ảnh này." if a.chi_manifest else "; tính là cặp âm."), "",
          "| Lớp | Số cặp | min | p10 | p50 | p90 | max |", "|---|---|---|---|---|---|---|"]
     for k in ("trung", "giong", "am_cung", "am"):
         v = lop[k]
