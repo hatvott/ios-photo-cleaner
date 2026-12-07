@@ -44,13 +44,19 @@ public struct GroupItem: Sendable, Equatable {
 
     public var pixelCount: Int { pixelWidth * pixelHeight }
 
-    /// Luật chọn ảnh GIỮ LẠI, theo thứ tự ưu tiên (so sánh chặt, không dung sai, để thứ tự ổn định và bắc cầu):
-    /// 1. ảnh yêu thích; 2. độ phân giải (số pixel) cao hơn; 3. điểm nét cao hơn;
-    /// 4. ảnh mới hơn (ngày chụp); 5. dung lượng lớn hơn; 6. id nhỏ hơn.
+    /// Bậc độ nét theo log2 của điểm nét: chênh dưới khoảng 2 lần coi như nét bằng nhau. Nén JPEG mạnh hay tăng sáng làm
+    /// điểm Laplacian lệch 1–35% (đo bộ tổng hợp: jpeg50 +1%, tăng sáng 15% +34%), không được để nhiễu đó thắng ảnh gốc;
+    /// chỉ ảnh mờ rõ mới thua. So theo bậc nguyên nên thứ tự vẫn bắc cầu. Chưa có điểm (0) xếp thấp nhất.
+    public var sharpnessTier: Int { sharpness > 0 ? Int(log2(sharpness).rounded(.down)) : Int.min }
+
+    /// Luật chọn ảnh GIỮ LẠI, theo thứ tự ưu tiên (so sánh chặt theo khóa, để thứ tự ổn định và bắc cầu):
+    /// 1. ảnh yêu thích; 2. độ phân giải (số pixel) cao hơn; 3. bậc độ nét cao hơn (`sharpnessTier`);
+    /// 4. dung lượng lớn hơn (cùng cỡ thì ít nén hơn, giữ bản gốc thay vì bản nén lại); 5. ảnh mới hơn; 6. id nhỏ hơn.
     public func isBetterKeeper(than other: GroupItem) -> Bool {
         if isFavorite != other.isFavorite { return isFavorite }
         if pixelCount != other.pixelCount { return pixelCount > other.pixelCount }
-        if sharpness != other.sharpness { return sharpness > other.sharpness }
+        if sharpnessTier != other.sharpnessTier { return sharpnessTier > other.sharpnessTier }
+        if byteSize != other.byteSize { return byteSize > other.byteSize }
         if date != other.date {
             switch (date, other.date) {
             case let (a?, b?): return a > b
@@ -58,7 +64,6 @@ public struct GroupItem: Sendable, Equatable {
             default: return false
             }
         }
-        if byteSize != other.byteSize { return byteSize > other.byteSize }
         return id < other.id
     }
 }
@@ -74,9 +79,9 @@ extension GroupItem {
         guard let runnerUp = others.sorted(by: { $0.isBetterKeeper(than: $1) }).first else { return .tieBreak }
         if isFavorite != runnerUp.isFavorite { return .favorite }
         if pixelCount != runnerUp.pixelCount { return .resolution }
-        if sharpness != runnerUp.sharpness { return .sharpness }
-        if date != runnerUp.date { return .newer }
+        if sharpnessTier != runnerUp.sharpnessTier { return .sharpness }
         if byteSize != runnerUp.byteSize { return .fileSize }
+        if date != runnerUp.date { return .newer }
         return .tieBreak
     }
 }

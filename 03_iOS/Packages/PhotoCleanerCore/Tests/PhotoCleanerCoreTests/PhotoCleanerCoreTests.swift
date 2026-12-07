@@ -529,6 +529,18 @@ final class KeeperRuleTests: XCTestCase {
         XCTAssertEqual(best([gItem("new", sharp: 10, t: 200), gItem("sharp", sharp: 20, t: 100)]), "sharp")
     }
 
+    func testRecompressedOrBrightenedCopyDoesNotBeatLargerOriginal() {
+        // Đo bộ tổng hợp: bản jpeg50 có điểm nét +1%, bản tăng sáng +34% so ảnh gốc; cùng bậc nét thì dung lượng quyết định.
+        let original = gItem("goc", sharp: 300, bytes: 900_000)
+        XCTAssertEqual(best([gItem("jpeg50", sharp: 303, bytes: 250_000), original]), "goc")
+        XCTAssertEqual(best([gItem("sang", sharp: 402, bytes: 700_000), original]), "goc")
+        XCTAssertEqual(gItem("x", sharp: 303, bytes: 1).sharpnessTier, original.sharpnessTier)
+        // Ảnh mờ rõ (điểm nét kém hơn 2 lần) vẫn thua dù dung lượng lớn hơn.
+        XCTAssertEqual(best([gItem("mo", sharp: 100, bytes: 2_000_000), original]), "goc")
+        // Chưa có điểm nét thì xếp sau ảnh đã có điểm.
+        XCTAssertEqual(best([gItem("chua_do", bytes: 2_000_000), original]), "goc")
+    }
+
     func testNewerDateWinsThenSizeThenId() {
         XCTAssertEqual(best([gItem("old", t: 100), gItem("new", t: 200)]), "new")
         XCTAssertEqual(best([gItem("small", t: 100, bytes: 1), gItem("large", t: 100, bytes: 5)]), "large")
