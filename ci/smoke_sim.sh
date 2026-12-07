@@ -10,8 +10,10 @@ BID=com.hatvott.photocleaner
 
 python3 -m venv "$RUNNER_TEMP/venv_smoke"
 PY="$RUNNER_TEMP/venv_smoke/bin/python"
-"$PY" -m pip install --quiet pillow numpy 2>&1 | tail -2
+"$PY" -m pip install --quiet pillow numpy piexif 2>&1 | tail -2
 "$PY" -I 04_Do_luong/tao_bo_tong_hop.py --ra "$OUT/anh" > "$OUT/tao_anh.log" 2>&1 || { cat "$OUT/tao_anh.log"; exit 1; }
+# Ngày chụp EXIF để bước "Giống" (cửa sổ 120 giây) có nghĩa; không có thì mọi ảnh mang giờ nạp.
+"$PY" -I ci/gan_ngay_exif.py "$OUT/anh" | tail -3 | tee -a "$OUT/tao_anh.log"
 N_FILE=$(find "$OUT/anh" -type f \( -name '*.jpg' -o -name '*.png' \) | wc -l | tr -d ' ')
 echo "So file anh nap: $N_FILE"
 
@@ -41,6 +43,8 @@ grep -E "Test Case|error:|SMOKE_UI|TEST (SUCCEEDED|FAILED)" "$OUT/xcodebuild-smo
 DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null)" -name index.sqlite 2>/dev/null | head -1)
 {
   echo "file_nap=$N_FILE"
+  # Khoảng cách feature print từ test đơn vị (FeaturePrintDistanceTests) ở bước test thường.
+  grep -h "SMOKE_FP" xcodebuild-test.log 2>/dev/null | tail -2
   if [ -n "$DB" ]; then
     echo "assets=$(sqlite3 "$DB" 'SELECT COUNT(*) FROM assets')"
     echo "assets_anh=$(sqlite3 "$DB" 'SELECT COUNT(*) FROM assets WHERE mediaType=0')"
@@ -50,7 +54,7 @@ DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null)" -n
     echo "Khong thay index.sqlite"
   fi
   echo "-- log app (SMOKE)"
-  xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "SMOKE"' 2>/dev/null | grep -E "SMOKE (authState|fp)|SMOKE_UI" | grep -v "cay giao dien" | tail -40
+  xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "SMOKE"' 2>/dev/null | grep -E "SMOKE (authState|fp|nhom)|SMOKE_UI" | grep -v "cay giao dien" | tail -40
 } | tee "$OUT/dem.txt"
 # Crash log nếu có
 cp ~/Library/Logs/DiagnosticReports/PhotoCleaner* "$OUT/" 2>/dev/null || true

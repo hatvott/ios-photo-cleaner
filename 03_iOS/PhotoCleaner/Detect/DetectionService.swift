@@ -161,12 +161,22 @@ final class DetectionService: @unchecked Sendable {
         await featurePrints.prepare(ids: Array(candidates.ids))
         await featurePrints.prepareRotated(candidates.rotatedRequests)
         try Task.checkCancellation()
+        #if DEBUG
+        let dupStats = DistanceStats()
+        let similarStats = DistanceStats()
+        #endif
         let duplicateGroups = DuplicateGrouper.group(
             items: items,
             maxHamming: t.phashCandidateMaxHamming,
             variantMaxHamming: variantMax,
             maxDistance: t.duplicateMaxDistance,
-            distance: { [featurePrints] a, b, turns in featurePrints.distance(a, b, quarterTurnsOfB: turns) }
+            distance: { [featurePrints] a, b, turns in
+                let d = featurePrints.distance(a, b, quarterTurnsOfB: turns)
+                #if DEBUG
+                dupStats.add(d)
+                #endif
+                return d
+            }
         )
         let inDuplicates = Set(duplicateGroups.flatMap { $0.allIds })
 
@@ -181,9 +191,27 @@ final class DetectionService: @unchecked Sendable {
             windowSeconds: t.similarWindowSeconds,
             maxDistance: t.similarMaxDistance,
             excluding: inDuplicates,
-            distance: { [featurePrints] a, b in featurePrints.distance(a, b) }
+            distance: { [featurePrints] a, b in
+                let d = featurePrints.distance(a, b)
+                #if DEBUG
+                similarStats.add(d)
+                #endif
+                return d
+            }
         )
         featurePrints.clearMemoryCache()
+        #if DEBUG
+        let dates = items.compactMap { $0.date }
+        let span = (dates.max() ?? Date()).timeIntervalSince(dates.min() ?? Date())
+        NSLog("SMOKE nhom anh=%d co_ngay=%d khoang_ngay=%.0fs revision=%d",
+              items.count, dates.count, span, FeaturePrintService.revision)
+        NSLog("SMOKE nhom trung ung_vien=%d xoay=%d %@ -> nhom=%d (nguong %.2f)",
+              candidates.ids.count, candidates.rotatedRequests.count, dupStats.summary(),
+              duplicateGroups.count, t.duplicateMaxDistance)
+        NSLog("SMOKE nhom giong ung_vien=%d %@ -> nhom=%d (nguong %.2f, cua_so %.0fs)",
+              similarCandidates.count, similarStats.summary(), similarGroups.count,
+              t.similarMaxDistance, t.similarWindowSeconds)
+        #endif
 
         let keeperIds = Set(duplicateGroups.map { $0.keeperId } + similarGroups.map { $0.keeperId })
 
@@ -311,3 +339,23 @@ final class DetectionService: @unchecked Sendable {
         )
     }
 }
+
+#if DEBUG
+/// Thống kê khoảng cách đã tính khi dựng nhóm (chỉ bản DEBUG, để chẩn đoán ngưỡng trên Simulator).
+private final class DistanceStats: @unchecked Sendable {
+    private var values: [Float] = []
+    private var missing = 0
+
+    func add(_ d: Float?) {
+        if let d { values.append(d) } else { missing += 1 }
+    }
+
+    func summary() -> String {
+        guard !values.isEmpty else { return "cap=0 thieu_fp=\(missing)" }
+        let v = values.sorted()
+        func q(_ p: Double) -> Float { v[min(v.count - 1, Int(Double(v.count - 1) * p))] }
+        return String(format: "cap=%d thieu_fp=%d min=%.3f p10=%.3f p50=%.3f p90=%.3f max=%.3f",
+                      v.count, missing, v[0], q(0.1), q(0.5), q(0.9), v[v.count - 1])
+    }
+}
+#endif

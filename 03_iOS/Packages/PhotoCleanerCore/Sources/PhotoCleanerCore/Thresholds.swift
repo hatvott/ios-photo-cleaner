@@ -2,7 +2,8 @@ import Foundation
 
 /// Ngưỡng phát hiện, đọc từ `thresholds.json`.
 /// MỌI GIÁ TRỊ LÀ GIẢ ĐỊNH KHỞI ĐẦU, CHƯA ĐO trên ảnh thật: chờ M1 (bộ 2.000 ảnh có nhãn, đường precision-recall).
-/// Thang khoảng cách feature print phụ thuộc revision Vision; thang điểm nét cố định ở 128x128 (xem `BlurMetric`).
+/// Khoảng cách feature print là Euclid giữa vector đã chuẩn hóa độ dài 1 (thang 0–2, mọi revision Vision; xem
+/// FeaturePrintService); thang điểm nét cố định ở 128x128 (xem `BlurMetric`).
 public struct Thresholds: Codable, Equatable, Sendable {
     public struct AutoSelect: Codable, Equatable, Sendable {
         public var duplicate: Bool

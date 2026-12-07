@@ -2,6 +2,7 @@ import Foundation
 import Vision
 import CoreGraphics
 import ImageIO
+import Accelerate
 import PhotoCleanerCore
 
 /// Dữ liệu feature print đã lưu: bản archive của VNFeaturePrintObservation + thông tin mô tả.
@@ -17,17 +18,46 @@ enum FeaturePrintError: Error {
 }
 
 /// Tính và so feature print (VNGenerateImageFeaturePrintRequest). Tính lười: chỉ cho ảnh nằm trong cặp ứng viên.
-/// Thang khoảng cách không có trong tài liệu Apple và có thể đổi theo revision/iOS: ghim revision, đo lại ở M1.
+///
+/// Khoảng cách KHÔNG dùng `computeDistance` của Vision: thang của hàm đó đổi theo revision (Revision1 là vector
+/// 2048 chiều không chuẩn hóa, khoảng cách cỡ hàng chục; Revision2 là 768 chiều đã chuẩn hóa, cỡ 0–2), nên ngưỡng
+/// 0,4/0,8 trong thresholds.json không lọt cặp nào khi chạy Revision1 (lỗi Trùng 0/Giống 0 trên Simulator 07/12/2026).
+/// Ở đây chuẩn hóa vector về độ dài 1 rồi lấy khoảng cách Euclid: thang luôn 0–2 (= sqrt(2 - 2 cos)), mọi revision.
 final class FeaturePrintService: @unchecked Sendable {
-    /// Ghim revision tường minh. Revision1 có từ iOS 13, nên dùng được mọi máy iOS 16+ và cho kết quả nhất quán.
-    /// TODO(Mac): thử VNGenerateImageFeaturePrintRequestRevision2 (iOS 17+) bằng #available, so P/R rồi quyết định.
-    static let revision: Int = VNGenerateImageFeaturePrintRequestRevision1
+    /// Revision2 (iOS 17+, 768 chiều) khi có và chạy được; Revision1 cho iOS 16 hoặc khi Revision2 lỗi trên máy
+    /// (thử một lần bằng ảnh nhỏ tự vẽ). Hai revision không so được với nhau: feature print lưu DB khác revision
+    /// hiện tại sẽ được tính lại, vector khác số chiều cho khoảng cách nil.
+    static let revision: Int = {
+        if #available(iOS 17.0, *) {
+            let rev2 = VNGenerateImageFeaturePrintRequestRevision2
+            if let probe = FeaturePrintService.probeImage(),
+               (try? FeaturePrintService.makeObservation(from: probe, revision: rev2)) != nil { return rev2 }
+            #if DEBUG
+            NSLog("SMOKE fp revision2_loi -> dung revision1")
+            #endif
+        }
+        return VNGenerateImageFeaturePrintRequestRevision1
+    }()
+
+    /// Ảnh 64x64 hai màu để thử revision.
+    private static func probeImage() -> CGImage? {
+        guard let ctx = CGContext(
+            data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        ctx.setFillColor(red: 0.2, green: 0.5, blue: 0.8, alpha: 1)
+        ctx.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+        ctx.setFillColor(red: 0.9, green: 0.7, blue: 0.1, alpha: 1)
+        ctx.fillEllipse(in: CGRect(x: 16, y: 16, width: 32, height: 32))
+        return ctx.makeImage()
+    }
 
     private let library: PhotoLibraryService
     private let store: IndexStore
     private let lock = NSLock()
     /// Khóa "id" cho hướng gốc, "id#k" cho ảnh xoay k lần 90 độ thuận chiều kim đồng hồ (chỉ trong RAM, không lưu DB).
-    private var cache: [String: VNFeaturePrintObservation] = [:]
+    /// Giá trị là vector đã chuẩn hóa độ dài 1.
+    private var cache: [String: [Float]] = [:]
 
     init(library: PhotoLibraryService, store: IndexStore) {
         self.library = library
@@ -42,8 +72,9 @@ final class FeaturePrintService: @unchecked Sendable {
         for id in ids where cachedObservation(id) == nil {
             if let stored = try? store.featurePrint(id: id),
                stored.revision == Self.revision,
-               let observation = Self.unarchive(stored.data) {
-                setCached(id, observation)
+               let observation = Self.unarchive(stored.data),
+               let vector = Self.unitVector(observation) {
+                setCached(id, vector)
             } else {
                 toCompute.append(id)
             }
@@ -96,7 +127,7 @@ final class FeaturePrintService: @unchecked Sendable {
             let observation = autoreleasepool { () -> VNFeaturePrintObservation? in
                 try? Self.makeObservation(from: image, orientation: Self.orientation(forQuarterTurns: ref.quarterTurns))
             }
-            if let observation { setCached(key, observation) }
+            if let observation, let vector = Self.unitVector(observation) { setCached(key, vector) }
         }
     }
 
@@ -134,7 +165,13 @@ final class FeaturePrintService: @unchecked Sendable {
                 return nil
             }
             // Cache trước khi archive: archive lỗi thì ảnh vẫn tham gia nhóm trong lần quét này.
-            setCached(id, observation)
+            guard let vector = Self.unitVector(observation) else {
+                #if DEBUG
+                NSLog("SMOKE fp vector_rong type=%d count=%d", Int(observation.elementType.rawValue), observation.elementCount)
+                #endif
+                return nil
+            }
+            setCached(id, vector)
             // TODO(Mac): kiểm archive VNFeaturePrintObservation bằng NSSecureCoding chạy được.
             let archived: Data
             do {
@@ -156,32 +193,67 @@ final class FeaturePrintService: @unchecked Sendable {
 
     // MARK: - Khoảng cách
 
-    /// Khoảng cách giữa hai ảnh qua computeDistance, với ảnh B xoay `quarterTurnsOfB` lần 90 độ.
-    /// Nil nếu thiếu feature print hoặc lỗi.
+    /// Khoảng cách Euclid giữa hai vector đã chuẩn hóa (thang 0–2), với ảnh B xoay `quarterTurnsOfB` lần 90 độ.
+    /// Nil nếu thiếu feature print hoặc hai vector khác số chiều (khác revision).
     func distance(_ a: String, _ b: String, quarterTurnsOfB: Int = 0) -> Float? {
-        guard let oa = cachedObservation(a), let ob = cachedObservation(Self.key(b, quarterTurnsOfB)) else {
+        guard let va = cachedObservation(a), let vb = cachedObservation(Self.key(b, quarterTurnsOfB)) else {
             return nil
         }
-        var d: Float = 0
-        do {
-            try oa.computeDistance(&d, to: ob)
-        } catch {
+        return Self.unitDistance(va, vb)
+    }
+
+    /// Khoảng cách Euclid giữa hai vector đơn vị. Nil nếu khác số chiều hoặc rỗng.
+    static func unitDistance(_ a: [Float], _ b: [Float]) -> Float? {
+        guard !a.isEmpty, a.count == b.count else { return nil }
+        var sq: Float = 0
+        vDSP_distancesq(a, 1, b, 1, &sq, vDSP_Length(a.count))
+        return sq.squareRoot()
+    }
+
+    /// Đọc dữ liệu thô của feature print (Float hoặc Double) và chuẩn hóa về độ dài 1. Nil nếu không đọc được.
+    static func unitVector(_ observation: VNFeaturePrintObservation) -> [Float]? {
+        let count = observation.elementCount
+        let data = observation.data
+        guard count > 0 else { return nil }
+        var v = [Float](repeating: 0, count: count)
+        switch observation.elementType {
+        case .float:
+            guard data.count >= count * MemoryLayout<Float>.size else { return nil }
+            v.withUnsafeMutableBytes { dst in _ = data.copyBytes(to: dst, count: count * MemoryLayout<Float>.size) }
+        case .double:
+            guard data.count >= count * MemoryLayout<Double>.size else { return nil }
+            var d = [Double](repeating: 0, count: count)
+            d.withUnsafeMutableBytes { dst in _ = data.copyBytes(to: dst, count: count * MemoryLayout<Double>.size) }
+            for i in 0..<count { v[i] = Float(d[i]) }
+        default:
             return nil
         }
-        return d
+        return normalized(v)
+    }
+
+    /// Chia vector cho độ dài của nó. Nil nếu độ dài bằng 0 hoặc không hữu hạn.
+    static func normalized(_ v: [Float]) -> [Float]? {
+        var sumSq: Float = 0
+        vDSP_svesq(v, 1, &sumSq, vDSP_Length(v.count))
+        let norm = sumSq.squareRoot()
+        guard norm.isFinite, norm > 0 else { return nil }
+        var out = [Float](repeating: 0, count: v.count)
+        var divisor = norm
+        vDSP_vsdiv(v, 1, &divisor, &out, 1, vDSP_Length(v.count))
+        return out
     }
 
     // MARK: - Nội bộ
 
-    private func cachedObservation(_ id: String) -> VNFeaturePrintObservation? {
+    private func cachedObservation(_ id: String) -> [Float]? {
         lock.lock()
         defer { lock.unlock() }
         return cache[id]
     }
 
-    private func setCached(_ id: String, _ observation: VNFeaturePrintObservation) {
+    private func setCached(_ id: String, _ vector: [Float]) {
         lock.lock()
-        cache[id] = observation
+        cache[id] = vector
         lock.unlock()
     }
 
@@ -193,10 +265,10 @@ final class FeaturePrintService: @unchecked Sendable {
     }
 
     static func makeObservation(
-        from image: CGImage, orientation: CGImagePropertyOrientation = .up
+        from image: CGImage, orientation: CGImagePropertyOrientation = .up, revision: Int? = nil
     ) throws -> VNFeaturePrintObservation {
         let request = VNGenerateImageFeaturePrintRequest()
-        request.revision = revision
+        request.revision = revision ?? Self.revision
         // TODO(Mac): kiểm imageCropAndScaleOption mặc định (centerCrop) có làm lệch ảnh dọc/ngang; thử .scaleFill.
         // TODO(Mac): trên Simulator Vision có thể chạy CPU; kiểm kết quả giống thiết bị thật.
         let handler = VNImageRequestHandler(cgImage: image, orientation: orientation, options: [:])
