@@ -42,24 +42,32 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 07/12/2026, cuối phiên.
-- Mã iOS đủ tính năng (~6.800 dòng Swift, PA_20261206_1904) đã build qua CI (Simulator) 07/12/2026; chưa chạy trên iPhone thật. Hiệu năng, quét ảnh thật vẫn ghi "cần kiểm trên thiết bị".
-- Git: remote origin = github.com/hatvott/ios-photo-cleaner (riêng tư, tạo 07/12/2026 bằng thông tin đăng nhập hatvott có sẵn trong Git Credential Manager; gh CLI vẫn chỉ đăng nhập hatvosp, nên gọi API bằng `git credential fill` username=hatvott). Nhánh main đã đẩy đến 98c0aca.
-- 07/12/2026: CI XANH lần đầu (run 47718609609, ~2 phút): xcodegen + build app + 76 test (51 lõi PhotoCleanerCore + 25 app trên Simulator iPhone 16) đạt. Lần 1 lỗi AppViewModel.swift:212 thiếu import PhotosUI, sửa ở 6a524a1. Log: output/2026-12/ci_log_47718609609/. CI chỉ chứng minh biên dịch + test đơn vị; quét thư viện ảnh thật, hiệu năng vẫn cần kiểm trên iPhone.
-- 07/12/2026: main = a6ef8dd (fast-forward từ ci/macos, đã duyệt), CI trên main xanh run 47783591065. Commit ghi chú sau đó chỉ ở cục bộ, đẩy cùng lần push sau. Push nào cũng phải xin CAN_DUYET từng lần.
-  - Workflow: macos-15, timeout 40 phút, swift test lõi → xcodegen → build-for-testing/test-without-building trên Simulator iPhone 16 → lưu log 7 ngày. Repo riêng tư nên phút macOS tính hệ số 10.
-- Việc xong 06–07/12/2026:
-  - 15 ảnh mô phỏng giao diện dựng từ mã (output/2026-12/giao_dien_mo_phong_20261206/, không phải ảnh chụp app thật).
-  - Đo hash xoay/cắt viền trên bộ tổng hợp ([[ket_qua_bien_the_20261206]]): độ phủ lọc trùng 0,61→0,98, không thêm cặp âm ở ngưỡng 12 → đổi phashVariantMaxHamming 15→12 (thresholds.json + Thresholds.fallback; còn là giả định, đo lại trên ảnh thật).
-  - Sửa nền systemGroupedBackground cho CategoryView, DeletePreviewView.
-  - Kiểm sơ bộ tên "ECleanup AI": chưa có app trùng đúng tên, có tên gần là "Cleanup AI - Phone Cleaner".
-- Quyết định/quy ước còn hiệu lực ([[QUYET_DINH]]): viết đủ mã trên Windows rồi test Mac một lần; CI trên repo riêng tư hatvott; miễn phí 50 ảnh/ngày + mua một lần (com.hatvott.photocleaner.unlock), không quảng cáo; tên hiển thị "ECleanup AI"; key chuỗi tiếng Anh, có bản vi.
+- Mã iOS (~6.800 dòng Swift) đã build qua CI macOS: run 47718609609 trên ci/macos và run 47783591065 trên main đều xanh; 76 test đạt (51 lõi PhotoCleanerCore + 25 app trên Simulator iPhone 16). Lần 1 lỗi AppViewModel.swift:212 thiếu `import PhotosUI`, sửa ở 6a524a1. Chưa chạy trên iPhone thật; hiệu năng và quét ảnh thật ghi "cần kiểm trên thiết bị".
+- Git: repo riêng tư github.com/hatvott/ios-photo-cleaner. gh CLI chỉ đăng nhập hatvosp, nên gọi API bằng token lấy từ `git credential fill` (username=hatvott), không ghi token ra file. main = a6ef8dd (fast-forward từ ci/macos, đã duyệt). Hook chặn push: push nào cũng phải xin CAN_DUYET từng lần và chạy lệnh push RIÊNG, không ghép với lệnh khác.
+- CI tốn khoảng 2 phút macOS mỗi lần (repo riêng tư tính hệ số 10, hạn mức Free 2.000 phút/tháng). Không gắn thẻ thì hết hạn mức chỉ dừng, không trừ tiền; người dùng nên tự kiểm ở Settings > Billing.
+- ĐANG DỞ, M0-b-sim (cách thay tạm khi chưa có Mac): chạy app trên Simulator trong CI.
+  - Dùng ci/smoke_sim.sh: tạo ảnh tổng hợp bằng 04_Do_luong/tao_bo_tong_hop.py (855 file), nạp bằng simctl addmedia, cấp quyền ảnh, mở app với cờ DEBUG `-smokeAutoScan` (DashboardView.task, quét ngay lần đầu), chụp 3 màn hình, đếm dòng bảng assets trong index.sqlite so với số file.
+  - Lần 1 (run 47795932071, xanh): app mở được, không crash, nhưng dừng ở màn chào vì `simctl privacy grant photos` không có tác dụng; chỉ mục 0 dòng. Ảnh chụp app thật đầu tiên: output/2026-12/ci_smoke_47795932071/smoke/.
+  - Đã sửa (commit c308e19, CHỈ Ở MÁY NÀY): RootView ghi log "SMOKE authState=…"; script dump TCC.db; cách 2 ghi thẳng quyền kTCCServicePhotos auth_value=2 vào TCC.db, khởi động lại Simulator, mở lại app. Đang chờ duyệt: `git -c credential.interactive=never push -u origin ci/macos`.
+  - Nếu cách 2 vẫn không được: cách 3 là thêm target UI test (XCUITest) bấm Continue và nút Cho phép của hộp thoại quyền.
+  - Đạt khi số dòng assets bằng số file nạp vào và có ảnh chụp Dashboard sau khi quét. Xong thì xin duyệt fast-forward ci/macos vào main.
+- Commit cục bộ chưa đẩy, sẽ đi cùng lần push tới: 3027aa4, acf5485, e74dba1 (TASKS/NOTES); 9b3f225 đã đẩy.
+- Tên app: tra iTunes Search API (US, VN) ngày 07/12/2026, không có app tên "ECleanup"; tên gần là "Cleanup AI - Phone Cleaner" (Maxima Apps). Bước giữ tên trong App Store Connect cần tài khoản Apple Developer.
+- Quyết định và quy ước còn hiệu lực ([[QUYET_DINH]]):
+  - viết đủ mã trên Windows rồi test Mac một lần;
+  - CI chạy trên repo riêng tư hatvott;
+  - miễn phí 50 ảnh/ngày, mua một lần để mở khóa (com.hatvott.photocleaner.unlock), không quảng cáo;
+  - tên hiển thị "ECleanup AI"; key chuỗi tiếng Anh, có bản vi.
 - Bản hiện hành:
-  - Mã: repo hatvott/ios-photo-cleaner (main) + nhánh ci/macos; gói zip output/2026-12/iOS_PhotoCleaner_ma_nguon_v3_20261206.zip (đã gửi Telegram; output/ không vào git).
-  - [[Huong_dan_build_tren_Mac_20261206]], [[Checklist_thu_tren_Mac_v1]] (130 bước), 03_iOS/README.md (48 TODO(Mac)).
-  - [[Chinh_sach_quyen_rieng_tu_v1]] (dự thảo) + ghi chú; Store/TICH_HOP.md.
-  - Công cụ đo: 04_Do_luong (14/14 test Python đạt), do_bien_the.py.
+  - Mã: repo hatvott/ios-photo-cleaner (main a6ef8dd, ci/macos 9b3f225 + c308e19 cục bộ). Workflow: .github/workflows/ios.yml.
+  - Log CI: output/2026-12/ci_log_47718259587/, ci_log_47718609609/, ci_smoke_47795932071/ (output/ không vào git).
+  - Tài liệu: [[Huong_dan_build_tren_Mac_20261206]], [[Checklist_thu_tren_Mac_v1]], 03_iOS/README.md (TODO(Mac)), [[Chinh_sach_quyen_rieng_tu_v1]] (dự thảo).
+  - Công cụ đo: 04_Do_luong.
 - Đang chờ người dùng (chi tiết trong [[TASKS]]):
-  - duyệt push nhánh ci/macos;
-  - kết quả test bản v3 trên Mac (log build, swift test, số đếm ảnh);
-  - email hỗ trợ + nơi đăng chính sách quyền riêng tư (StoreConfig.swift:10-13 vẫn là example.com);
-  - khoảng 250 ảnh thật cho 04_Do_luong/_anh_that/; người gán nhãn; iPhone thử; Apple Developer; rà bản dịch vi.
+  - duyệt push c308e19;
+  - kết quả test trên Mac/iPhone;
+  - iPhone dùng để thử;
+  - email hỗ trợ và nơi đăng chính sách quyền riêng tư (StoreConfig.swift vẫn là example.com);
+  - khoảng 250 ảnh thật và người gán nhãn;
+  - tài khoản Apple Developer;
+  - rà bản dịch vi.
