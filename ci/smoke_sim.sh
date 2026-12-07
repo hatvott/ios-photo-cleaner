@@ -1,10 +1,11 @@
 #!/bin/bash
-# Chạy thử app trên Simulator (CI): nạp bộ ảnh TỔNG HỢP, cấp quyền ảnh, mở app với -smokeAutoScan,
-# chụp màn hình, đếm dòng trong chỉ mục SQLite. Chỉ chứng minh app chạy và quét được trên Simulator;
-# không đại diện thư viện ảnh thật, không đo hiệu năng iPhone.
+# Chạy thử app trên Simulator (CI): nạp bộ ảnh TỔNG HỢP, chạy UI test SmokeUITests bấm qua màn chào và hộp thoại
+# cấp quyền ảnh của hệ thống, để app quét (-smokeAutoScan), chụp màn hình, rồi đếm dòng trong chỉ mục SQLite.
+# Chỉ chứng minh app chạy và quét được trên Simulator; không đại diện thư viện ảnh thật, không đo hiệu năng iPhone.
+# Lần 1-2 (run 47795932071, 47797473386): simctl privacy grant photos và ghi thẳng TCC.db đều cho auth_value=2
+# trong TCC.db nhưng PHPhotoLibrary trên iOS 26.2 vẫn báo notDetermined, nên chuyển sang bấm hộp thoại bằng UI test.
 set -u
 OUT="$PWD/smoke"; mkdir -p "$OUT"
-APP="$PWD/DerivedData/Build/Products/Debug-iphonesimulator/PhotoCleaner.app"
 BID=com.hatvott.photocleaner
 
 python3 -m venv "$RUNNER_TEMP/venv_smoke"
@@ -15,36 +16,29 @@ N_FILE=$(find "$OUT/anh" -type f \( -name '*.jpg' -o -name '*.png' \) | wc -l | 
 echo "So file anh nap: $N_FILE"
 
 UDID=$(xcrun simctl list devices available -j | python3 -c "import sys,json;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for v in d.values() for x in v if x['name']=='iPhone 16'))")
+echo "Simulator: $UDID"
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 find "$OUT/anh" -type f \( -name '*.jpg' -o -name '*.png' \) -print0 | xargs -0 xcrun simctl addmedia "$UDID"
-xcrun simctl privacy "$UDID" grant photos "$BID" || true   # cấp trước khi cài (lần 1 cấp sau khi cài vẫn hiện màn chào)
-xcrun simctl install "$UDID" "$APP"
-xcrun simctl privacy "$UDID" grant photos "$BID"
-TCC="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/TCC/TCC.db"
-tcc_dump() { echo "-- TCC ($1)"; sqlite3 "$TCC" "SELECT service,client,auth_value,auth_reason FROM access WHERE client LIKE '%photocleaner%'" 2>&1; }
-app_log() { xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'eventMessage CONTAINS "SMOKE"' 2>/dev/null | grep SMOKE | tail -3; }
-co_db() { find "$(xcrun simctl get_app_container "$UDID" "$BID" data)" -name index.sqlite 2>/dev/null | head -1; }
+# Xóa app cũ (bước test thường đã cài) để hộp thoại xin quyền hiện như lần đầu.
+xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
 
-xcrun simctl launch "$UDID" "$BID" -smokeAutoScan
-sleep 10; xcrun simctl io "$UDID" screenshot "$OUT/01_sau_10s.png"
-{ tcc_dump "sau simctl privacy"; app_log; } | tee "$OUT/quyen.txt"
+# UI test: TEST_RUNNER_SMOKE_OUT -> biến SMOKE_OUT trong tiến trình test (ghi ảnh chụp, ui_test.txt).
+(
+  cd 03_iOS && TEST_RUNNER_SMOKE_OUT="$OUT" xcodebuild test-without-building \
+    -project PhotoCleaner.xcodeproj \
+    -scheme PhotoCleaner \
+    -destination "id=$UDID" \
+    -derivedDataPath ../DerivedData \
+    -resultBundlePath ../SmokeResults.xcresult \
+    -only-testing:PhotoCleanerUITests/SmokeUITests/testGrantPhotosAndScan \
+    -parallel-testing-enabled NO \
+    CODE_SIGNING_ALLOWED=NO
+) > "$OUT/xcodebuild-smoke.log" 2>&1
+echo "ui_test_exit=$?" | tee "$OUT/ket_qua_ui_test.txt"
+grep -E "Test Case|error:|SMOKE_UI|TEST (SUCCEEDED|FAILED)" "$OUT/xcodebuild-smoke.log" | tail -40 | tee -a "$OUT/ket_qua_ui_test.txt"
 
-if ! app_log | grep -q "hasAccess=true"; then
-  # Cách 2: ghi thẳng quyền đầy đủ (auth_value=2) vào TCC.db của Simulator, khởi động lại Simulator rồi mở lại app.
-  echo "Chua co quyen anh, thu ghi TCC.db" | tee -a "$OUT/quyen.txt"
-  xcrun simctl terminate "$UDID" "$BID" || true
-  xcrun simctl shutdown "$UDID"
-  sqlite3 "$TCC" "DELETE FROM access WHERE service='kTCCServicePhotos' AND client='$BID'; INSERT INTO access (service,client,client_type,auth_value,auth_reason,auth_version,flags,last_modified) VALUES ('kTCCServicePhotos','$BID',0,2,2,1,0,CAST(strftime('%s','now') AS INTEGER));" 2>&1 | tee -a "$OUT/quyen.txt"
-  xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
-  xcrun simctl launch "$UDID" "$BID" -smokeAutoScan
-  sleep 10; xcrun simctl io "$UDID" screenshot "$OUT/01b_sau_ghi_tcc.png"
-  { tcc_dump "sau ghi TCC.db"; app_log; } | tee -a "$OUT/quyen.txt"
-fi
-sleep 50; xcrun simctl io "$UDID" screenshot "$OUT/02_sau_60s.png"
-sleep 60; xcrun simctl io "$UDID" screenshot "$OUT/03_sau_120s.png"
-
-DB=$(co_db)
+DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null)" -name index.sqlite 2>/dev/null | head -1)
 {
   echo "file_nap=$N_FILE"
   if [ -n "$DB" ]; then
@@ -55,8 +49,8 @@ DB=$(co_db)
   else
     echo "Khong thay index.sqlite"
   fi
-  # App đang chạy hay đã thoát (crash)
-  xcrun simctl spawn "$UDID" launchctl list | grep -i photocleaner || echo "app_khong_con_chay"
+  echo "-- log app (SMOKE)"
+  xcrun simctl spawn "$UDID" log show --last 6m --style compact --predicate 'eventMessage CONTAINS "SMOKE"' 2>/dev/null | grep -E "SMOKE (authState|UI)|SMOKE_UI" | tail -20
 } | tee "$OUT/dem.txt"
 # Crash log nếu có
 cp ~/Library/Logs/DiagnosticReports/PhotoCleaner* "$OUT/" 2>/dev/null || true

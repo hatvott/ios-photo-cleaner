@@ -65,11 +65,12 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 16' \
             -derivedDataPath ../DerivedData \
             -resultBundlePath ../TestResults.xcresult \
+            -skip-testing:PhotoCleanerUITests \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-test.log | tail -40
 
       - name: Chạy thử app trên Simulator (ảnh tổng hợp)
         if: success()
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: bash ci/smoke_sim.sh
 
       - name: Lưu log
@@ -83,5 +84,6 @@ jobs:
             xcodebuild-test.log
             TestResults.xcresult
             smoke/
+            SmokeResults.xcresult
           if-no-files-found: ignore
           retention-days: 7
