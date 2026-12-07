@@ -19,7 +19,7 @@ final class FeaturePrintDistanceTests: XCTestCase {
         let b = try XCTUnwrap(FeaturePrintService.normalized([0, 1]))
         let c = try XCTUnwrap(FeaturePrintService.normalized([-1, 0]))
         XCTAssertEqual(try XCTUnwrap(FeaturePrintService.unitDistance(a, a)), 0, accuracy: 1e-6)
-        XCTAssertEqual(try XCTUnwrap(FeaturePrintService.unitDistance(a, b)), 2.0.squareRoot(), accuracy: 1e-5)
+        XCTAssertEqual(try XCTUnwrap(FeaturePrintService.unitDistance(a, b)), Float(2).squareRoot(), accuracy: 1e-5)
         XCTAssertEqual(try XCTUnwrap(FeaturePrintService.unitDistance(a, c)), 2, accuracy: 1e-5)
         XCTAssertNil(FeaturePrintService.unitDistance(a, [1, 0, 0]), "khác số chiều (khác revision) thì không so")
     }
