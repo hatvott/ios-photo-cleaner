@@ -42,13 +42,13 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 07/12/2026 (cuối phiên, Telegram).
-- Mã iOS ~6.800 dòng Swift; CI macOS xanh (76 test). Repo riêng tư hatvott/ios-photo-cleaner, main = a6ef8dd, nhánh làm việc ci/macos (đã push tới 8b2a678; c5e1d7a CHỈ Ở MÁY NÀY, sẽ lên cùng lần push code tới).
+- Mã iOS ~6.800 dòng Swift; CI macOS xanh (76 test). Repo riêng tư hatvott/ios-photo-cleaner, nhánh làm việc ci/macos (đã push tới 9b2bb2f + ghi chú).
 - Quy ước mới 07/12/2026: TỰ push git không hỏi (trừ --force, repo mới/công khai, phát hành) — ghi ở CLAUDE.md, [[QUYET_DINH]]. Hook có thể vẫn chặn push vào main: khi đó ghi CAN_DUYET.
 - Gọi GitHub API: gh CLI chỉ có hatvosp, nên lấy token bằng `git credential fill` (username=hatvott), không ghi token ra file.
-- CI tốn ~10 phút macOS/lần = ~100 phút hạn mức (hệ số 10, Free 2.000 phút/tháng). c5e1d7a thêm paths-ignore '**.md' để commit chỉ sửa ghi chú không chạy CI. Hôm nay đã chạy 4 lần + 1 lần hủy.
+- CI tốn ~10 phút macOS/lần = ~100 phút hạn mức (hệ số 10, Free 2.000 phút/tháng). c5e1d7a thêm paths-ignore '**.md' để commit chỉ sửa ghi chú không chạy CI. 07/12/2026 đã chạy 10 lần + 1 lần hủy.
 - M0-b-sim XONG: ci/smoke_sim.sh nạp 855 ảnh tổng hợp, chạy UI test 03_iOS/PhotoCleanerUITests/SmokeUITests.swift (bấm Continue → Allow photo access → "Allow Full Access" của hệ thống; simctl privacy và ghi TCC.db KHÔNG có tác dụng trên iOS 26.2), chờ hết "Grouping results…" tối đa 9 phút, chụp màn hình vào smoke/. Bước test thường dùng -skip-testing:PhotoCleanerUITests.
 - Lần 4 (run 47827358057): quét 861/861, feature print 836 ảnh 127s, nhóm xong 231s (máy ảo CI, không đại diện iPhone). Dashboard: mờ 32 ảnh 2,8 MB, nút xóa 23 mục. Ảnh: output/2026-12/ci_smoke_47827358057/smoke/ (output/ không vào git).
 - FeaturePrintService.swift có log DEBUG "SMOKE fp ..." (số đã tính, lỗi Vision/archive).
-- ĐANG DỞ (việc kế tiếp trong TASKS): Trùng 0, Giống 0 trên Simulator dù bộ tổng hợp có 45 gốc trùng + biến thể, 10 cụm x 3 giống. Lần 4: lượt prepare đầu tính 836 ứng viên (gần như mọi ảnh) nhưng không ra nhóm → nghi ngưỡng khoảng cách feature print (Revision1, iOS 26) hoặc lọc hash/ngày chụp. Cách làm: thêm log DEBUG số cặp ứng viên, phân bố khoảng cách, creationDate trong DetectionService.swift; so với 04_Do_luong/ket_qua/ket_qua_bo_tong_hop_20261206.md; sửa rồi push chạy lại. Chụp màn hình 0 là đúng (addmedia không gắn cờ screenshot).
+- 07/12/2026 XONG lỗi Trùng 0/Giống 0 (run 47841789624: Trùng 96, Giống 37, Mờ 32). Khoảng cách feature print giờ là Euclid giữa vector chuẩn hóa (0–2); Revision2 khi iOS 17+ và chạy đúng. Vision trên Simulator KHÔNG phân biệt được ảnh ([[ket_qua_featureprint_simulator_20261207]]), app tự kiểm (FeaturePrintService.isUsable) và lùi về chỉ pHash, không tự tick ảnh trùng. Ngưỡng 0,4/0,8 vẫn là giả định: phải đo trên iPhone thật bằng smoke_pairs.csv + 04_Do_luong/cham_cap_featureprint.py. Bộ ảnh CI có ngày EXIF (ci/gan_ngay_exif.py). 96 nhóm > 45 bộ trùng vì chế độ pHash không so xoay/cắt 10% và gộp cả ảnh mờ nhẹ, ảnh chụp liên tiếp [suy luận, chưa đếm từng nhóm].
 - Xong việc trên thì xin/thực hiện fast-forward ci/macos vào main.
 - CHỜ NGƯỜI DÙNG: chọn cách cài lên iPhone thật (TASKS): A Sideloadly + IPA chưa ký từ CI (miễn phí, 7 ngày), B Apple Developer ~99 USD/năm + TestFlight, C Mac + Xcode. Gợi ý A trước, B khi phát hành.
