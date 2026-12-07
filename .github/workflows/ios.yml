@@ -8,6 +8,11 @@ on:
     paths-ignore:
       - '**.md'
   workflow_dispatch:
+    inputs:
+      ipa:
+        description: 'Chỉ xuất IPA chưa ký bản DEBUG để cài bằng Sideloadly (bỏ qua test)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -15,6 +20,7 @@ concurrency:
 
 jobs:
   test:
+    if: ${{ !inputs.ipa }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -90,3 +96,51 @@ jobs:
             SmokeResults.xcresult
           if-no-files-found: ignore
           retention-days: 7
+
+  # IPA chưa ký bản DEBUG (có mục "Đo đạc" trong Cài đặt). Chỉ chạy khi bấm tay (Run workflow, tick "ipa")
+  # để không tốn phút macOS mỗi lần push. Sideloadly ký lại bằng Apple ID của người cài; hướng dẫn:
+  # 02_Bao_cao/Huong_dan_cai_iPhone_Sideloadly_20261207.md
+  ipa:
+    if: ${{ inputs.ipa }}
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài XcodeGen
+        run: brew install xcodegen
+
+      - name: Tạo project Xcode
+        working-directory: 03_iOS
+        run: xcodegen generate
+
+      - name: Build cho iPhone (DEBUG, không ký)
+        working-directory: 03_iOS
+        run: |
+          set -o pipefail
+          xcodebuild build             -project PhotoCleaner.xcodeproj             -scheme PhotoCleaner             -configuration Debug             -destination 'generic/platform=iOS'             -derivedDataPath ../DerivedData             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee ../xcodebuild-ipa.log | tail -40
+
+      - name: Đóng gói IPA
+        run: |
+          APP=$(find DerivedData/Build/Products/Debug-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          test -n "$APP" || { echo "Không thấy .app"; exit 1; }
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry ../PhotoCleaner_debug_unsigned.ipa Payload)
+          ls -l PhotoCleaner_debug_unsigned.ipa
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist" || true
+
+      - name: Lưu IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhotoCleaner_debug_unsigned_ipa
+          path: PhotoCleaner_debug_unsigned.ipa
+          retention-days: 14
+
+      - name: Lưu log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipa-log
+          path: xcodebuild-ipa.log

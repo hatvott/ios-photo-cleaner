@@ -7,11 +7,37 @@ import PhotoCleanerCore
 /// feature print, kèm tên file gốc, ra Application Support/PhotoCleaner/smoke_pairs.csv. ci/smoke_sim.sh chép file
 /// ra artifact để chấm theo manifest của bộ ảnh tổng hợp và chọn ngưỡng theo revision (04_Do_luong).
 /// Không chạy trên bản phát hành; tên file là của bộ ảnh tổng hợp, không phải ảnh người dùng.
+/// Trên iPhone cài bằng IPA (không truyền được cờ dòng lệnh) bật bằng công tắc "Đo đạc" trong Cài đặt bản DEBUG.
 enum SmokePairDump {
-    static var isEnabled: Bool { ProcessInfo.processInfo.arguments.contains("-smokeAutoScan") }
+    static let defaultsKey = "debug.recordPairs"
+    /// Quá số ảnh này thì không ghi mọi cặp (n² dòng): 3.000 ảnh ~4,5 triệu cặp, ~150 MB.
+    static let maxImages = 3_000
+
+    static var isEnabled: Bool {
+        ProcessInfo.processInfo.arguments.contains("-smokeAutoScan") || UserDefaults.standard.bool(forKey: defaultsKey)
+    }
+
+    /// Thư mục ghi smoke_pairs.csv, smoke_groups.txt.
+    static var outputDirectory: URL? {
+        try? FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        ).appendingPathComponent("PhotoCleaner", isDirectory: true)
+    }
+
+    /// Các tệp đo đã ghi (để chia sẻ ra ngoài từ màn Cài đặt).
+    static var existingFiles: [URL] {
+        guard let dir = outputDirectory else { return [] }
+        return ["smoke_pairs.csv", "smoke_groups.txt"]
+            .map { dir.appendingPathComponent($0) }
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+    }
 
     static func write(vectors: [String: [Float]], revision: Int) {
         guard isEnabled, vectors.count > 1 else { return }
+        guard vectors.count <= maxImages else {
+            NSLog("SMOKE nhom ghi_cap_bo_qua anh=%d > %d", vectors.count, maxImages)
+            return
+        }
         let started = Date()
         let ids = vectors.keys.sorted()
         let names = filenames(for: ids)

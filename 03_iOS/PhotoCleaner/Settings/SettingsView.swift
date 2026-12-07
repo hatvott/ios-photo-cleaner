@@ -14,6 +14,9 @@ struct SettingsView: View {
             detectionSection
             privacySection
             dataSection
+            #if DEBUG
+            DebugMeasureSection()
+            #endif
             aboutSection
         }
         .navigationTitle(Text("Settings"))
