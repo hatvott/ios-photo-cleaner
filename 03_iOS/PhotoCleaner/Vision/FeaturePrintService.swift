@@ -49,6 +49,10 @@ final class FeaturePrintService: @unchecked Sendable {
             }
         }
         guard !toCompute.isEmpty else { return }
+        #if DEBUG
+        let started0 = Date()
+        NSLog("SMOKE fp bat_dau can_tinh=%d", toCompute.count)
+        #endif
 
         let limit = max(1, maxConcurrent)
         let computed: [(String, FeaturePrintData)] = await withTaskGroup(of: (String, FeaturePrintData)?.self) { group -> [(String, FeaturePrintData)] in
@@ -61,12 +65,20 @@ final class FeaturePrintService: @unchecked Sendable {
             var out: [(String, FeaturePrintData)] = []
             while let item = await group.next() {
                 if let item { out.append(item) }
+                #if DEBUG
+                if out.count % 100 == 0, item != nil {
+                    NSLog("SMOKE fp da_tinh=%d/%d sau %.0fs", out.count, toCompute.count, Date().timeIntervalSince(started0))
+                }
+                #endif
                 if let id = iterator.next() {
                     group.addTask { await self.compute(id: id) }
                 }
             }
             return out
         }
+        #if DEBUG
+        NSLog("SMOKE fp xong tinh_duoc=%d/%d sau %.0fs", computed.count, toCompute.count, Date().timeIntervalSince(started0))
+        #endif
         if !computed.isEmpty {
             // Lỗi ghi cache không làm hỏng kết quả: feature print vẫn nằm trong bộ nhớ.
             try? store.saveFeaturePrints(computed)
@@ -105,13 +117,34 @@ final class FeaturePrintService: @unchecked Sendable {
     }
 
     private func compute(id: String) async -> (String, FeaturePrintData)? {
-        guard let image = await library.loadThumbnail(localIdentifier: id) else { return nil }
+        guard let image = await library.loadThumbnail(localIdentifier: id) else {
+            #if DEBUG
+            NSLog("SMOKE fp khong_tai_thumbnail")
+            #endif
+            return nil
+        }
         return autoreleasepool { () -> (String, FeaturePrintData)? in
-            guard let observation = try? Self.makeObservation(from: image) else { return nil }
+            let observation: VNFeaturePrintObservation
+            do {
+                observation = try Self.makeObservation(from: image)
+            } catch {
+                #if DEBUG
+                NSLog("SMOKE fp loi_vision: %@", String(describing: error))
+                #endif
+                return nil
+            }
             // Cache trước khi archive: archive lỗi thì ảnh vẫn tham gia nhóm trong lần quét này.
             setCached(id, observation)
             // TODO(Mac): kiểm archive VNFeaturePrintObservation bằng NSSecureCoding chạy được.
-            guard let archived = try? Self.archive(observation) else { return nil }
+            let archived: Data
+            do {
+                archived = try Self.archive(observation)
+            } catch {
+                #if DEBUG
+                NSLog("SMOKE fp loi_archive: %@", String(describing: error))
+                #endif
+                return nil
+            }
             return (id, FeaturePrintData(
                 data: archived,
                 revision: Self.revision,

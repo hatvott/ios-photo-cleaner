@@ -50,7 +50,7 @@ DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null)" -n
     echo "Khong thay index.sqlite"
   fi
   echo "-- log app (SMOKE)"
-  xcrun simctl spawn "$UDID" log show --last 6m --style compact --predicate 'eventMessage CONTAINS "SMOKE"' 2>/dev/null | grep -E "SMOKE (authState|UI)|SMOKE_UI" | tail -20
+  xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "SMOKE"' 2>/dev/null | grep -E "SMOKE (authState|fp)|SMOKE_UI" | grep -v "cay giao dien" | tail -40
 } | tee "$OUT/dem.txt"
 # Crash log nếu có
 cp ~/Library/Logs/DiagnosticReports/PhotoCleaner* "$OUT/" 2>/dev/null || true

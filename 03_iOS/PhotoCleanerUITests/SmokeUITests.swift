@@ -39,10 +39,24 @@ final class SmokeUITests: XCTestCase {
         log("so lan bam hop thoai he thong: \(tapped)")
         shot("02_sau_cap_quyen")
 
-        // Cho app quét (DashboardView tự quét khi có -smokeAutoScan). Chụp 3 mốc.
+        // Cho app quét (DashboardView tự quét khi có -smokeAutoScan). Chụp mỗi phút, dừng khi hết "Grouping results…"
+        // và không còn vòng quay, tối đa 9 phút (lần 3, run 47825901356: quét xong 861 ảnh nhưng sau 2 phút vẫn đang nhóm).
+        let start = Date()
         sleep(10); shot("03_sau_10s")
-        sleep(50); shot("04_sau_60s")
-        sleep(60); shot("05_sau_120s")
+        var minute = 1
+        while Date().timeIntervalSince(start) < 540 {
+            sleep(20)
+            let busy = app.staticTexts["Grouping results…"].exists || app.activityIndicators.count > 0
+            if !busy {
+                log("het dang xu ly sau \(Int(Date().timeIntervalSince(start)))s")
+                break
+            }
+            if Date().timeIntervalSince(start) >= Double(minute * 60) {
+                shot(String(format: "04_phut_%02d", minute)); minute += 1
+            }
+        }
+        sleep(3); shot("05_cuoi")
+        log("thoi_gian_cho=\(Int(Date().timeIntervalSince(start)))s")
         log("cay giao dien cuoi:\n\(app.debugDescription.prefix(4000))")
 
         XCTAssertFalse(app.buttons["Allow photo access"].exists, "Van o trang xin quyen anh")

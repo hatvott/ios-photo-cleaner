@@ -70,7 +70,7 @@ jobs:
 
       - name: Chạy thử app trên Simulator (ảnh tổng hợp)
         if: success()
-        timeout-minutes: 15
+        timeout-minutes: 22
         run: bash ci/smoke_sim.sh
 
       - name: Lưu log
