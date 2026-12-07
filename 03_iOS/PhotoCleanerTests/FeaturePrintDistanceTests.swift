@@ -33,6 +33,7 @@ final class FeaturePrintDistanceTests: XCTestCase {
         for r in revisions {
             print("SMOKE_FP thu revision=\(r) chay_dung=\(FeaturePrintService.revisionWorks(r))")
         }
+        print("SMOKE_FP dung_duoc=\(FeaturePrintService.isUsable) revision=\(FeaturePrintService.revision)")
         #if targetEnvironment(simulator)
         if !FeaturePrintService.revisionWorks(FeaturePrintService.revision) {
             throw XCTSkip("Vision feature print trả vector hằng trên Simulator này; cần kiểm trên iPhone thật")

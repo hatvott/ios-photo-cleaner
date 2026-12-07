@@ -40,6 +40,26 @@ final class FeaturePrintService: @unchecked Sendable {
         return VNGenerateImageFeaturePrintRequestRevision1
     }()
 
+    /// Feature print của revision đang dùng có phân biệt được ảnh không: cùng cảnh lệch sáng 5% phải gần hơn hẳn
+    /// (dưới một nửa) so với hai cảnh khác nhau. Trên Simulator CI (07/12/2026) Revision1 cho ảnh nén lại cách ảnh gốc
+    /// 0,12, bằng đúng hai ảnh khác hẳn nhau (chấm 351.000 cặp có nhãn), nên phải kiểm trước khi tin khoảng cách.
+    /// Sai thì DetectionService chuyển sang chỉ dùng pHash (ngưỡng chặt hơn, không tự tick xóa).
+    static let isUsable: Bool = {
+        let r = FeaturePrintService.revision
+        guard let a = FeaturePrintService.probeImage(variant: 0, brightness: 1), let a2 = FeaturePrintService.probeImage(variant: 0, brightness: 0.95),
+              let b = FeaturePrintService.probeImage(variant: 1, brightness: 1),
+              let oa = try? FeaturePrintService.makeObservation(from: a, revision: r),
+              let oa2 = try? FeaturePrintService.makeObservation(from: a2, revision: r),
+              let ob = try? FeaturePrintService.makeObservation(from: b, revision: r),
+              let va = FeaturePrintService.unitVector(oa), let va2 = FeaturePrintService.unitVector(oa2), let vb = FeaturePrintService.unitVector(ob),
+              let near = FeaturePrintService.unitDistance(va, va2), let far = FeaturePrintService.unitDistance(va, vb) else { return false }
+        let ok = far > 0.01 && near < 0.5 * far
+        #if DEBUG
+        NSLog("SMOKE fp kiem_phan_biet revision=%d near=%.4f far=%.4f dung_duoc=%@", r, near, far, String(ok))
+        #endif
+        return ok
+    }()
+
     /// Revision tính được và phân biệt được 2 ảnh khác hẳn nhau.
     static func revisionWorks(_ revision: Int) -> Bool {
         guard let a = probeImage(variant: 0), let b = probeImage(variant: 1),
@@ -50,17 +70,17 @@ final class FeaturePrintService: @unchecked Sendable {
         return d > 0.01
     }
 
-    /// Ảnh 128x128 để thử revision: 0 = nền xanh, hình tròn vàng; 1 = sọc đỏ trắng, hình vuông đen.
-    private static func probeImage(variant: Int) -> CGImage? {
+    /// Ảnh 128x128 để thử revision: 0 = nền xanh, hình tròn vàng (nhân độ sáng k); 1 = sọc đỏ trắng, hình vuông đen.
+    private static func probeImage(variant: Int, brightness k: CGFloat = 1) -> CGImage? {
         let side = 128
         guard let ctx = CGContext(
             data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ) else { return nil }
         if variant == 0 {
-            ctx.setFillColor(red: 0.2, green: 0.5, blue: 0.8, alpha: 1)
+            ctx.setFillColor(red: 0.2 * k, green: 0.5 * k, blue: 0.8 * k, alpha: 1)
             ctx.fill(CGRect(x: 0, y: 0, width: side, height: side))
-            ctx.setFillColor(red: 0.95, green: 0.8, blue: 0.1, alpha: 1)
+            ctx.setFillColor(red: 0.95 * k, green: 0.8 * k, blue: 0.1 * k, alpha: 1)
             ctx.fillEllipse(in: CGRect(x: 32, y: 32, width: 64, height: 64))
         } else {
             for i in 0..<8 {

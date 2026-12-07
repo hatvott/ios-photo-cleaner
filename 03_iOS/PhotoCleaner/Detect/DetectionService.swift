@@ -119,6 +119,13 @@ struct DetectionOverrides: Sendable, Equatable {
 /// Nối Core + Vision + Index: dựng nhóm trùng/giống/mờ/chụp màn hình/video lớn trên chỉ mục, không đọc lại ảnh
 /// (trừ khi cần tính feature print cho ảnh trong cặp ứng viên). Mọi quyết định tự tick đi qua `SelectionPolicy` (Core).
 final class DetectionService: @unchecked Sendable {
+    /// Dự phòng khi feature print không phân biệt được ảnh trên máy (`FeaturePrintService.isUsable` sai, vd Simulator):
+    /// chỉ dùng pHash. Ngưỡng đo bằng bản Python trên bộ tổng hợp 07/12/2026 (không đại diện ảnh thật):
+    /// trùng Hamming ≤ 6: P 0,988 / R 0,854 (cặp lẫn vào gần hết là ảnh chụp liên tiếp); giống ≤ 15 trong cửa sổ
+    /// thời gian: bắt 30/30 cặp. Ở chế độ này không tự tick xóa ảnh trùng, không so ảnh xoay.
+    static let hashOnlyDuplicateMaxHamming = 6
+    static let hashOnlySimilarMaxHamming = 15
+
     private let store: IndexStore
     private let featurePrints: FeaturePrintService
     private let thresholds: Thresholds
@@ -153,13 +160,23 @@ final class DetectionService: @unchecked Sendable {
         // Âm = tắt biến thể.
         let variantMax = (t.matchRotations || t.matchCroppedBorders) ? t.phashVariantMaxHamming : -1
 
+        // Feature print dùng được không (kiểm một lần bằng ảnh tự vẽ); không thì chỉ dùng pHash.
+        let useFeaturePrints = FeaturePrintService.isUsable
+        // Khoảng cách dự phòng theo pHash, quy về thang ngưỡng: h = ngưỡng Hamming <=> d = maxDistance.
+        func hashDistance(_ a: String, _ b: String, maxHamming: Int, maxDistance: Float) -> Float? {
+            guard let ha = itemById[a]?.hash, let hb = itemById[b]?.hash else { return nil }
+            return Float(PerceptualHash.hamming(ha, hb)) * maxDistance / Float(max(1, maxHamming))
+        }
+
         // 1. Trùng: hash (chịu xoay, viền cắt) lọc ứng viên, feature print xác nhận.
         try Task.checkCancellation()
         let candidates = DuplicateGrouper.candidates(
             items: items, maxHamming: t.phashCandidateMaxHamming, variantMaxHamming: variantMax
         )
-        await featurePrints.prepare(ids: Array(candidates.ids))
-        await featurePrints.prepareRotated(candidates.rotatedRequests)
+        if useFeaturePrints {
+            await featurePrints.prepare(ids: Array(candidates.ids))
+            await featurePrints.prepareRotated(candidates.rotatedRequests)
+        }
         try Task.checkCancellation()
         #if DEBUG
         let dupStats = DistanceStats()
@@ -171,7 +188,14 @@ final class DetectionService: @unchecked Sendable {
             variantMaxHamming: variantMax,
             maxDistance: t.duplicateMaxDistance,
             distance: { [featurePrints] a, b, turns in
-                let d = featurePrints.distance(a, b, quarterTurnsOfB: turns)
+                let d: Float?
+                if useFeaturePrints {
+                    d = featurePrints.distance(a, b, quarterTurnsOfB: turns)
+                } else {
+                    d = turns == 0 ? hashDistance(
+                        a, b, maxHamming: Self.hashOnlyDuplicateMaxHamming, maxDistance: t.duplicateMaxDistance
+                    ) : nil
+                }
                 #if DEBUG
                 dupStats.add(d)
                 #endif
@@ -184,7 +208,9 @@ final class DetectionService: @unchecked Sendable {
         let similarCandidates = SimilarGrouper.candidateIds(
             items: items, windowSeconds: t.similarWindowSeconds, excluding: inDuplicates
         )
-        await featurePrints.prepare(ids: Array(similarCandidates))
+        if useFeaturePrints {
+            await featurePrints.prepare(ids: Array(similarCandidates))
+        }
         try Task.checkCancellation()
         let similarGroups = SimilarGrouper.group(
             items: items,
@@ -192,7 +218,9 @@ final class DetectionService: @unchecked Sendable {
             maxDistance: t.similarMaxDistance,
             excluding: inDuplicates,
             distance: { [featurePrints] a, b in
-                let d = featurePrints.distance(a, b)
+                let d = useFeaturePrints
+                    ? featurePrints.distance(a, b)
+                    : hashDistance(a, b, maxHamming: Self.hashOnlySimilarMaxHamming, maxDistance: t.similarMaxDistance)
                 #if DEBUG
                 similarStats.add(d)
                 #endif
@@ -208,8 +236,9 @@ final class DetectionService: @unchecked Sendable {
         #if DEBUG
         let dates = items.compactMap { $0.date }
         let span = (dates.max() ?? Date()).timeIntervalSince(dates.min() ?? Date())
-        NSLog("SMOKE nhom anh=%d co_ngay=%d khoang_ngay=%.0fs revision=%d",
-              items.count, dates.count, span, FeaturePrintService.revision)
+        NSLog("SMOKE nhom anh=%d co_ngay=%d khoang_ngay=%.0fs revision=%d che_do=%@",
+              items.count, dates.count, span, FeaturePrintService.revision,
+              useFeaturePrints ? "featureprint" : "chi_phash")
         NSLog("SMOKE nhom trung ung_vien=%d xoay=%d %@ -> nhom=%d (nguong %.2f)",
               candidates.ids.count, candidates.rotatedRequests.count, dupStats.summary(),
               duplicateGroups.count, t.duplicateMaxDistance)
@@ -222,7 +251,8 @@ final class DetectionService: @unchecked Sendable {
 
         func makeGroups(_ groups: [PhotoGroup], kind: CleanupKind) -> [CleanupGroup] {
             let maxDistance = kind == .duplicate ? t.duplicateMaxDistance : t.similarMaxDistance
-            let autoSelect = kind == .duplicate ? t.autoSelect.duplicate : t.autoSelect.similar
+            // Chế độ chỉ pHash: không tự tick (chưa có bước xác nhận bằng nội dung ảnh).
+            let autoSelect = useFeaturePrints && (kind == .duplicate ? t.autoSelect.duplicate : t.autoSelect.similar)
             return groups.map { group in
                 let decisions = policy.decideGroup(
                     group, maxDistance: maxDistance, favorites: favorites, autoSelect: autoSelect
