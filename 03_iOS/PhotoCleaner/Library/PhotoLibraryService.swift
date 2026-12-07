@@ -65,39 +65,79 @@ private enum RawImageResult: @unchecked Sendable {
     case cancelled
 }
 
-/// Khóa để continuation chỉ được resume đúng 1 lần dù callback gọi nhiều lần.
-private final class ResumeOnce: @unchecked Sendable {
+/// Hộp kết quả một lần cho continuation. `resolve` gọi được từ mọi luồng (callback PhotoKit, hết giờ, hủy Task);
+/// chỉ lần đầu có tác dụng, kể cả khi `resolve` đến TRƯỚC lúc continuation được gắn vào (hủy Task sớm).
+private final class OneShot<T: Sendable>: @unchecked Sendable {
     private let lock = NSLock()
-    private var used = false
-    func claim() -> Bool {
+    private var continuation: CheckedContinuation<T, Never>?
+    private var value: T?
+    private var resolved = false
+
+    func attach(_ c: CheckedContinuation<T, Never>) {
         lock.lock()
-        defer { lock.unlock() }
-        if used { return false }
-        used = true
-        return true
+        if resolved, let v = value {
+            lock.unlock()
+            c.resume(returning: v)
+            return
+        }
+        continuation = c
+        lock.unlock()
+    }
+
+    func resolve(_ v: T) {
+        lock.lock()
+        if resolved {
+            lock.unlock()
+            return
+        }
+        resolved = true
+        if let c = continuation {
+            continuation = nil
+            lock.unlock()
+            c.resume(returning: v)
+        } else {
+            value = v
+            lock.unlock()
+        }
     }
 }
 
-/// Giữ requestID để hủy được request PhotoKit khi Task bị hủy, kể cả khi hủy xảy ra trước lúc có requestID.
-private final class RequestBox: @unchecked Sendable {
+/// Giữ hành động hủy request PhotoKit (cần requestID có sau khi gọi request) để hủy được kể cả khi lệnh hủy đến trước.
+private final class CancelHook: @unchecked Sendable {
     private let lock = NSLock()
-    private var requestID: PHImageRequestID?
+    private var action: (() -> Void)?
     private var cancelled = false
 
-    func set(_ id: PHImageRequestID, manager: PHImageManager) {
+    func set(_ a: @escaping () -> Void) {
         lock.lock()
-        requestID = id
-        let alreadyCancelled = cancelled
+        let already = cancelled
+        if !already { action = a }
         lock.unlock()
-        if alreadyCancelled { manager.cancelImageRequest(id) }
+        if already { a() }
     }
 
-    func cancel(manager: PHImageManager) {
+    func cancel() {
         lock.lock()
         cancelled = true
-        let id = requestID
+        let a = action
+        action = nil
         lock.unlock()
-        if let id { manager.cancelImageRequest(id) }
+        a?()
+    }
+}
+
+private final class Flag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    func set() {
+        lock.lock()
+        value = true
+        lock.unlock()
+    }
+    var isSet: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return value
     }
 }
 
@@ -248,6 +288,11 @@ final class PhotoLibraryService: @unchecked Sendable {
         )
     }
 
+    /// Bỏ mọi ảnh đang nạp trước (gọi khi kết thúc/hủy quét: lô "upcoming" cuối cùng không bao giờ được dùng tới).
+    func stopAllCaching() {
+        cachingManager.stopCachingImagesForAllAssets()
+    }
+
     private static func assets(for ids: [String]) -> [PHAsset] {
         guard !ids.isEmpty else { return [] }
         var out: [PHAsset] = []
@@ -293,32 +338,37 @@ final class PhotoLibraryService: @unchecked Sendable {
             return .unavailable
         }
         let manager = cachingManager
-        let box = RequestBox()
+        let hook = CancelHook()
+        let shot = OneShot<RawImageResult>()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { (continuation: CheckedContinuation<RawImageResult, Never>) in
-                let once = ResumeOnce()
-                let finish: @Sendable (RawImageResult) -> Void = { result in
-                    if once.claim() { continuation.resume(returning: result) }
-                }
+                shot.attach(continuation)
+                let sawDegraded = Flag()
                 let id = manager.requestImage(for: asset, targetSize: size, contentMode: .aspectFit, options: options) { image, info in
-                    if (info?[PHImageCancelledKey] as? Bool) == true { return finish(.cancelled) }
+                    if (info?[PHImageCancelledKey] as? Bool) == true { return shot.resolve(.cancelled) }
                     // Bản degraded có ảnh: chờ bản đầy đủ. highQualityFormat chỉ nên gọi 1 lần.
                     // TODO(Mac): kiểm chất lượng thumbnail và số lần gọi callback khi tắt mạng.
-                    if (info?[PHImageResultIsDegradedKey] as? Bool) == true, image != nil { return }
-                    if let image { return finish(.image(image)) }
+                    if (info?[PHImageResultIsDegradedKey] as? Bool) == true, image != nil {
+                        sawDegraded.set()
+                        return
+                    }
+                    if let image { return shot.resolve(.image(image)) }
                     let inCloud = (info?[PHImageResultIsInCloudKey] as? Bool) == true
-                    finish(inCloud ? .inCloud : .unavailable)
+                    shot.resolve(inCloud ? .inCloud : .unavailable)
                 }
-                box.set(id, manager: manager)
-                // Chốt kết quả TRƯỚC khi hủy, để callback "cancelled" đến sau không thắng cuộc đua
-                // (tránh ảnh quá hạn bị coi là "bị hủy" rồi quét lại vô hạn).
+                hook.set { manager.cancelImageRequest(id) }
+                // Hết giờ: chốt kết quả TRƯỚC khi hủy request để callback "cancelled" đến sau không thắng cuộc đua
+                // (tránh ảnh quá hạn bị coi là "bị hủy" rồi quét lại vô hạn). Chỉ có bản degraded mà không có bản đủ
+                // (không được tải mạng) nghĩa là ảnh gốc nằm trên iCloud.
                 DispatchQueue.global().asyncAfter(deadline: .now() + Self.requestTimeout) {
-                    finish(.unavailable)
-                    box.cancel(manager: manager)
+                    shot.resolve(sawDegraded.isSet ? .inCloud : .unavailable)
+                    hook.cancel()
                 }
             }
         } onCancel: {
-            box.cancel(manager: manager)
+            // Hủy Task: trả ngay (không chờ callback PhotoKit, vốn không bảo đảm được gọi sau cancelImageRequest).
+            shot.resolve(.cancelled)
+            hook.cancel()
         }
     }
 
@@ -359,18 +409,27 @@ final class PhotoLibraryService: @unchecked Sendable {
         options.isNetworkAccessAllowed = false
         options.deliveryMode = .highQualityFormat
         options.version = .original
-        return await withCheckedContinuation { (continuation: CheckedContinuation<Int64?, Never>) in
-            let once = ResumeOnce()
-            let finish: @Sendable (Int64?) -> Void = { value in
-                if once.claim() { continuation.resume(returning: value) }
+        let hook = CancelHook()
+        let shot = OneShot<Int64?>()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Int64?, Never>) in
+                shot.attach(continuation)
+                let id = PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { avAsset, _, _ in
+                    guard let url = (avAsset as? AVURLAsset)?.url,
+                          let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+                    else { return shot.resolve(nil) }
+                    shot.resolve(Int64(size))
+                }
+                hook.set { PHImageManager.default().cancelImageRequest(id) }
+                DispatchQueue.global().asyncAfter(deadline: .now() + Self.requestTimeout) {
+                    shot.resolve(nil)
+                    hook.cancel()
+                }
             }
-            PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { avAsset, _, _ in
-                guard let url = (avAsset as? AVURLAsset)?.url,
-                      let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
-                else { return finish(nil) }
-                finish(Int64(size))
-            }
-            DispatchQueue.global().asyncAfter(deadline: .now() + Self.requestTimeout) { finish(nil) }
+        } onCancel: {
+            // Nơi gọi phải kiểm Task.isCancelled sau await: nil do hủy KHÔNG phải "không đọc được".
+            shot.resolve(nil)
+            hook.cancel()
         }
     }
 
@@ -392,18 +451,29 @@ final class PhotoLibraryService: @unchecked Sendable {
     }
 
     private func readLength(of resource: PHAssetResource) async -> Int64? {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Int64?, Never>) in
-            let options = PHAssetResourceRequestOptions()
-            options.isNetworkAccessAllowed = false
-            let counter = ByteCounter()
-            let once = ResumeOnce()
-            _ = PHAssetResourceManager.default().requestData(
-                for: resource, options: options,
-                dataReceivedHandler: { data in counter.add(data.count) },
-                completionHandler: { error in
-                    if once.claim() { continuation.resume(returning: error == nil ? counter.total : nil) }
+        let hook = CancelHook()
+        let shot = OneShot<Int64?>()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Int64?, Never>) in
+                shot.attach(continuation)
+                let options = PHAssetResourceRequestOptions()
+                options.isNetworkAccessAllowed = false
+                let counter = ByteCounter()
+                let manager = PHAssetResourceManager.default()
+                let id = manager.requestData(
+                    for: resource, options: options,
+                    dataReceivedHandler: { data in counter.add(data.count) },
+                    completionHandler: { error in shot.resolve(error == nil ? counter.total : nil) }
+                )
+                hook.set { manager.cancelDataRequest(id) }
+                DispatchQueue.global().asyncAfter(deadline: .now() + Self.requestTimeout) {
+                    shot.resolve(nil)
+                    hook.cancel()
                 }
-            )
+            }
+        } onCancel: {
+            shot.resolve(nil)
+            hook.cancel()
         }
     }
 
@@ -421,18 +491,23 @@ final class PhotoLibraryService: @unchecked Sendable {
     }
 
     /// Xóa qua PhotoKit (hệ thống tự hiện hộp thoại xác nhận, ảnh vào Recently Deleted).
-    /// Trả false nếu người dùng bấm hủy.
-    func deleteAssets(localIdentifiers: [String]) async throws -> Bool {
-        guard !localIdentifiers.isEmpty else { return true }
+    /// Trả nil nếu người dùng bấm hủy; không thì tập id THẬT SỰ bị xóa lần này. Id không còn trong thư viện
+    /// (đã xóa ở app khác, hoặc nằm ngoài vùng Limited) không nằm trong tập trả về: nơi gọi không được tính chúng
+    /// vào hạn mức ngày hay dung lượng đã giải phóng.
+    func deleteAssets(localIdentifiers: [String]) async throws -> Set<String>? {
+        guard !localIdentifiers.isEmpty else { return [] }
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: localIdentifiers, options: nil)
+        var existing = Set<String>()
+        assets.enumerateObjects { asset, _, _ in existing.insert(asset.localIdentifier) }
+        guard !existing.isEmpty else { return [] }
         do {
             try await PHPhotoLibrary.shared().performChanges {
                 PHAssetChangeRequest.deleteAssets(assets)
             }
-            return true
+            return existing
         } catch {
             if let photosError = error as? PHPhotosError, photosError.code == .userCancelled {
-                return false
+                return nil
             }
             throw error
         }

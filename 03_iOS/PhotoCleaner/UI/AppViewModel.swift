@@ -164,6 +164,9 @@ final class AppViewModel: ObservableObject {
     private var scanTask: Task<Void, Never>?
     private var refineTask: Task<Void, Never>?
     private var pausedByBackground = false
+    /// App đang ở foreground (scenePhase .active). Dùng để tự quét tiếp khi người dùng quay lại trước lúc lần quét bị hủy kịp dừng.
+    private var sceneIsActive = true
+    private var isDeleting = false
     private var backgroundGrace: UIBackgroundTaskIdentifier = .invalid
     /// Tra nhanh mục theo id (lấy từ kết quả).
     private var itemIndex: [String: CleanupItem] = [:]
@@ -172,6 +175,7 @@ final class AppViewModel: ObservableObject {
     private let defaults: UserDefaults
     /// Có yêu cầu dựng lại kết quả đến khi đang dựng dở (đổi cài đặt liên tiếp).
     private var reloadRequested = false
+    private var reloadWantsFreshSelection = false
 
     private enum PrefKey {
         static let largeVideoMB = "prefs.largeVideoMinMB"
@@ -223,7 +227,8 @@ final class AppViewModel: ObservableObject {
     // MARK: - Quét
 
     /// Quét hoặc quét tiếp (tiến độ lưu trong chỉ mục, không quét lại ảnh đã có kết quả cùng algorithmVersion).
-    func startScan() {
+    /// `retryUnavailable` false cho quét tự động (vào lại app): không gọi lại PhotoKit cho hàng nghìn ảnh chỉ có trên iCloud.
+    func startScan(retryUnavailable: Bool = true) {
         guard !isScanning, hasAccess else { return }
         isScanning = true
         pausedByBackground = false
@@ -234,7 +239,7 @@ final class AppViewModel: ObservableObject {
         UIApplication.shared.isIdleTimerDisabled = true
         scanTask = Task { [weak self] in
             guard let self else { return }
-            let outcome = await self.env.coordinator.run(mode: .full) { [weak self] p in
+            let outcome = await self.env.coordinator.run(mode: .full, retryUnavailable: retryUnavailable) { [weak self] p in
                 Task { @MainActor in self?.applyProgress(p) }
             }
             await self.finishScan(outcome, hadResult: hadResult, scannedBefore: scannedBefore)
@@ -250,16 +255,18 @@ final class AppViewModel: ObservableObject {
     func scenePhaseChanged(_ phase: ScenePhase) {
         switch phase {
         case .background:
+            sceneIsActive = false
             BackgroundScan.schedule()
             refineTask?.cancel()
             if isScanning { pauseForBackground() }
         case .active:
+            sceneIsActive = true
             refreshAuthState()
             if pausedByBackground {
-                startScan()
+                startScan(retryUnavailable: false)
             } else if hasAccess, !isScanning, lastFullScanDate != nil {
                 // Quét tăng dần nhẹ để bắt ảnh mới chụp khi app đang ở nền.
-                startScan()
+                startScan(retryUnavailable: false)
             }
         default:
             break
@@ -269,6 +276,8 @@ final class AppViewModel: ObservableObject {
     private func pauseForBackground() {
         pausedByBackground = true
         // Xin thêm ít thời gian để ghi lô đang chạy trước khi hệ thống treo app.
+        // Đang giữ một phiên (nền -> trước -> nền nhanh) thì trả lại trước: ghi đè sẽ làm rò phiên cũ.
+        endBackgroundGrace()
         backgroundGrace = UIApplication.shared.beginBackgroundTask(withName: "scan-flush") { [weak self] in
             Task { @MainActor in self?.endBackgroundGrace() }
         }
@@ -303,10 +312,20 @@ final class AppViewModel: ObservableObject {
         reloadCoverageFromStore()
         endBackgroundGrace()
 
+        // Quay lại app trước khi lần quét bị hủy (vào nền) kịp dừng: startScan lúc đó bị chặn vì isScanning, nên tự quét tiếp ở đây.
+        if outcome.phase == .cancelled, pausedByBackground, sceneIsActive {
+            pausedByBackground = false
+            startScan(retryUnavailable: false)
+            return
+        }
+
         switch outcome.phase {
         case .finished:
-            // Dựng lại kết quả khi chưa có, hoặc khi có ảnh mới được quét. Không dựng lại nếu không có gì đổi.
-            if !hadResult || coverage.scannedImages != scannedBefore { await loadResults() }
+            // Dựng lại kết quả khi chưa có, hoặc khi chỉ mục đổi (ảnh mới, ảnh bị xóa/sửa ngoài app, dung lượng video).
+            // Kết quả cũ còn ảnh đã xóa ngoài app thì xóa tiếp sẽ tính thừa hạn mức.
+            if !hadResult || outcome.indexChanged || coverage.scannedImages != scannedBefore {
+                await loadResults(keepSelection: hadResult)
+            }
         case .failed:
             errorMessage = outcome.message
         case .busy:
@@ -333,15 +352,37 @@ final class AppViewModel: ObservableObject {
     }
 
     /// Dựng nhóm từ chỉ mục (không quét lại ảnh). Gọi tự động sau khi quét xong.
-    func loadResults() async {
-        guard !isDetecting else { reloadRequested = true; return }
+    /// `keepSelection`: giữ lựa chọn của người dùng cho ảnh đã có ở kết quả cũ (không tick lại ảnh vừa bỏ chọn);
+    /// chỉ ảnh mới mới theo gợi ý tự tick. Ảnh nay là ảnh giữ hoặc yêu thích thì không bao giờ còn được chọn.
+    func loadResults(keepSelection: Bool = false) async {
+        guard !isDetecting else {
+            reloadRequested = true
+            // Một yêu cầu "đặt lại lựa chọn" (đổi cài đặt) không được bị yêu cầu "giữ lựa chọn" nuốt mất.
+            if !keepSelection { reloadWantsFreshSelection = true }
+            return
+        }
         isDetecting = true
         defer { isDetecting = false }
         do {
             let detected = try await env.detection.detect(overrides: preferences.overrides)
+            let previouslyKnown = Set(itemIndex.keys)
+            let previousSelection = selected
             result = detected
             rebuildIndex()
-            selected = detected.preselectedIds
+            if keepSelection && !reloadWantsFreshSelection {
+                var kept = Set<String>()
+                for (id, item) in itemIndex {
+                    if item.isKeeper || item.reason == .keeperElsewhere || item.isFavorite { continue }
+                    if previouslyKnown.contains(id) {
+                        if previousSelection.contains(id) { kept.insert(id) }
+                    } else if item.preselected {
+                        kept.insert(id)
+                    }
+                }
+                selected = kept
+            } else {
+                selected = detected.preselectedIds
+            }
             exactSizes = [:]
             startRefiningSizes()
         } catch is CancellationError {
@@ -351,8 +392,10 @@ final class AppViewModel: ObservableObject {
         }
         if reloadRequested {
             reloadRequested = false
+            let fresh = reloadWantsFreshSelection
+            reloadWantsFreshSelection = false
             isDetecting = false
-            await loadResults()
+            await loadResults(keepSelection: !fresh)
         }
     }
 
@@ -376,7 +419,8 @@ final class AppViewModel: ObservableObject {
 
     private func reloadResultsIfPresent() {
         guard result != nil else { return }
-        Task { await loadResults() }
+        // Đổi cài đặt: lựa chọn về mặc định gợi ý (ngưỡng đổi thì tập ảnh đổi).
+        Task { await loadResults(keepSelection: false) }
     }
 
     /// Xóa chỉ mục và kết quả để quét lại từ đầu. Không đụng tới ảnh trong thư viện. Bỏ qua khi đang quét/dựng nhóm.
@@ -587,6 +631,10 @@ final class AppViewModel: ObservableObject {
     /// Xóa đúng các `ids` (tập con của lựa chọn, vd khi hạn mức ngày chỉ cho xóa một phần). Mục không còn trong kết quả vẫn được xóa nếu id hợp lệ.
     @discardableResult
     func delete(ids requested: [String]) async -> DeletionOutcome {
+        // Đang có một lần xóa (hộp thoại hệ thống đang mở): không chạy chồng.
+        guard !isDeleting else { return DeletionOutcome() }
+        isDeleting = true
+        defer { isDeleting = false }
         var seen = Set<String>()
         var ids = requested.filter { seen.insert($0).inserted }
         // Chống xóa nhầm (review TODO 47): ảnh được đặt yêu thích SAU lần quét vẫn có thể đang được tick từ kết quả cũ.
@@ -599,28 +647,34 @@ final class AppViewModel: ObservableObject {
         }
         var outcome = DeletionOutcome()
         guard !ids.isEmpty else { return outcome }
-        var bytes: Int64 = 0
-        var estimated = false
-        for id in ids {
-            let size = sizeInfo(for: id)
-            bytes += size.bytes
-            if !size.isExact { estimated = true }
-        }
+        // Dung lượng tính trước khi đổi trạng thái; chỉ cộng các ảnh thật sự bị xóa.
+        var sizes: [String: SizeInfo] = [:]
+        for id in ids { sizes[id] = sizeInfo(for: id) }
         do {
-            let done = try await env.library.deleteAssets(localIdentifiers: ids)
-            guard done else {
+            guard let deleted = try await env.library.deleteAssets(localIdentifiers: ids) else {
                 outcome.cancelledByUser = true
                 lastDeletion = outcome
                 return outcome
             }
+            // Mọi id đã gửi đều biến khỏi chỉ mục/kết quả (id không còn trong thư viện cũng là ảnh ma cần gỡ),
+            // nhưng chỉ ảnh thật sự bị xóa mới tính vào hạn mức và dung lượng.
             try? env.store.deleteAssets(ids: ids)
             let idSet = Set(ids)
             result = result?.removing(ids: idSet)
             rebuildIndex()
-            selected.subtract(idSet)
+            // Lọc theo kết quả mới: không để lại id không còn tồn tại trong lựa chọn (số trên Dashboard lệch).
+            selected = selected.filter { itemIndex[$0] != nil }
             for id in ids { exactSizes[id] = nil }
             reloadCoverageFromStore()
-            outcome.deletedCount = ids.count
+            var bytes: Int64 = 0
+            var estimated = false
+            for id in deleted {
+                if let size = sizes[id] {
+                    bytes += size.bytes
+                    if !size.isExact { estimated = true }
+                }
+            }
+            outcome.deletedCount = deleted.count
             outcome.freedBytes = bytes
             outcome.freedBytesIsEstimated = estimated
         } catch {

@@ -114,6 +114,56 @@ final class DeletionQuotaTests: XCTestCase {
         XCTAssertEqual(again.remainingToday, 20)
     }
 
+    /// Chỉnh giờ máy lùi sang ngày trước không được reset bộ đếm.
+    func testClockSetBackKeepsCount() {
+        let clock = FakeClock(date(2026, 12, 7, 10, 0))
+        let q = makeQuota(clock: clock)
+        q.recordDeletion(count: 50)
+        clock.current = date(2026, 12, 6, 10, 0)
+        XCTAssertEqual(q.usedToday, 50)
+        XCTAssertFalse(q.canDelete(count: 1))
+        // Ghi tiếp khi giờ đang lùi: cộng dồn, không về 0.
+        q.recordDeletion(count: 3)
+        XCTAssertEqual(q.usedToday, 53)
+        // Giờ thật quay lại và qua mốc: sang kỳ mới.
+        clock.current = date(2026, 12, 8, 0, 5)
+        XCTAssertEqual(q.usedToday, 0)
+    }
+
+    /// Chỉnh lùi sang nửa đêm (23:50 hôm trước) vẫn giữ.
+    func testClockSetBackAcrossMidnightKeepsCount() {
+        let clock = FakeClock(date(2026, 12, 7, 0, 10))
+        let q = makeQuota(clock: clock)
+        q.recordDeletion(count: 20)
+        clock.current = date(2026, 12, 6, 23, 50)
+        XCTAssertEqual(q.usedToday, 20)
+    }
+
+    /// Chỉnh nhầm tiến xa rồi lùi lại: chỉ bị giữ tối đa 48 giờ, không khóa cả năm.
+    func testClockFarFutureDoesNotLockForever() {
+        let clock = FakeClock(date(2027, 12, 7))
+        let q = makeQuota(clock: clock)
+        q.recordDeletion(count: 50)
+        clock.current = date(2026, 12, 7)
+        XCTAssertEqual(q.usedToday, 0)
+        XCTAssertTrue(q.canDelete(count: 50))
+    }
+
+    func testBackwardClockPersistsAcrossInstances() {
+        let defaults = makeDefaults()
+        let clock = FakeClock(date(2026, 12, 7, 10, 0))
+        makeQuota(defaults: defaults, clock: clock).recordDeletion(count: 50)
+        clock.current = date(2026, 12, 6, 10, 0)
+        XCTAssertEqual(makeQuota(defaults: defaults, clock: clock).usedToday, 50)
+    }
+
+    /// Liên kết pháp lý chỉ hiện khi URL không còn là placeholder example.com.
+    func testPlaceholderLegalURLDetection() {
+        XCTAssertTrue(StoreConfig.isPlaceholder(URL(string: "https://example.com/TODO-privacy-policy")!))
+        XCTAssertTrue(StoreConfig.isPlaceholder(URL(string: "https://www.example.com/x")!))
+        XCTAssertFalse(StoreConfig.isPlaceholder(URL(string: "https://hatvott.github.io/privacy")!))
+    }
+
     func testCustomLimit() {
         let q = makeQuota(clock: FakeClock(date(2026, 12, 6)), limit: 3)
         XCTAssertTrue(q.canDelete(count: 3))

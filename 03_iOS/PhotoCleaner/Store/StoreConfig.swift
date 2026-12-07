@@ -12,4 +12,13 @@ enum StoreConfig {
     static let privacyPolicyURL = URL(string: "https://example.com/TODO-privacy-policy")!
     // TODO: thay bằng URL điều khoản riêng, hoặc dùng EULA chuẩn của Apple nếu không soạn riêng.
     static let termsOfUseURL = URL(string: "https://example.com/TODO-terms-of-use")!
+
+    /// Chỉ hiện liên kết pháp lý khi đã thay URL thật. Link tới example.com là liên kết chết (App Review từ chối).
+    /// Khi thay URL, Paywall và Cài đặt tự hiện lại liên kết, không cần sửa thêm.
+    static func isPlaceholder(_ url: URL) -> Bool {
+        url.host?.lowercased().hasSuffix("example.com") ?? true
+    }
+
+    static var showPrivacyPolicyLink: Bool { !isPlaceholder(privacyPolicyURL) }
+    static var showTermsOfUseLink: Bool { !isPlaceholder(termsOfUseURL) }
 }

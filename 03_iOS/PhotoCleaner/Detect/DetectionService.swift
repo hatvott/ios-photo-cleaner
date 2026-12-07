@@ -94,6 +94,8 @@ struct DetectionResult: Sendable {
             let groups = section.groups.compactMap { group -> CleanupGroup? in
                 let items = group.items.filter { !ids.contains($0.id) }
                 if items.isEmpty || (group.kind.isGrouped && items.count < 2) { return nil }
+                // Ảnh giữ đã bị xóa: phần còn lại không còn "ảnh giữ" nên không thể tick xóa tiếp mà không mất bản cuối.
+                if group.kind.isGrouped && !items.contains(where: { $0.isKeeper }) { return nil }
                 return CleanupGroup(id: group.id, kind: group.kind, items: items)
             }
             return CleanupSection(kind: section.kind, groups: groups)
@@ -125,6 +127,9 @@ final class DetectionService: @unchecked Sendable {
     /// thời gian: bắt 30/30 cặp. Ở chế độ này không tự tick xóa ảnh trùng, không so ảnh xoay.
     static let hashOnlyDuplicateMaxHamming = 6
     static let hashOnlySimilarMaxHamming = 15
+    /// Chế độ chỉ pHash: ảnh gần như một màu (độ lệch chuẩn xám < mức này, thang 128x128) cho pHash gần như ngẫu nhiên
+    /// nhưng giống nhau giữa mọi ảnh phẳng (bit theo dấu nhiễu số học), nên không được dùng để kết luận trùng/giống.
+    static let hashOnlyMinContrast = 2.0
 
     private let store: IndexStore
     private let featurePrints: FeaturePrintService
@@ -144,8 +149,10 @@ final class DetectionService: @unchecked Sendable {
         let byId = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let favorites = Set(rows.filter { $0.isFavorite }.map { $0.id })
 
+        // Mỗi id đúng 1 lần: id lặp làm 1 ảnh vào nhóm 2 lần hoặc tự "trùng" với chính nó.
+        var seenIds = Set<String>()
         let items: [GroupItem] = rows.compactMap { row in
-            guard let hash = row.phash else { return nil }
+            guard let hash = row.phash, seenIds.insert(row.id).inserted else { return nil }
             return GroupItem(
                 id: row.id, hash: hash, date: row.creationDate,
                 pixelWidth: row.pixelWidth, pixelHeight: row.pixelHeight,
@@ -164,8 +171,13 @@ final class DetectionService: @unchecked Sendable {
         let useFeaturePrints = FeaturePrintService.isUsable
         // Khoảng cách dự phòng theo pHash, quy về thang ngưỡng: h = ngưỡng Hamming <=> d = maxDistance.
         func hashDistance(_ a: String, _ b: String, maxHamming: Int, maxDistance: Float) -> Float? {
-            guard let ha = itemById[a]?.hash, let hb = itemById[b]?.hash else { return nil }
-            return Float(PerceptualHash.hamming(ha, hb)) * maxDistance / Float(max(1, maxHamming))
+            guard let ha = itemById[a]?.hash, let hb = itemById[b]?.hash,
+                  (byId[a]?.contrast ?? 0) >= Self.hashOnlyMinContrast,
+                  (byId[b]?.contrast ?? 0) >= Self.hashOnlyMinContrast else { return nil }
+            let h = PerceptualHash.hamming(ha, hb)
+            let d = Float(h) * maxDistance / Float(max(1, maxHamming))
+            // Biên đúng theo số nguyên, không phụ thuộc sai số làm tròn Float: Hamming == ngưỡng thì d == maxDistance.
+            return h <= maxHamming ? min(d, maxDistance) : max(d, maxDistance.nextUp)
         }
 
         // 1. Trùng: hash (chịu xoay, viền cắt) lọc ứng viên, feature print xác nhận.
@@ -245,6 +257,9 @@ final class DetectionService: @unchecked Sendable {
         NSLog("SMOKE nhom giong ung_vien=%d %@ -> nhom=%d (nguong %.2f, cua_so %.0fs)",
               similarCandidates.count, similarStats.summary(), similarGroups.count,
               t.similarMaxDistance, t.similarWindowSeconds)
+        if SmokePairDump.isEnabled {
+            SmokePairDump.logGroups(duplicate: duplicateGroups, similar: similarGroups)
+        }
         #endif
 
         let keeperIds = Set(duplicateGroups.map { $0.keeperId } + similarGroups.map { $0.keeperId })

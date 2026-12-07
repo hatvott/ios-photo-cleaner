@@ -96,6 +96,8 @@ public enum DuplicateGrouper {
             for j in (i + 1)..<n {
                 if assigned[j] { continue }
                 if !packed.isCandidate(i, j, maxHamming: maxHamming, variantMaxHamming: variantMaxHamming) { continue }
+                // Cùng id (dữ liệu lặp) không bao giờ là "ảnh trùng" của chính nó.
+                if sorted[j].id == sorted[i].id { continue }
                 // Thử từng cách khớp (gốc trước); một cách qua xác nhận là đủ.
                 for m in packed.matches(i, j, maxHamming: maxHamming, variantMaxHamming: variantMaxHamming) {
                     guard let d = distance(sorted[i].id, sorted[j].id, m.quarterTurns), d <= maxDistance else {

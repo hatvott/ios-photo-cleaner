@@ -127,34 +127,42 @@ final class FeaturePrintService: @unchecked Sendable {
         #endif
 
         let limit = max(1, maxConcurrent)
-        let computed: [(String, FeaturePrintData)] = await withTaskGroup(of: (String, FeaturePrintData)?.self) { group -> [(String, FeaturePrintData)] in
+        // Ghi DB theo lô: bị hủy hoặc app bị tắt giữa chừng thì phần đã tính không mất (trước đây chỉ ghi ở cuối).
+        let saveBatchSize = 200
+        let computedCount: Int = await withTaskGroup(of: (String, FeaturePrintData)?.self) { group -> Int in
             var iterator = toCompute.makeIterator()
             var started = 0
             while started < limit, let id = iterator.next() {
                 group.addTask { await self.compute(id: id) }
                 started += 1
             }
-            var out: [(String, FeaturePrintData)] = []
+            var done = 0
+            var pending: [(String, FeaturePrintData)] = []
             while let item = await group.next() {
-                if let item { out.append(item) }
+                if let item {
+                    done += 1
+                    pending.append(item)
+                    if pending.count >= saveBatchSize {
+                        // Lỗi ghi cache không làm hỏng kết quả: feature print vẫn nằm trong bộ nhớ.
+                        try? self.store.saveFeaturePrints(pending)
+                        pending.removeAll(keepingCapacity: true)
+                    }
+                }
                 #if DEBUG
-                if out.count % 100 == 0, item != nil {
-                    NSLog("SMOKE fp da_tinh=%d/%d sau %.0fs", out.count, toCompute.count, Date().timeIntervalSince(started0))
+                if item != nil, done % 100 == 0 {
+                    NSLog("SMOKE fp da_tinh=%d/%d sau %.0fs", done, toCompute.count, Date().timeIntervalSince(started0))
                 }
                 #endif
-                if let id = iterator.next() {
+                if !Task.isCancelled, let id = iterator.next() {
                     group.addTask { await self.compute(id: id) }
                 }
             }
-            return out
+            if !pending.isEmpty { try? self.store.saveFeaturePrints(pending) }
+            return done
         }
         #if DEBUG
-        NSLog("SMOKE fp xong tinh_duoc=%d/%d sau %.0fs", computed.count, toCompute.count, Date().timeIntervalSince(started0))
+        NSLog("SMOKE fp xong tinh_duoc=%d/%d sau %.0fs", computedCount, toCompute.count, Date().timeIntervalSince(started0))
         #endif
-        if !computed.isEmpty {
-            // Lỗi ghi cache không làm hỏng kết quả: feature print vẫn nằm trong bộ nhớ.
-            try? store.saveFeaturePrints(computed)
-        }
     }
 
     /// Tính feature print cho ảnh xoay (chỉ các cặp khớp nhờ xoay, thường rất ít). Không ghi DB.

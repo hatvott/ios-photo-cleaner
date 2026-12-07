@@ -10,6 +10,7 @@ struct AssetThumbnailView: View {
     var pixelSide: CGFloat = 300
     @State private var image: UIImage?
     @State private var finishedLoading = false
+    @State private var loadedId: String?
 
     var body: some View {
         Color(.secondarySystemFill)
@@ -28,9 +29,16 @@ struct AssetThumbnailView: View {
             .clipped()
             .accessibilityHidden(true)
             .task(id: id) {
+                // Ô còn sống sau khi đẩy màn khác lên (NavigationStack): task bị hủy rồi chạy lại khi quay về.
+                // Đã có ảnh đúng id thì giữ, không nhấp nháy và không nạp lại.
+                if loadedId == id, image != nil { return }
                 finishedLoading = false
                 image = nil
-                image = await library.loadDisplayImage(localIdentifier: id, side: pixelSide)
+                let loaded = await library.loadDisplayImage(localIdentifier: id, side: pixelSide)
+                // Bị hủy giữa chừng trả nil: không phải "ảnh chỉ có trên iCloud", để task chạy lại nạp tiếp.
+                if Task.isCancelled { return }
+                image = loaded
+                loadedId = id
                 finishedLoading = true
             }
     }

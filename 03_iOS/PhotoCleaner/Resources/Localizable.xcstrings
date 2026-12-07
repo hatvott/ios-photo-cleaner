@@ -2032,6 +2032,39 @@
           }
         }
       }
+    },
+    "No previous purchase was found for this Apple ID.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy giao dịch mua nào trước đó trên Apple ID này."
+          }
+        }
+      }
+    },
+    "Not deleted: %lld (marked as favorite after the scan).": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xóa: %lld (đã đánh dấu yêu thích sau lần quét)."
+          }
+        }
+      }
+    },
+    "Purchasing…": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang xử lý giao dịch…"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

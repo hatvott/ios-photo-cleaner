@@ -16,6 +16,7 @@ final class StoreService: ObservableObject {
 
     private enum StoreError: LocalizedError {
         case productUnavailable
+        case nothingToRestore
         case unverified
 
         var errorDescription: String? {
@@ -24,6 +25,10 @@ final class StoreService: ObservableObject {
                 // Không tải được sản phẩm (mất mạng, chưa cấu hình App Store Connect).
                 return String(localized: "The purchase is not available right now. Please check your connection and try again.",
                               comment: "Lỗi: không tải được sản phẩm mua trong app")
+            case .nothingToRestore:
+                // Khôi phục xong mà Apple ID này không có giao dịch mở khóa.
+                return String(localized: "No previous purchase was found for this Apple ID.",
+                              comment: "Thông báo: khôi phục mua nhưng không có giao dịch nào")
             case .unverified:
                 // Giao dịch không qua được kiểm chữ ký của Apple.
                 return String(localized: "We could not verify this purchase with the App Store.",
@@ -51,6 +56,7 @@ final class StoreService: ObservableObject {
     // Không có deinit để hủy: StoreService sống suốt vòng đời app (@StateObject ở App).
     // TODO(Mac): nếu sau này cần hủy, dùng isolated deinit hoặc cancel từ chỗ sở hữu.
     private var updatesTask: Task<Void, Never>?
+    private var loadingTask: Task<Bool, Never>?
 
     init(productId: String = StoreConfig.unlockProductId) {
         self.productId = productId
@@ -65,18 +71,34 @@ final class StoreService: ObservableObject {
 
     // MARK: - Sản phẩm
 
-    /// Tải thông tin sản phẩm (giá). Gọi lại được khi lần đầu lỗi.
-    func loadProduct() async {
-        guard !isLoadingProduct else { return }
-        isLoadingProduct = true
-        defer { isLoadingProduct = false }
-        do {
-            let products = try await Product.products(for: [productId])
-            product = products.first
-            if product == nil { lastError = StoreError.productUnavailable.localizedDescription }
-        } catch {
-            lastError = StoreError.productUnavailable.localizedDescription
+    /// Tải thông tin sản phẩm (giá). Gọi lại được khi lần đầu lỗi. Gọi đồng thời thì chờ lần đang chạy
+    /// (tránh `purchase()` báo "không có sản phẩm" chỉ vì lần tải lúc khởi động chưa xong).
+    /// `reportError` true chỉ khi người dùng chủ động (bấm mua / thử lại); tải ngầm lúc khởi động không đặt `lastError`,
+    /// nếu không hộp thoại lỗi cũ sẽ bật ngay khi mở màn mua.
+    func loadProduct(reportError: Bool = false) async {
+        let task: Task<Bool, Never>
+        if let running = loadingTask {
+            task = running
+        } else {
+            isLoadingProduct = true
+            let id = productId
+            task = Task { [weak self] in
+                do {
+                    let products = try await Product.products(for: [id])
+                    self?.product = products.first
+                    return products.first != nil
+                } catch {
+                    return false
+                }
+            }
+            loadingTask = task
         }
+        let loaded = await task.value
+        if loadingTask != nil {
+            loadingTask = nil
+            isLoadingProduct = false
+        }
+        if !loaded && reportError { lastError = StoreError.productUnavailable.localizedDescription }
     }
 
     // MARK: - Mua
@@ -87,22 +109,26 @@ final class StoreService: ObservableObject {
         isPurchasing = true
         defer { isPurchasing = false }
 
-        if product == nil { await loadProduct() }
-        guard let product else {
-            lastError = StoreError.productUnavailable.localizedDescription
-            return .failed
-        }
+        if product == nil { await loadProduct(reportError: true) }
+        guard let product else { return .failed }  // loadProduct đã đặt lastError
 
         do {
             switch try await product.purchase() {
             case .success(let verification):
                 switch verification {
                 case .verified(let transaction):
-                    // Giao hàng (mở khóa) xong mới finish, theo hướng dẫn của Apple.
-                    await refreshEntitlements()
-                    await transaction.finish()
+                    // Giao hàng (mở khóa) xong mới finish, theo hướng dẫn của Apple. Mở khóa thẳng từ giao dịch vừa
+                    // xác minh, không đọc lại currentEntitlements (có thể chưa kịp cập nhật và làm người vừa trả tiền vẫn bị khóa).
+                    guard transaction.productID == productId, transaction.revocationDate == nil else {
+                        await transaction.finish()
+                        lastError = StoreError.productUnavailable.localizedDescription
+                        return .failed
+                    }
+                    isUnlocked = true
+                    didCheckEntitlements = true
                     isPending = false
-                    return isUnlocked ? .success : .failed
+                    await transaction.finish()
+                    return .success
                 case .unverified:
                     lastError = StoreError.unverified.localizedDescription
                     return .failed
@@ -129,14 +155,18 @@ final class StoreService: ObservableObject {
         guard !isRestoring else { return }
         isRestoring = true
         defer { isRestoring = false }
+        var cancelled = false
         do {
             try await AppStore.sync()
         } catch StoreKitError.userCancelled {   // TODO(Mac): kiểm AppStore.sync() thật sự ném lỗi này khi hủy đăng nhập
-            // Người dùng hủy đăng nhập: không coi là lỗi.
+            // Người dùng hủy đăng nhập: không coi là lỗi, cũng không báo "không có gì để khôi phục".
+            cancelled = true
         } catch {
             lastError = error.localizedDescription
         }
         await refreshEntitlements()
+        // Báo rõ khi không có gì để khôi phục (không thì bấm xong mà không có phản hồi nào).
+        if !isUnlocked && !cancelled && lastError == nil { lastError = StoreError.nothingToRestore.localizedDescription }
     }
 
     // MARK: - Entitlement

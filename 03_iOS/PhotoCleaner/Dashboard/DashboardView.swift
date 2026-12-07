@@ -64,7 +64,7 @@ struct DashboardView: View {
             if ProcessInfo.processInfo.arguments.contains("-smokeAutoScan") { autoScan = true }
             #endif
             if model.hasAccess, model.result == nil, !model.isScanning, autoScan {
-                model.startScan()
+                model.startScan(retryUnavailable: false)
             }
         }
     }
@@ -118,7 +118,8 @@ struct DashboardView: View {
         let selection = model.selection
         if selection.count > 0 {
             Button {
-                path.append(.preview)
+                // Chạm đúp nhanh không được đẩy 2 màn xem trước chồng nhau.
+                if path.last != .preview { path.append(.preview) }
             } label: {
                 VStack(spacing: 2) {
                     Text("Review and delete \(selection.count) items")

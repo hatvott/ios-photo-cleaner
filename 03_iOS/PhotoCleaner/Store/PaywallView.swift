@@ -6,6 +6,7 @@ struct PaywallView: View {
     @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var quota: DeletionQuota
     @Environment(\.dismiss) private var dismiss
+    @State private var dismissTask: Task<Void, Never>?
 
     var body: some View {
         ScrollView {
@@ -47,15 +48,22 @@ struct PaywallView: View {
         } message: {
             Text(verbatim: store.lastError ?? "")
         }
+        .task {
+            // Lỗi cũ (vd tải giá lúc khởi động) không được bật hộp thoại ngay khi mở màn; chưa có giá thì thử tải lại.
+            store.clearError()
+            if store.product == nil { await store.loadProduct() }
+        }
         .onChange(of: store.isUnlocked) { unlocked in
             // Mua hoặc khôi phục thành công: đóng sau một nhịp để người dùng thấy xác nhận.
-            if unlocked {
-                Task {
-                    try? await Task.sleep(nanoseconds: 1_200_000_000)
-                    dismiss()
-                }
+            // Hủy khi màn đã đóng (người dùng bấm X trước), tránh dismiss nhầm lần mở sau.
+            dismissTask?.cancel()
+            guard unlocked else { return }
+            dismissTask = Task {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                if !Task.isCancelled { dismiss() }
             }
         }
+        .onDisappear { dismissTask?.cancel() }
     }
 
     // MARK: - Phần giao diện
@@ -98,7 +106,7 @@ struct PaywallView: View {
             } label: {
                 Group {
                     if store.isPurchasing {
-                        ProgressView()
+                        ProgressView().accessibilityLabel(Text("Purchasing…"))
                     } else if let price = store.displayPrice {
                         Text("Unlock for \(price)", comment: "Nút mua; %@ là giá đã định dạng, vd 99.000 ₫")
                     } else {
@@ -113,7 +121,7 @@ struct PaywallView: View {
 
             if store.product == nil && !store.isLoadingProduct {
                 Button {
-                    Task { await store.loadProduct() }
+                    Task { await store.loadProduct(reportError: true) }
                 } label: {
                     Text("Retry loading price", comment: "Nút thử tải lại giá khi lỗi mạng")
                 }
@@ -156,11 +164,16 @@ struct PaywallView: View {
 
     private var legalLinks: some View {
         HStack(spacing: 16) {
-            Link(destination: StoreConfig.privacyPolicyURL) {
-                Text("Privacy Policy", comment: "Liên kết chính sách quyền riêng tư")
+            // Ẩn khi URL còn là placeholder example.com (xem StoreConfig).
+            if StoreConfig.showPrivacyPolicyLink {
+                Link(destination: StoreConfig.privacyPolicyURL) {
+                    Text("Privacy Policy", comment: "Liên kết chính sách quyền riêng tư")
+                }
             }
-            Link(destination: StoreConfig.termsOfUseURL) {
-                Text("Terms of Use", comment: "Liên kết điều khoản sử dụng")
+            if StoreConfig.showTermsOfUseLink {
+                Link(destination: StoreConfig.termsOfUseURL) {
+                    Text("Terms of Use", comment: "Liên kết điều khoản sử dụng")
+                }
             }
         }
         .font(.footnote)

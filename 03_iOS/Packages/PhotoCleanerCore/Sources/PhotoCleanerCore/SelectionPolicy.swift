@@ -66,9 +66,13 @@ public struct SelectionPolicy: Sendable, Equatable {
     public func decideGroup(
         _ group: PhotoGroup, maxDistance: Float, favorites: Set<String>, autoSelect: Bool
     ) -> [MemberDecision] {
-        let byId = Dictionary(uniqueKeysWithValues: group.members.map { ($0.id, $0) })
+        // uniquingKeysWith: id trùng không được làm app crash (uniqueKeysWithValues trap khi trùng khóa).
+        let byId = Dictionary(group.members.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var seen = Set<String>()
         var out: [MemberDecision] = []
         for id in group.allIds {
+            // Mỗi ảnh chỉ có đúng 1 quyết định; id lặp (dữ liệu lỗi) bị bỏ qua.
+            if !seen.insert(id).inserted { continue }
             if id == group.keeperId {
                 out.append(MemberDecision(
                     id: id, isKeeper: true, isBorderline: false, preselected: false, score: nil, reason: .keeper

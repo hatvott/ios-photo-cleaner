@@ -35,16 +35,27 @@ public enum SimilarGrouper {
         return ids
     }
 
+    /// Số ảnh tối đa mỗi nhóm (như Android) và số ảnh tối đa xét cho mỗi ảnh đại diện. Chặn trường hợp nhiều ảnh
+    /// cùng dấu thời gian (ảnh nhập từ nơi khác) làm so cặp thành O(n^2) và nhóm vài nghìn ảnh.
+    public static let defaultMaxGroupSize = 200
+    public static let defaultMaxScanPerRepresentative = 2000
+
+    /// Thành viên phải gần ảnh đại diện VÀ (khi ảnh giữ khác ảnh đại diện) gần cả ảnh giữ: tick xóa một thành viên
+    /// chỉ an toàn nếu ảnh còn lại (ảnh giữ) đã được xác nhận giống nó, không chỉ giống ảnh đại diện (sẽ cũng bị xóa).
     public static func group(
         items: [GroupItem],
         windowSeconds: Double = defaultWindowSeconds,
         maxDistance: Float,
         excluding: Set<String> = [],
+        maxGroupSize: Int = defaultMaxGroupSize,
+        maxScanPerRepresentative: Int = defaultMaxScanPerRepresentative,
         distance: DistanceProvider
     ) -> [PhotoGroup] {
         let sorted = timeSorted(items, excluding: excluding)
         let n = sorted.count
         guard n > 1 else { return [] }
+        let maxMembers = max(1, maxGroupSize - 1)
+        let maxScan = max(1, maxScanPerRepresentative)
         var assigned = [Bool](repeating: false, count: n)
         var groups: [PhotoGroup] = []
 
@@ -52,10 +63,12 @@ public enum SimilarGrouper {
             if assigned[i] { continue }
             let rep = sorted[i]
             var members: [GroupMember] = []
-            var memberItems: [GroupItem] = []
+            var memberIndexes: [Int] = []
             var j = i + 1
-            while j < n && sorted[j].time - rep.time <= windowSeconds {
-                if !assigned[j],
+            var scanned = 0
+            while j < n, sorted[j].time - rep.time <= windowSeconds, scanned < maxScan, members.count < maxMembers {
+                scanned += 1
+                if !assigned[j], sorted[j].item.id != rep.item.id,
                    let d = distance(rep.item.id, sorted[j].item.id),
                    d <= maxDistance {
                     members.append(GroupMember(
@@ -63,21 +76,40 @@ public enum SimilarGrouper {
                         hamming: PerceptualHash.hamming(rep.item.hash, sorted[j].item.hash),
                         distance: d
                     ))
-                    memberItems.append(sorted[j].item)
+                    memberIndexes.append(j)
                     assigned[j] = true
                 }
                 j += 1
             }
-            if !members.isEmpty {
-                assigned[i] = true
-                var keeper = rep.item
-                for m in memberItems where m.isBetterKeeper(than: keeper) { keeper = m }
-                groups.append(PhotoGroup(
-                    representativeId: rep.item.id,
-                    keeperId: keeper.id,
-                    members: members
-                ))
+            if members.isEmpty { continue }
+
+            var keeperPos = -1 // -1 = ảnh đại diện
+            var keeper = rep.item
+            for (pos, idx) in memberIndexes.enumerated() where sorted[idx].item.isBetterKeeper(than: keeper) {
+                keeper = sorted[idx].item
+                keeperPos = pos
             }
+            if keeperPos >= 0 {
+                // Xác nhận từng thành viên khác với chính ảnh giữ; không qua thì thả ra (có thể vào nhóm sau).
+                var confirmed: [GroupMember] = []
+                for (pos, m) in members.enumerated() {
+                    if pos == keeperPos { confirmed.append(m); continue }
+                    if let d = distance(keeper.id, m.id), d <= maxDistance {
+                        confirmed.append(GroupMember(
+                            id: m.id, hamming: m.hamming, distance: max(m.distance, d)
+                        ))
+                    } else {
+                        assigned[memberIndexes[pos]] = false
+                    }
+                }
+                members = confirmed
+            }
+            assigned[i] = true
+            groups.append(PhotoGroup(
+                representativeId: rep.item.id,
+                keeperId: keeper.id,
+                members: members
+            ))
         }
         return groups
     }

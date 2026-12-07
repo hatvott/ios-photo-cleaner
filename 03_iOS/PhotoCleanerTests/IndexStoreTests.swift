@@ -233,4 +233,47 @@ final class IndexStoreTests: XCTestCase {
         try store.applyFullListing([meta("c")], token: Data([2]))
         XCTAssertEqual(try store.counts(algoVersion: 1).images, 1)
     }
+
+    // MARK: - Phát hiện thay đổi, quyền, phục hồi tệp hỏng
+
+    func testFullListingReportsWhetherIndexChanged() throws {
+        let store = try IndexStore(path: path)
+        XCTAssertTrue(try store.applyFullListing([meta("a"), meta("b")], token: Data([1]), auth: 3))
+        // Liệt kê lại y hệt: không đổi gì, không cần dựng lại kết quả.
+        XCTAssertFalse(try store.applyFullListing([meta("a"), meta("b")], token: Data([2]), auth: 3))
+        // Ảnh bị xóa ngoài app.
+        XCTAssertTrue(try store.applyFullListing([meta("a")], token: Data([3]), auth: 3))
+        // Ảnh được đặt yêu thích (modificationDate giữ nguyên) vẫn là thay đổi.
+        XCTAssertTrue(try store.applyFullListing([meta("a", favorite: true)], token: Data([4]), auth: 3))
+        // Ảnh được sửa.
+        XCTAssertTrue(try store.applyFullListing([meta("a", modified: 999, favorite: true)], token: Data([5]), auth: 3))
+    }
+
+    func testApplyDeltaReportsChanges() throws {
+        let store = try IndexStore(path: path)
+        try store.applyFullListing([meta("a"), meta("b")], token: Data([1]))
+        XCTAssertFalse(try store.applyDelta(changed: [], deleted: [], token: Data([2])))
+        XCTAssertFalse(try store.applyDelta(changed: [meta("a")], deleted: ["khong-co"], token: Data([3])))
+        XCTAssertTrue(try store.applyDelta(changed: [], deleted: ["b"], token: Data([4])))
+        XCTAssertEqual(try store.counts(algoVersion: 1).images, 1)
+    }
+
+    func testListedAuthRoundTripAndMigrationDefault() throws {
+        let store = try IndexStore(path: path)
+        XCTAssertNil(try store.scanState().listedAuth)
+        try store.applyFullListing([meta("a")], token: Data([1]), auth: 4)
+        XCTAssertEqual(try store.scanState().listedAuth, 4)
+        // applyDelta không đổi quyền đã ghi.
+        try store.applyDelta(changed: [], deleted: [], token: Data([2]))
+        XCTAssertEqual(try store.scanState().listedAuth, 4)
+        try store.resetAll()
+        XCTAssertNil(try store.scanState().listedAuth)
+    }
+
+    func testBrokenIndexFileIsRecreatedInsteadOfBlockingTheApp() throws {
+        try Data(repeating: 0x41, count: 8192).write(to: URL(fileURLWithPath: path))
+        let store = try IndexStore.openRecreatingIfBroken(path: path)
+        try store.applyFullListing([meta("a")], token: Data([1]))
+        XCTAssertEqual(try store.counts(algoVersion: 1).images, 1)
+    }
 }

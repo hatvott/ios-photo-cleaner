@@ -5,7 +5,10 @@ import Foundation
 /// Đánh đổi (chấp nhận ở bản đầu):
 /// - Lưu trong UserDefaults: gỡ app cài lại thì bộ đếm về 0 (xóa nhiều hơn 50 ảnh/ngày được).
 ///   Muốn chặt hơn thì chuyển 2 khóa sang Keychain (tồn tại qua gỡ app); chưa làm vì tăng độ phức tạp.
-/// - Người dùng chỉnh ngày giờ máy sang ngày khác cũng reset. Không chống, vì chi phí cao hơn lợi ích.
+/// - Chỉnh giờ máy TIẾN sang ngày sau thì reset (không chống được khi offline). Chỉnh LÙI thì bộ đếm vẫn giữ tới khi
+///   giờ thật qua mốc lần xóa cuối (tối đa `maxClockSkew` = 48 giờ, để lỡ chỉnh nhầm năm không bị khóa cả năm).
+/// - Đổi múi giờ: đếm theo lịch địa phương hiện tại; bay về phía tây có thể được thêm một lượt 50 ảnh trong cùng khoảng
+///   thời gian thật. Chấp nhận.
 /// - Số liệu chỉ tính ảnh xóa qua app này, không phải ảnh xóa ở nơi khác.
 /// - Quá nửa đêm: giá trị tính lại mỗi lần đọc (theo `now()`), nhưng màn hình chỉ vẽ lại khi có
 ///   sự kiện SwiftUI khác; không có timer ngầm.
@@ -17,7 +20,11 @@ final class DeletionQuota: ObservableObject {
     private enum Key {
         static let day = "deletionQuota.day"      // Int dạng yyyyMMdd theo lịch địa phương
         static let count = "deletionQuota.count"  // số ảnh đã xóa trong ngày đó
+        static let stamp = "deletionQuota.stamp"  // thời điểm (giây từ 1970) của lần ghi nhận cuối, để phát hiện chỉnh giờ lùi
     }
+
+    /// Chỉnh giờ máy lùi tối đa bấy nhiêu giây thì vẫn coi là cùng kỳ hạn mức.
+    static let maxClockSkew: TimeInterval = 48 * 3600
 
     let dailyLimit: Int
 
@@ -26,6 +33,7 @@ final class DeletionQuota: ObservableObject {
 
     @Published private var storedDay: Int
     @Published private var storedCount: Int
+    private var storedStamp: Double
 
     private let defaults: UserDefaults
     private let calendar: Calendar
@@ -45,11 +53,12 @@ final class DeletionQuota: ObservableObject {
         self.isUnlocked = isUnlocked
         self.storedDay = defaults.integer(forKey: Key.day)
         self.storedCount = defaults.integer(forKey: Key.count)
+        self.storedStamp = defaults.double(forKey: Key.stamp)
     }
 
     /// Số ảnh đã xóa hôm nay (0 nếu bộ đếm là của ngày khác).
     var usedToday: Int {
-        storedDay == dayKey(for: now()) ? max(storedCount, 0) : 0
+        isCurrentPeriod(at: now()) ? max(storedCount, 0) : 0
     }
 
     /// Số ảnh còn được xóa hôm nay; `nil` nghĩa là không giới hạn (đã mở khóa).
@@ -68,14 +77,26 @@ final class DeletionQuota: ObservableObject {
     /// Vẫn ghi khi đã mở khóa, để số liệu đúng nếu giao dịch bị hoàn tiền sau đó.
     func recordDeletion(count: Int) {
         guard count > 0 else { return }
-        let today = dayKey(for: now())
-        if storedDay != today {
-            storedDay = today
+        let current = now()
+        if !isCurrentPeriod(at: current) {
+            storedDay = dayKey(for: current)
             storedCount = 0
+            storedStamp = 0
         }
-        storedCount += count
+        storedCount = max(storedCount, 0) + count
+        // max: chỉnh giờ lùi rồi xóa tiếp không được làm hẹp cửa sổ chống reset.
+        storedStamp = max(storedStamp, current.timeIntervalSince1970)
         defaults.set(storedDay, forKey: Key.day)
         defaults.set(storedCount, forKey: Key.count)
+        defaults.set(storedStamp, forKey: Key.stamp)
+    }
+
+    /// Bộ đếm đang lưu còn hiệu lực tại `date`: cùng ngày lịch, hoặc lần ghi nhận cuối nằm ở "tương lai" gần
+    /// (giờ máy bị chỉnh lùi / đổi múi giờ).
+    private func isCurrentPeriod(at date: Date) -> Bool {
+        if storedDay == dayKey(for: date) { return true }
+        let ahead = storedStamp - date.timeIntervalSince1970
+        return ahead > 0 && ahead <= Self.maxClockSkew
     }
 
     private func dayKey(for date: Date) -> Int {

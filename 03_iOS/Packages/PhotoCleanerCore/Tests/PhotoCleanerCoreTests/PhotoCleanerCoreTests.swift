@@ -621,3 +621,89 @@ final class ThresholdsFileTests: XCTestCase {
         XCTAssertFalse(a.similar)
     }
 }
+
+// MARK: - Rà soát mã 07/12/2026: gộp nhầm, crash, chặn chi phí
+
+final class ReviewRegressionTests: XCTestCase {
+    /// Khoảng cách theo bảng cặp (không phân biệt thứ tự); cặp không có trong bảng = nil.
+    private func table(_ d: [Set<String>: Float]) -> DistanceProvider {
+        { a, b in d[[a, b]] }
+    }
+
+    func testSimilarMemberMustAlsoBeCloseToKeeper() {
+        // R (đại diện, sớm nhất), K (độ phân giải cao nhất nên là ảnh giữ), M. R-K và R-M đạt ngưỡng nhưng K-M thì không:
+        // M không được vào nhóm (xóa M chỉ còn K, mà K chưa được xác nhận giống M).
+        let items = [
+            item("R", hash: 0, t: 0, pixels: 1000),
+            item("K", hash: 0, t: 10, pixels: 4000),
+            item("M", hash: 0, t: 20, pixels: 1000)
+        ]
+        let groups = SimilarGrouper.group(
+            items: items, windowSeconds: 120, maxDistance: 0.8,
+            distance: table([["R", "K"]: 0.1, ["R", "M"]: 0.1, ["K", "M"]: 0.9])
+        )
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(groups[0].representativeId, "R")
+        XCTAssertEqual(groups[0].keeperId, "K")
+        XCTAssertEqual(Set(groups[0].allIds), ["R", "K"])
+    }
+
+    func testSimilarMemberCloseToKeeperKeepsWorstDistance() {
+        let items = [
+            item("R", hash: 0, t: 0, pixels: 1000),
+            item("K", hash: 0, t: 10, pixels: 4000),
+            item("M", hash: 0, t: 20, pixels: 1000)
+        ]
+        let groups = SimilarGrouper.group(
+            items: items, windowSeconds: 120, maxDistance: 0.8,
+            distance: table([["R", "K"]: 0.1, ["R", "M"]: 0.2, ["K", "M"]: 0.6])
+        )
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(Set(groups[0].allIds), ["R", "K", "M"])
+        XCTAssertEqual(groups[0].members.first { $0.id == "M" }?.distance, 0.6)
+    }
+
+    func testSimilarGroupSizeIsCapped() {
+        let items = (0..<10).map { item("P\($0)", hash: 0, t: Double($0)) }
+        let groups = SimilarGrouper.group(
+            items: items, windowSeconds: 120, maxDistance: 1.0, maxGroupSize: 4,
+            distance: { _, _ in 0.1 }
+        )
+        XCTAssertEqual(groups.map { $0.allIds.count }, [4, 4, 2])
+    }
+
+    func testSimilarScanPerRepresentativeIsCapped() {
+        // Mọi ảnh cùng dấu thời gian: mỗi đại diện chỉ xét tối đa 2 ảnh kề, không quét hết n ảnh.
+        let items = (0..<6).map { item("P\($0)", hash: 0, t: 0) }
+        var calls = 0
+        let groups = SimilarGrouper.group(
+            items: items, windowSeconds: 120, maxDistance: 1.0, maxScanPerRepresentative: 2,
+            distance: { _, _ in calls += 1; return 0.1 }
+        )
+        XCTAssertEqual(groups[0].members.count, 2)
+        XCTAssertLessThanOrEqual(calls, 6 * 2 * 2)
+    }
+
+    func testDuplicateIdInItemsDoesNotGroupWithItself() {
+        let groups = DuplicateGrouper.group(
+            items: [item("A", hash: 0), item("A", hash: 0)], maxHamming: 5, maxDistance: 1.0,
+            distance: { _, _ in 0 }
+        )
+        XCTAssertTrue(groups.isEmpty)
+    }
+
+    func testDecideGroupWithDuplicateMemberIdsDoesNotCrash() {
+        let g = PhotoGroup(
+            representativeId: "A", keeperId: "A",
+            members: [
+                GroupMember(id: "B", hamming: 1, distance: 0.1),
+                GroupMember(id: "B", hamming: 1, distance: 0.1)
+            ]
+        )
+        let d = SelectionPolicy(borderlineMargin: 0.25)
+            .decideGroup(g, maxDistance: 0.4, favorites: [], autoSelect: true)
+        XCTAssertEqual(d.map { $0.id }, ["A", "B"])
+        XCTAssertTrue(d[0].isKeeper)
+        XCTAssertEqual(d.filter { $0.preselected }.count, 1)
+    }
+}

@@ -1,6 +1,7 @@
 #if DEBUG
 import Foundation
 import Photos
+import PhotoCleanerCore
 
 /// Chỉ bản DEBUG, chỉ khi chạy thử CI (`-smokeAutoScan`): ghi khoảng cách feature print của MỌI cặp ảnh đã có
 /// feature print, kèm tên file gốc, ra Application Support/PhotoCleaner/smoke_pairs.csv. ci/smoke_sim.sh chép file
@@ -16,7 +17,7 @@ enum SmokePairDump {
         let names = filenames(for: ids)
         var out = "# revision=\(revision) dims=\(vectors.values.first?.count ?? 0) anh=\(ids.count)\n"
         out += "a,b,distance\n"
-        out.reserveCapacity(ids.count * ids.count * 20)
+        out.reserveCapacity(min(ids.count * ids.count * 10, 64_000_000)) // chặn tràn/cấp phát khổng lồ khi nhiều ảnh
         let vs = ids.map { vectors[$0]! }
         let labels = ids.map { names[$0] ?? $0 }
         for i in 0..<(ids.count - 1) {
@@ -35,6 +36,27 @@ enum SmokePairDump {
         } catch {
             NSLog("SMOKE nhom ghi_cap_loi %@", String(describing: error))
         }
+    }
+
+    /// Ghi mỗi nhóm trùng/giống thành 1 dòng log "SMOKE grp ..." (tên file gốc, Hamming, khoảng cách) để chấm
+    /// nhóm nào gộp nhầm theo manifest. Chỉ chạy khi `-smokeAutoScan`.
+    static func logGroups(duplicate: [PhotoGroup], similar: [PhotoGroup]) {
+        guard isEnabled else { return }
+        let allIds = Set((duplicate + similar).flatMap { $0.allIds })
+        guard !allIds.isEmpty else { return }
+        let names = filenames(for: Array(allIds))
+        func label(_ id: String) -> String { names[id] ?? id }
+        func emit(_ kind: String, _ groups: [PhotoGroup]) {
+            for (index, g) in groups.enumerated() {
+                let rest = g.members.map { m -> String in
+                    "\(label(m.id))(h=\(m.hamming),d=\(String(format: "%.3f", m.distance)),\(m.matchKind))"
+                }.joined(separator: " ")
+                let text = "\(kind) \(index) rep=\(label(g.representativeId)) giu=\(label(g.keeperId)) | \(rest)"
+                NSLog("SMOKE grp %@", text)
+            }
+        }
+        emit("trung", duplicate)
+        emit("giong", similar)
     }
 
     /// Tên file gốc (PHAssetResource.originalFilename) theo localIdentifier.

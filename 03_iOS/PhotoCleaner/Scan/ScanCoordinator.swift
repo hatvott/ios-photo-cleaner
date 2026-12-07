@@ -45,6 +45,9 @@ struct ScanProgress: Sendable, Equatable {
     var videos: Int = 0
     var videosSized: Int = 0
     var message: String?
+    /// Lần chạy này đã thêm/sửa/xóa gì đó trong chỉ mục (metadata, kết quả phân tích, dung lượng video):
+    /// kết quả nhóm đã dựng trước đó có thể cũ. False thì không cần dựng lại.
+    var indexChanged: Bool = false
 
     var unavailable: Int { inCloud + unreadable }
 
@@ -56,7 +59,7 @@ struct ScanProgress: Sendable, Equatable {
 
     var isPaused: Bool { phase == .pausedThermal || phase == .pausedBackground || phase == .cancelled }
 
-    init(phase: Phase = .idle, counts: IndexCounts = IndexCounts(), message: String? = nil) {
+    init(phase: Phase = .idle, counts: IndexCounts = IndexCounts(), message: String? = nil, indexChanged: Bool = false) {
         self.phase = phase
         self.total = counts.images
         self.analyzed = counts.analyzed
@@ -65,6 +68,7 @@ struct ScanProgress: Sendable, Equatable {
         self.videos = counts.videos
         self.videosSized = counts.videosSized
         self.message = message
+        self.indexChanged = indexChanged
     }
 }
 
@@ -120,6 +124,7 @@ actor ScanCoordinator {
     private let store: IndexStore
     private let config: ScanConfig
     private var isRunning = false
+    private var indexChangedThisRun = false
     private static let log = Logger(subsystem: "com.hatvott.photocleaner", category: "scan")
 
     init(library: PhotoLibraryService, store: IndexStore, config: ScanConfig) {
@@ -133,18 +138,37 @@ actor ScanCoordinator {
         makeProgress(phase, nil)
     }
 
-    func run(mode: ScanMode, onProgress: @escaping @Sendable (ScanProgress) -> Void) async -> ScanProgress {
+    /// `retryUnavailable`: thử lại các ảnh lần trước không đọc được (iCloud, lỗi). Quét tự động (vào lại app, quét nền)
+    /// đặt false: thư viện có hàng nghìn ảnh chỉ nằm trên iCloud thì mỗi lần mở app lại gọi PhotoKit cho từng ảnh vô ích.
+    func run(
+        mode: ScanMode, retryUnavailable: Bool = true, onProgress: @escaping @Sendable (ScanProgress) -> Void
+    ) async -> ScanProgress {
         guard !isRunning else {
             return ScanProgress(phase: .busy, message: String(localized: "Another scan is already running (it may be the background scan).", comment: "Thông báo: đang có lần quét khác"))
         }
         isRunning = true
-        defer { isRunning = false }
+        indexChangedThisRun = false
+        defer {
+            isRunning = false
+            // Lô "upcoming" cuối cùng được nạp trước nhưng không bao giờ dùng tới (hủy, nóng máy, hết ảnh): giải phóng.
+            library.stopAllCaching()
+        }
+
+        // Không có quyền (đã thu hồi khi app ở nền...) thì PhotoKit trả danh sách RỖNG; không được coi đó là "thư viện trống"
+        // và xóa chỉ mục.
+        let auth = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        guard auth == .authorized || auth == .limited else {
+            return finish(.skipped, String(localized: "Photo access is off, so scanning was skipped.", comment: "Quét bị bỏ qua vì không có quyền ảnh"), onProgress)
+        }
 
         do {
-            try store.clearUnavailableFlags()
+            if retryUnavailable { try store.clearUnavailableFlags() }
             emit(.preparing, nil, onProgress)
-            guard try prepareIndex(mode: mode) else {
-                return finish(.skipped, String(localized: "No full scan yet, so the background scan was skipped.", comment: "Quét nền bị bỏ qua"), onProgress)
+            switch try prepareIndex(mode: mode, auth: auth) {
+            case .skipped(let message):
+                return finish(.skipped, message, onProgress)
+            case .ready(let changed):
+                if changed { indexChangedThisRun = true }
             }
 
             // 1. Ảnh.
@@ -173,6 +197,7 @@ actor ScanCoordinator {
                 }
                 // Luôn ghi phần đã có, kể cả khi đang bị hủy: không mất công đã làm.
                 try store.saveBatch(analyses: analyses, unavailable: unavailable, algoVersion: config.algoVersion)
+                if !analyses.isEmpty { indexChangedThisRun = true }
                 emit(.analyzing, nil, onProgress)
             }
 
@@ -190,7 +215,7 @@ actor ScanCoordinator {
 
     private func makeProgress(_ phase: ScanProgress.Phase, _ message: String?) -> ScanProgress {
         let counts = (try? store.counts(algoVersion: config.algoVersion)) ?? IndexCounts()
-        return ScanProgress(phase: phase, counts: counts, message: message)
+        return ScanProgress(phase: phase, counts: counts, message: message, indexChanged: indexChangedThisRun)
     }
 
     @discardableResult
@@ -258,7 +283,10 @@ actor ScanCoordinator {
             var records: [SizeRecord] = []
             for video in pending {
                 if Task.isCancelled { break }
-                if let bytes = await library.videoFileSize(localIdentifier: video.id) {
+                let measured = await library.videoFileSize(localIdentifier: video.id)
+                // nil do bị hủy không phải "không đọc được": không ghi ước tính (ước tính được lưu vĩnh viễn).
+                if Task.isCancelled { break }
+                if let bytes = measured {
                     records.append(SizeRecord(id: video.id, bytes: bytes, isExact: true))
                 } else {
                     let estimate = SizeEstimator.videoBytes(
@@ -268,34 +296,66 @@ actor ScanCoordinator {
                 }
             }
             try store.saveSizes(records)
+            if !records.isEmpty { indexChangedThisRun = true }
         }
     }
 
     // MARK: - Chuẩn bị chỉ mục (đầy đủ hoặc tăng dần)
 
-    /// Trả false nếu bị bỏ qua (chế độ nền chưa có lần quét đầy đủ hoặc token hết hạn).
-    private func prepareIndex(mode: ScanMode) throws -> Bool {
+    private enum Prepared {
+        case ready(changed: Bool)
+        case skipped(String)
+    }
+
+    /// Đưa chỉ mục khớp thư viện: tăng dần theo token khi chắc chắn đúng, không thì liệt kê lại toàn bộ (chỉ metadata,
+    /// kết quả phân tích của ảnh không đổi được giữ). Quét nền chỉ chạy được khi đã từng liệt kê đầy đủ.
+    private func prepareIndex(mode: ScanMode, auth: PHAuthorizationStatus) throws -> Prepared {
         // Lấy token TRƯỚC khi liệt kê để không sót thay đổi xảy ra trong lúc quét.
         let newTokenData = Self.archiveToken(PHPhotoLibrary.shared().currentChangeToken)
+        let state = try store.scanState()
+        let authCode = Int(auth.rawValue)
 
         if let storedData = try store.changeToken(), let stored = Self.unarchiveToken(storedData) {
-            switch fetchChanges(since: stored) {
-            case .delta(let changed, let deleted):
-                let metas = library.fetchMetas(localIdentifiers: Array(changed))
-                // Id có thay đổi nhưng không còn thấy được (đã xóa, hoặc bị bỏ khỏi vùng Limited) thì gỡ khỏi chỉ mục.
-                let visible = Set(metas.map { $0.localIdentifier })
-                let gone = deleted.union(changed.subtracting(visible))
-                try store.applyDelta(changed: metas, deleted: Array(gone), token: newTokenData)
-                return true
-            case .mustRelist(let reason):
-                Self.log.info("Quét lại đầy đủ vì: \(reason, privacy: .public)")
+            if auth == .limited {
+                // Vùng Limited đổi ngoài app (Cài đặt, nhắc chọn thêm ảnh của hệ thống) không chắc có trong lịch sử thay đổi.
+                Self.log.info("Liệt kê lại vì quyền Limited (rẻ: chỉ metadata)")
+            } else if state.listedAuth != authCode {
+                // Limited -> đủ quyền: ảnh vốn đã có nhưng trước đó app không thấy sẽ không bao giờ xuất hiện trong token cũ.
+                Self.log.info("Liệt kê lại vì quyền ảnh đã đổi")
+            } else {
+                switch fetchChanges(since: stored) {
+                case .delta(let changed, let deleted):
+                    let metas = library.fetchMetas(localIdentifiers: Array(changed))
+                    let visible = Set(metas.map { $0.localIdentifier })
+                    // Id có thay đổi mà không đọc được và cũng không nằm trong danh sách đã xóa: bị ẩn, bị bỏ khỏi vùng
+                    // Limited, hoặc PhotoKit trả thiếu tạm thời. Không đoán (xóa nhầm khỏi chỉ mục thì ảnh mất khỏi kết quả
+                    // vĩnh viễn): liệt kê lại để lấy danh sách chuẩn.
+                    let vanished = changed.subtracting(visible).subtracting(deleted)
+                    if vanished.isEmpty {
+                        let didChange = try store.applyDelta(changed: metas, deleted: Array(deleted), token: newTokenData)
+                        return .ready(changed: didChange)
+                    }
+                    Self.log.info("Liệt kê lại vì \(vanished.count) ảnh có thay đổi nhưng không đọc được")
+                case .mustRelist(let reason):
+                    Self.log.info("Quét lại đầy đủ vì: \(reason, privacy: .public)")
+                }
             }
         }
-        if mode == .incrementalOnly { return false }
+        if mode == .incrementalOnly && state.fullListingAt == nil {
+            return .skipped(String(localized: "No full scan yet, so the background scan was skipped.", comment: "Quét nền bị bỏ qua"))
+        }
 
         let metas = library.fetchAllMetas()
-        try store.applyFullListing(metas, token: newTokenData)
-        return true
+        if metas.isEmpty {
+            // Có quyền mà danh sách rỗng trong khi chỉ mục đang có ảnh: nhiều khả năng PhotoKit chưa sẵn sàng
+            // (máy đang khóa khi quét nền...). Giữ nguyên chỉ mục thay vì xóa sạch kết quả quét hàng giờ.
+            let counts = try store.counts(algoVersion: config.algoVersion)
+            if counts.images + counts.videos > 0 {
+                return .skipped(String(localized: "The photo library returned no items, so the index was left unchanged.", comment: "Thư viện trả về rỗng, giữ nguyên chỉ mục"))
+            }
+        }
+        let didChange = try store.applyFullListing(metas, token: newTokenData, auth: authCode)
+        return .ready(changed: didChange)
     }
 
     private enum ChangeFetch {

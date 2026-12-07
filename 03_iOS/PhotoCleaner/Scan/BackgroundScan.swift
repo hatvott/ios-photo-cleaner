@@ -59,7 +59,7 @@ enum BackgroundScan {
         schedule()
         let gate = CompletionGate()
         let work = Task {
-            let result = await coordinator.run(mode: .incrementalOnly) { _ in }
+            let result = await coordinator.run(mode: .incrementalOnly, retryUnavailable: false) { _ in }
             // Xong, bỏ qua (chưa có lần quét đầy đủ) hoặc lần khác đang chạy: không coi là lỗi.
             let okPhases: [ScanProgress.Phase] = [.finished, .skipped, .busy]
             let ok = okPhases.contains(result.phase)

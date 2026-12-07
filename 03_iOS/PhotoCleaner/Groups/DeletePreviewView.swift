@@ -19,11 +19,15 @@ struct DeletePreviewView: View {
     @State private var showPaywall = false
     @State private var isDeleting = false
     @State private var report: DeletionOutcome?
+    /// Số mục bị bỏ khỏi lần xóa vì nay là ảnh yêu thích (AppViewModel.delete lọc lại ngay trước khi xóa).
+    @State private var skippedCount = 0
     @ScaledMetric(relativeTo: .body) private var minCell: CGFloat = 96
 
     var body: some View {
+        // Đếm theo đúng các mục hiển thị (selectedItems), không theo model.selected: tập chọn có thể còn id mồ côi
+        // (mục đã rời kết quả) làm số trên nút khác số ảnh thật sự bị xóa.
         let items = model.selectedItems
-        let selection = model.selection
+        let selection = summary(of: items)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 summaryBlock(count: selection.count, bytes: selection.bytes, estimated: selection.isEstimated)
@@ -53,7 +57,8 @@ struct DeletePreviewView: View {
             titleVisibility: .visible
         ) {
             Button(role: .destructive) {
-                run(ids: items.map(\.id))
+                // Đọc lại lựa chọn tại thời điểm bấm, không dùng `items` đã chụp lúc dựng hộp thoại.
+                run(ids: model.selectedItems.map(\.id))
             } label: {
                 Text("Delete")
             }
@@ -66,9 +71,9 @@ struct DeletePreviewView: View {
             isPresented: $showQuotaChoice,
             titleVisibility: .visible
         ) {
-            if let remaining = quota.remainingToday, remaining > 0 {
+            if let remaining = remainingToday, remaining > 0 {
                 Button(role: .destructive) {
-                    run(ids: largestFirst(items, limit: remaining))
+                    run(ids: largestFirst(model.selectedItems, limit: remaining))
                 } label: {
                     Text("Delete the \(remaining) largest")
                 }
@@ -80,7 +85,7 @@ struct DeletePreviewView: View {
             }
             Button(role: .cancel) {} label: { Text("Cancel") }
         } message: {
-            Text("You selected \(selection.count), but the free plan allows \(quota.remainingToday ?? 0) more today. The rest stay selected for tomorrow.")
+            Text("You selected \(selection.count), but the free plan allows \(remainingToday ?? 0) more today. The rest stay selected for tomorrow.")
         }
         .alert(
             Text("Done"),
@@ -88,7 +93,7 @@ struct DeletePreviewView: View {
         ) {
             Button {
                 report = nil
-                if model.selected.isEmpty { dismiss() }
+                if model.selectedItems.isEmpty { dismiss() }
             } label: {
                 Text("OK")
             }
@@ -136,7 +141,7 @@ struct DeletePreviewView: View {
 
     @ViewBuilder
     private func quotaNotice(count: Int) -> some View {
-        if let remaining = quota.remainingToday, count > remaining {
+        if let remaining = remainingToday, count > remaining {
             Label {
                 Text("Free plan: \(remaining) left to delete today. You selected \(count).")
                     .font(.subheadline)
@@ -167,24 +172,51 @@ struct DeletePreviewView: View {
         guard count > 0 else { return }
         // Giây đầu sau khi mở app chưa kiểm xong giao dịch: chờ để người đã mua không bị chặn nhầm.
         if !store.didCheckEntitlements { await store.refreshEntitlements() }
-        if let remaining = quota.remainingToday, count > remaining {
+        if let remaining = remainingToday, count > remaining {
             if remaining == 0 { showPaywall = true } else { showQuotaChoice = true }
         } else {
             showConfirm = true
         }
     }
 
+    /// Số ảnh còn được xóa hôm nay; nil = không giới hạn. Đọc `store.isUnlocked` trực tiếp để không phụ thuộc
+    /// nhịp đồng bộ sang `quota.isUnlocked` (người đã mua không bị chặn nhầm).
+    private var remainingToday: Int? {
+        store.isUnlocked ? nil : quota.remainingToday
+    }
+
+    private func summary(of items: [CleanupItem]) -> SelectionSummary {
+        var bytes: Int64 = 0
+        var estimated = false
+        for item in items {
+            let size = model.sizeInfo(for: item.id)
+            bytes += size.bytes
+            if !size.isExact { estimated = true }
+        }
+        return SelectionSummary(count: items.count, bytes: bytes, isEstimated: estimated)
+    }
+
     private func run(ids: [String]) {
         guard !ids.isEmpty, !isDeleting else { return }
+        // Kiểm lại hạn mức ngay trước khi xóa (hộp thoại xác nhận có thể mở từ trước khi đổi trạng thái).
+        if let remaining = remainingToday, ids.count > remaining {
+            if remaining == 0 { showPaywall = true } else { showQuotaChoice = true }
+            return
+        }
         isDeleting = true
         Task {
             let outcome = await model.delete(ids: ids)
             isDeleting = false
             if outcome.deletedCount > 0 {
                 quota.recordDeletion(count: outcome.deletedCount)
-                report = outcome
             }
             // Hủy ở hộp thoại hệ thống: không ghi hạn mức, không báo. Lỗi: alert chung của RootView.
+            // Mục bị lọc vì nay là ảnh yêu thích: phải nói cho người dùng biết, không thì nút xóa như không làm gì.
+            let skipped = (outcome.cancelledByUser || outcome.errorMessage != nil) ? 0 : max(0, ids.count - outcome.deletedCount)
+            if outcome.deletedCount > 0 || skipped > 0 {
+                skippedCount = skipped
+                report = outcome
+            }
         }
     }
 
@@ -210,16 +242,25 @@ struct DeletePreviewView: View {
 
     private var reportMessage: String {
         guard let report else { return "" }
-        let size = Fmt.size(report.freedBytes, estimated: report.freedBytesIsEstimated)
-        let base = String(localized: "\(report.deletedCount) deleted. About \(size) will be freed once Recently Deleted is emptied.",
-                          comment: "Kết quả xóa; %lld là số mục, %@ là dung lượng")
-        let note = String(localized: "To get the space back now, open Photos, go to Albums > Recently Deleted and delete them there.",
-                          comment: "Hướng dẫn dọn album Đã xóa gần đây")
-        if let remaining = quota.remainingToday, !model.selected.isEmpty {
-            let left = String(localized: "Still selected: \(model.selected.count). Free deletions left today: \(remaining).",
-                              comment: "Còn mục đang chọn sau khi xóa một phần")
-            return [base, note, left].joined(separator: "\n\n")
+        var parts: [String] = []
+        if report.deletedCount > 0 {
+            let size = Fmt.size(report.freedBytes, estimated: report.freedBytesIsEstimated)
+            parts.append(String(localized: "\(report.deletedCount) deleted. About \(size) will be freed once Recently Deleted is emptied.",
+                                comment: "Kết quả xóa; %lld là số mục, %@ là dung lượng"))
         }
-        return [base, note].joined(separator: "\n\n")
+        if skippedCount > 0 {
+            parts.append(String(localized: "Not deleted: \(skippedCount) (marked as favorite after the scan).",
+                                comment: "Số mục không xóa vì vừa được đánh dấu yêu thích sau lần quét"))
+        }
+        if report.deletedCount > 0 {
+            parts.append(String(localized: "To get the space back now, open Photos, go to Albums > Recently Deleted and delete them there.",
+                                comment: "Hướng dẫn dọn album Đã xóa gần đây"))
+            let stillSelected = model.selectedItems.count
+            if let remaining = remainingToday, stillSelected > 0 {
+                parts.append(String(localized: "Still selected: \(stillSelected). Free deletions left today: \(remaining).",
+                                    comment: "Còn mục đang chọn sau khi xóa một phần"))
+            }
+        }
+        return parts.joined(separator: "\n\n")
     }
 }

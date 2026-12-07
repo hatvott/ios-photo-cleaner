@@ -19,6 +19,18 @@ struct SettingsView: View {
         .navigationTitle(Text("Settings"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPaywall) { PaywallView() }
+        // Lỗi khôi phục/mua phát sinh ở màn này (Paywall có hộp thoại riêng, nên không hiện đôi khi đang mở Paywall).
+        .alert(
+            Text("Something went wrong"),
+            isPresented: Binding(
+                get: { store.lastError != nil && !showPaywall },
+                set: { if !$0 { store.clearError() } }
+            )
+        ) {
+            Button(role: .cancel) {} label: { Text("OK") }
+        } message: {
+            Text(verbatim: store.lastError ?? "")
+        }
         .confirmationDialog(
             Text("Clear the index and scan again?"),
             isPresented: $confirmReset,
@@ -114,18 +126,23 @@ struct SettingsView: View {
 
     private var privacySection: some View {
         Section {
-            Link(destination: StoreConfig.privacyPolicyURL) {
-                Label {
-                    Text("Privacy Policy")
-                } icon: {
-                    Image(systemName: "hand.raised")
+            // Ẩn khi URL còn là placeholder example.com (xem StoreConfig).
+            if StoreConfig.showPrivacyPolicyLink {
+                Link(destination: StoreConfig.privacyPolicyURL) {
+                    Label {
+                        Text("Privacy Policy")
+                    } icon: {
+                        Image(systemName: "hand.raised")
+                    }
                 }
             }
-            Link(destination: StoreConfig.termsOfUseURL) {
-                Label {
-                    Text("Terms of Use")
-                } icon: {
-                    Image(systemName: "doc.text")
+            if StoreConfig.showTermsOfUseLink {
+                Link(destination: StoreConfig.termsOfUseURL) {
+                    Label {
+                        Text("Terms of Use")
+                    } icon: {
+                        Image(systemName: "doc.text")
+                    }
                 }
             }
         } header: {

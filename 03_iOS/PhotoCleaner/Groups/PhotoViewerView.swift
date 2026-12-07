@@ -18,8 +18,12 @@ struct PhotoViewerView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             TabView(selection: $current) {
-                ForEach(request.ids, id: \.self) { id in
-                    ZoomableImage(id: id, library: model.library, item: model.item(id: id))
+                // Chỉ trang đang xem và 2 trang kề bên giữ ảnh trong bộ nhớ (ảnh ~2048 px, vuốt qua hàng trăm ảnh sẽ
+                // tích tụ hàng trăm MB nếu mỗi trang giữ ảnh của nó mãi).
+                let currentIndex = request.ids.firstIndex(of: current) ?? 0
+                ForEach(Array(request.ids.enumerated()), id: \.element) { index, id in
+                    ZoomableImage(id: id, library: model.library, item: model.item(id: id),
+                                  isActive: abs(index - currentIndex) <= 1)
                         .tag(id)
                 }
             }
@@ -99,6 +103,8 @@ private struct ZoomableImage: View {
     let id: String
     let library: PhotoLibraryService
     let item: CleanupItem?
+    /// False khi trang nằm xa trang đang xem: bỏ ảnh để giải phóng bộ nhớ.
+    let isActive: Bool
     @Environment(\.displayScale) private var displayScale
     @State private var image: UIImage?
     @State private var failed = false
@@ -135,11 +141,22 @@ private struct ZoomableImage: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
-            .task(id: id) {
-                // Cạnh tối đa ~2048 px: đủ nét cho màn hình, không nạp ảnh gốc khổng lồ.
-                let side = min(2048, max(geo.size.width, geo.size.height) * displayScale)
-                image = await library.loadDisplayImage(localIdentifier: id, side: side)
-                failed = image == nil
+            .task(id: "\(id)|\(isActive)") {
+                guard isActive else {
+                    image = nil
+                    failed = false
+                    scale = 1; baseScale = 1
+                    resetPan()
+                    return
+                }
+                if image != nil { return }
+                // Cạnh tối đa ~2048 px: đủ nét cho màn hình, không nạp ảnh gốc khổng lồ. Sàn 256 phòng khi khung chưa có kích thước.
+                let side = min(2048, max(256, max(geo.size.width, geo.size.height) * displayScale))
+                let loaded = await library.loadDisplayImage(localIdentifier: id, side: side)
+                // Task bị hủy (trang rời khỏi vùng đệm) trả nil: không phải "ảnh chỉ có trên iCloud".
+                if Task.isCancelled { return }
+                image = loaded
+                failed = loaded == nil
             }
         }
     }
