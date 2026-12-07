@@ -7,3 +7,4 @@
 - 06/12/2026 — Duyệt đề xuất kiến trúc iOS, bắt đầu triển khai phần làm được trên Windows (khung mã iOS, bộ công cụ đo) — người dùng nhắn "Triển đi" — Telegram ([[De_xuat_kien_truc_iOS_PhotoCleaner_20261206]])
 - 06/12/2026 — Dùng máy Mac sẵn có của chủ máy để build M0-b (không thuê Mac từ xa) — chủ máy báo có Mac — Telegram ([[Huong_dan_build_tren_Mac_20261206]])
 - 06/12/2026 — Hoàn thiện mã đủ tính năng trên Windows trước, test trên Mac một lần sau; chọn theo gợi ý: CI macOS trên repo riêng tư hatvott, miễn phí 50 ảnh/ngày + mua một lần không quảng cáo, tên hiển thị ECleanup AI — người dùng duyệt phương án — Telegram ([[PA_20261206_1904]])
+- 07/12/2026 — Tự động push git lên repo hatvott/ios-photo-cleaner, không cần hỏi (trừ --force, repo mới/công khai, phát hành) — người dùng nhắn "Tự động đẩy git ko cần phải hỏi tôi" — Telegram
