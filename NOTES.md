@@ -48,7 +48,7 @@ Cập nhật 07/12/2026, cuối phiên.
 - ĐANG DỞ, M0-b-sim (cách thay tạm khi chưa có Mac): chạy app trên Simulator trong CI.
   - Dùng ci/smoke_sim.sh: tạo ảnh tổng hợp bằng 04_Do_luong/tao_bo_tong_hop.py (855 file), nạp bằng simctl addmedia, cấp quyền ảnh, mở app với cờ DEBUG `-smokeAutoScan` (DashboardView.task, quét ngay lần đầu), chụp 3 màn hình, đếm dòng bảng assets trong index.sqlite so với số file.
   - Lần 1 (run 47795932071, xanh): app mở được, không crash, nhưng dừng ở màn chào vì `simctl privacy grant photos` không có tác dụng; chỉ mục 0 dòng. Ảnh chụp app thật đầu tiên: output/2026-12/ci_smoke_47795932071/smoke/.
-  - Đã sửa (commit c308e19, CHỈ Ở MÁY NÀY): RootView ghi log "SMOKE authState=…"; script dump TCC.db; cách 2 ghi thẳng quyền kTCCServicePhotos auth_value=2 vào TCC.db, khởi động lại Simulator, mở lại app. Đang chờ duyệt: `git -c credential.interactive=never push -u origin ci/macos`.
+  - Lần 2 (run 47797473386, xanh, đã push c308e19): TCC.db có auth_value=2 nhưng app trên iOS 26.2 vẫn notDetermined, chỉ mục 0/855. Log: output/2026-12/ci_smoke_47797473386/. Cách 3 (commit 3af672a, CHỈ Ở MÁY NÀY): UI test SmokeUITests bấm Continue → Allow photo access → nút hệ thống; chờ duyệt push lần 3.
   - Nếu cách 2 vẫn không được: cách 3 là thêm target UI test (XCUITest) bấm Continue và nút Cho phép của hộp thoại quyền.
   - Đạt khi số dòng assets bằng số file nạp vào và có ảnh chụp Dashboard sau khi quét. Xong thì xin duyệt fast-forward ci/macos vào main.
 - Commit cục bộ chưa đẩy, sẽ đi cùng lần push tới: 3027aa4, acf5485, e74dba1 (TASKS/NOTES); 9b3f225 đã đẩy.
@@ -59,7 +59,7 @@ Cập nhật 07/12/2026, cuối phiên.
   - miễn phí 50 ảnh/ngày, mua một lần để mở khóa (com.hatvott.photocleaner.unlock), không quảng cáo;
   - tên hiển thị "ECleanup AI"; key chuỗi tiếng Anh, có bản vi.
 - Bản hiện hành:
-  - Mã: repo hatvott/ios-photo-cleaner (main a6ef8dd, ci/macos 9b3f225 + c308e19 cục bộ). Workflow: .github/workflows/ios.yml.
+  - Mã: repo hatvott/ios-photo-cleaner (main a6ef8dd, ci/macos d4b7662 trên GitHub + 3af672a cục bộ). Workflow: .github/workflows/ios.yml.
   - Log CI: output/2026-12/ci_log_47718259587/, ci_log_47718609609/, ci_smoke_47795932071/ (output/ không vào git).
   - Tài liệu: [[Huong_dan_build_tren_Mac_20261206]], [[Checklist_thu_tren_Mac_v1]], 03_iOS/README.md (TODO(Mac)), [[Chinh_sach_quyen_rieng_tu_v1]] (dự thảo).
   - Công cụ đo: 04_Do_luong.
