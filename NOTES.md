@@ -42,7 +42,7 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 07/12/2026 (cuối phiên, Telegram).
-- Mã iOS ~7.000 dòng Swift. Repo riêng tư hatvott/ios-photo-cleaner: main = a6ef8dd; nhánh làm việc ci/macos = 1f89923 (đã push, CI xanh run 47841789624).
+- Mã iOS ~7.000 dòng Swift. Repo riêng tư hatvott/ios-photo-cleaner: main = 69ce311; ci/macos = bản rà mã 07/12 (CI xanh run 47850134641).
 - CHỜ DUYỆT: fast-forward main lên ci/macos — `git -c credential.interactive=never push origin ci/macos:main` (hook chặn push main; dòng chờ trong [[TASKS]]). Duyệt xong thì chạy đúng lệnh đó, sửa dòng TASKS thành [x].
 - Quy ước: TỰ push mọi nhánh không hỏi (trừ main bị hook chặn → ghi CAN_DUYET; --force, repo mới/công khai, phát hành vẫn hỏi) — [[QUYET_DINH]], CLAUDE.md.
 - GitHub API: gh CLI chỉ có hatvosp (404 với repo này); lấy token bằng `git credential fill` (username=hatvott), không ghi token ra file. Artifact CI tải về output/2026-12/ci_<run>/ (không vào git).
@@ -55,5 +55,6 @@ Cập nhật 07/12/2026 (cuối phiên, Telegram).
 - Công cụ chẩn đoán (chỉ bản DEBUG, khi có -smokeAutoScan): log "SMOKE nhom ..." (ứng viên, phân bố khoảng cách, số nhóm, chế độ); SmokePairDump ghi smoke_pairs.csv mọi cặp (chỉ khi dùng feature print); ci/smoke_sim.sh chép ra artifact smoke/ cùng manifest.csv. Chấm: `python -I 04_Do_luong/cham_cap_featureprint.py smoke_pairs.csv.gz manifest.csv`.
 - Bộ ảnh CI có ngày chụp EXIF (ci/gan_ngay_exif.py, piexif): mỗi cảnh cách 10 phút, cùng cụm/biến thể cách 2 giây. Simulator có sẵn 6 ảnh mẫu năm cũ (861 = 855 + 6).
 - File test mới: 03_iOS/PhotoCleanerTests/FeaturePrintDistanceTests.swift (in SMOKE_FP vào xcodebuild-test.log; Simulator mà Vision hỏng thì XCTSkip).
-- Việc kế tiếp: (1) chờ duyệt main; (2) đo Revision2 trên iPhone thật để chốt ngưỡng 0,4/0,8 (đang giả định) — cần cách cài app.
+- XONG 07/12/2026 rà toàn bộ mã: sửa 43 lỗi (10 nghiêm trọng), CI run 47850134641 xanh, 0 nhóm lẫn nhãn; luật chọn ảnh giữ mới = yêu thích → độ phân giải → bậc nét log2 → dung lượng → mới hơn. Tổng hợp + việc còn mở: output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md. Smoke CI ghi smoke_groups.txt (danh sách nhóm) để chấm theo manifest.
+- Việc kế tiếp: (1) chờ duyệt main (ci/macos đã qua 69ce311); (2) đo Revision2 trên iPhone thật để chốt ngưỡng 0,4/0,8 (đang giả định) — cần cách cài app.
 - CHỜ NGƯỜI DÙNG: chọn cách cài lên iPhone thật (TASKS): A Sideloadly + IPA chưa ký từ CI (miễn phí, 7 ngày), B Apple Developer ~99 USD/năm + TestFlight, C Mac + Xcode. Gợi ý A trước, B khi phát hành. Các câu chờ khác (thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple, email hỗ trợ) xem [[TASKS]].
