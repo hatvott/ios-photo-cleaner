@@ -4,6 +4,9 @@ name: ios
 
 on:
   push:
+    # Commit chỉ sửa ghi chú (.md: NOTES, TASKS, báo cáo) không chạy CI, tiết kiệm hạn mức phút macOS.
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 concurrency:
