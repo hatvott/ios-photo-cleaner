@@ -42,8 +42,7 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 07/12/2026 (cuối phiên, Telegram).
-- Repo riêng tư hatvott/ios-photo-cleaner: main = 69ce311 (fast-forward đã duyệt sáng 07/12); ci/macos = 48dc3fd (bản rà mã, CI xanh run 47850134641).
-- CHỜ DUYỆT: fast-forward main lên ci/macos — `git -c credential.interactive=never push origin ci/macos:main` (hook chặn push main; dòng chờ trong [[TASKS]]). Duyệt xong: chạy đúng lệnh, sửa dòng TASKS thành [x].
+- Repo riêng tư hatvott/ios-photo-cleaner: main = ci/macos = 2981d10 (bản rà mã, CI xanh run 47850134641; fast-forward đã duyệt 07/12).
 - XONG 07/12/2026 rà toàn bộ mã iOS (người dùng giao "Rà đạt fix lỗi triệt để"): 3 dev-lead rà song song + 1 rà độc lập vòng 2 + chấm nhóm theo manifest. Sửa 43 lỗi (10 nghiêm trọng), commit 7b85a2e..4c6c00e. CI cuối: 58 test lõi, 37 test app, smoke Simulator 861/861 ảnh, 96 nhóm trùng + 36 nhóm giống, 0 nhóm lẫn nhãn.
 - Bản hiện hành tổng hợp: output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md (kèm A_phat_hien, B_quet_chi_muc, C_giao_dien_thanh_toan, D_review_vong2; thư mục output không vào git).
 - Luật chọn ảnh GIỮ mới (GroupModels.isBetterKeeper): yêu thích → số pixel → bậc nét log2 (sharpnessTier) → dung lượng lớn hơn → mới hơn → id. Lý do: luật cũ giữ bản jpeg50/chat ở 18/45 bộ (mô phỏng), mới 0/45.
@@ -58,5 +57,5 @@ Cập nhật 07/12/2026 (cuối phiên, Telegram).
 - File Swift dùng CRLF: sửa bằng script phải giữ CRLF; cẩn thận chuỗi "
 " khi chèn qua Python (từng làm vỡ build run 47847952832).
 - Simulator: Vision feature print không dùng được (Revision2 vector hằng, Revision1 không phân biệt) → app tự lùi chế độ chỉ pHash (trùng ≤6, giống ≤15 trong 120 giây, không tự tick). Ngưỡng feature print 0,4/0,8 vẫn là giả định.
-- Việc kế tiếp: (1) chờ duyệt main; (2) đo Revision2 trên iPhone thật (isUsable, smoke_pairs.csv, 04_Do_luong/cham_cap_featureprint.py) để chốt ngưỡng.
+- Việc kế tiếp: đo Revision2 trên iPhone thật (isUsable, smoke_pairs.csv, 04_Do_luong/cham_cap_featureprint.py) để chốt ngưỡng.
 - CHỜ NGƯỜI DÙNG: chọn cách cài lên iPhone thật — A Sideloadly + IPA chưa ký từ CI (miễn phí, 7 ngày), B Apple Developer ~99 USD/năm + TestFlight, C Mac + Xcode (gợi ý A trước, B khi phát hành). Các câu chờ khác (thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple, email hỗ trợ/URL chính sách) xem [[TASKS]].
