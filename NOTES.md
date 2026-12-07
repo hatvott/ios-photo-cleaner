@@ -42,7 +42,7 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 07/12/2026 (cuối phiên, Telegram).
-- Repo riêng tư hatvott/ios-photo-cleaner: main = 2981d10 (bản rà mã, duyệt 07/12); ci/macos đi trước main: 9165eaa sửa 4 lỗi nhẹ, CI xanh run 47853836839 (chưa đưa lên main).
+- Repo riêng tư hatvott/ios-photo-cleaner: main = 2981d10 (bản rà mã, duyệt 07/12); ci/macos đi trước main: sửa 4 lỗi nhẹ + chuẩn bị cài Sideloadly (job ipa bấm tay, mục Đo đạc bản DEBUG), CI xanh run 47856120705 (chưa đưa lên main). Cách A sẵn sàng: [[Huong_dan_cai_iPhone_Sideloadly_20261207]], IPA output/2026-12/ipa_47856131614/.
 - XONG 07/12/2026 rà toàn bộ mã iOS (người dùng giao "Rà đạt fix lỗi triệt để"): 3 dev-lead rà song song + 1 rà độc lập vòng 2 + chấm nhóm theo manifest. Sửa 43 lỗi (10 nghiêm trọng), commit 7b85a2e..4c6c00e. CI cuối: 58 test lõi, 37 test app, smoke Simulator 861/861 ảnh, 96 nhóm trùng + 36 nhóm giống, 0 nhóm lẫn nhãn.
 - Bản hiện hành tổng hợp: output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md (kèm A_phat_hien, B_quet_chi_muc, C_giao_dien_thanh_toan, D_review_vong2; thư mục output không vào git).
 - Luật chọn ảnh GIỮ mới (GroupModels.isBetterKeeper): yêu thích → số pixel → bậc nét log2 (sharpnessTier) → dung lượng lớn hơn → mới hơn → id. Lý do: luật cũ giữ bản jpeg50/chat ở 18/45 bộ (mô phỏng), mới 0/45.
