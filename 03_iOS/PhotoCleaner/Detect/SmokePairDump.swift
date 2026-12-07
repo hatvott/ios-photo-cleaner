@@ -65,9 +65,7 @@ enum SmokePairDump {
                 for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
             ).appendingPathComponent("PhotoCleaner", isDirectory: true)
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            try (lines.joined(separator: "
-") + "
-").write(
+            try (lines.joined(separator: "\n") + "\n").write(
                 to: dir.appendingPathComponent("smoke_groups.txt"), atomically: true, encoding: .utf8)
         } catch {
             NSLog("SMOKE nhom ghi_nhom_loi %@", String(describing: error))
