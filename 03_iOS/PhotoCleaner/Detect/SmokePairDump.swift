@@ -1,0 +1,52 @@
+#if DEBUG
+import Foundation
+import Photos
+
+/// Chỉ bản DEBUG, chỉ khi chạy thử CI (`-smokeAutoScan`): ghi khoảng cách feature print của MỌI cặp ảnh đã có
+/// feature print, kèm tên file gốc, ra Application Support/PhotoCleaner/smoke_pairs.csv. ci/smoke_sim.sh chép file
+/// ra artifact để chấm theo manifest của bộ ảnh tổng hợp và chọn ngưỡng theo revision (04_Do_luong).
+/// Không chạy trên bản phát hành; tên file là của bộ ảnh tổng hợp, không phải ảnh người dùng.
+enum SmokePairDump {
+    static var isEnabled: Bool { ProcessInfo.processInfo.arguments.contains("-smokeAutoScan") }
+
+    static func write(vectors: [String: [Float]], revision: Int) {
+        guard isEnabled, vectors.count > 1 else { return }
+        let started = Date()
+        let ids = vectors.keys.sorted()
+        let names = filenames(for: ids)
+        var out = "# revision=\(revision) dims=\(vectors.values.first?.count ?? 0) anh=\(ids.count)\n"
+        out += "a,b,distance\n"
+        out.reserveCapacity(ids.count * ids.count * 20)
+        let vs = ids.map { vectors[$0]! }
+        let labels = ids.map { names[$0] ?? $0 }
+        for i in 0..<(ids.count - 1) {
+            for j in (i + 1)..<ids.count {
+                guard let d = FeaturePrintService.unitDistance(vs[i], vs[j]) else { continue }
+                out += labels[i] + "," + labels[j] + "," + String(format: "%.5f", d) + "\n"
+            }
+        }
+        do {
+            let dir = try FileManager.default.url(
+                for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            ).appendingPathComponent("PhotoCleaner", isDirectory: true)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try out.write(to: dir.appendingPathComponent("smoke_pairs.csv"), atomically: true, encoding: .utf8)
+            NSLog("SMOKE nhom ghi_cap anh=%d sau %.0fs", ids.count, Date().timeIntervalSince(started))
+        } catch {
+            NSLog("SMOKE nhom ghi_cap_loi %@", String(describing: error))
+        }
+    }
+
+    /// Tên file gốc (PHAssetResource.originalFilename) theo localIdentifier.
+    private static func filenames(for ids: [String]) -> [String: String] {
+        var map: [String: String] = [:]
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+        assets.enumerateObjects { asset, _, _ in
+            if let name = PHAssetResource.assetResources(for: asset).first?.originalFilename {
+                map[asset.localIdentifier] = name
+            }
+        }
+        return map
+    }
+}
+#endif

@@ -278,6 +278,15 @@ final class FeaturePrintService: @unchecked Sendable {
         lock.unlock()
     }
 
+    #if DEBUG
+    /// Bản sao vector hướng gốc đang trong bộ nhớ (chỉ để ghi cặp khi chạy thử CI, xem SmokePairDump).
+    func debugVectors() -> [String: [Float]] {
+        lock.lock()
+        defer { lock.unlock() }
+        return cache.filter { !$0.key.contains("#") }
+    }
+    #endif
+
     /// Giải phóng bộ nhớ sau khi dựng nhóm xong.
     func clearMemoryCache() {
         lock.lock()

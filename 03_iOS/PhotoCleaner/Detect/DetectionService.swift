@@ -199,6 +199,11 @@ final class DetectionService: @unchecked Sendable {
                 return d
             }
         )
+        #if DEBUG
+        if SmokePairDump.isEnabled {
+            SmokePairDump.write(vectors: featurePrints.debugVectors(), revision: FeaturePrintService.revision)
+        }
+        #endif
         featurePrints.clearMemoryCache()
         #if DEBUG
         let dates = items.compactMap { $0.date }

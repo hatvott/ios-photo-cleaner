@@ -56,6 +56,11 @@ DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null)" -n
   echo "-- log app (SMOKE)"
   xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "SMOKE"' 2>/dev/null | grep -E "SMOKE (authState|fp|nhom)|SMOKE_UI" | grep -v "cay giao dien" | tail -40
 } | tee "$OUT/dem.txt"
+# Khoảng cách mọi cặp (bản DEBUG ghi khi có -smokeAutoScan) để chấm theo manifest, chọn ngưỡng theo revision.
+if [ -n "$DB" ]; then
+  cp "$(dirname "$DB")/smoke_pairs.csv" "$OUT/" 2>/dev/null && gzip -f "$OUT/smoke_pairs.csv" && echo "smoke_pairs: da chep" || echo "smoke_pairs: khong co"
+fi
+cp "$OUT/anh/manifest.csv" "$OUT/" 2>/dev/null || true
 # Crash log nếu có
 cp ~/Library/Logs/DiagnosticReports/PhotoCleaner* "$OUT/" 2>/dev/null || true
 rm -rf "$OUT/anh"
