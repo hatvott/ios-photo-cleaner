@@ -27,6 +27,17 @@ final class FeaturePrintDistanceTests: XCTestCase {
     /// Chạy Vision thật trên Simulator: cùng cảnh sáng lệch nhẹ phải gần hơn hai cảnh khác nhau, và mọi khoảng cách
     /// nằm trong 0–2. In số ra log để hiệu chuẩn ngưỡng (Simulator, không đại diện iPhone).
     func testVisionDistancesAreOnUnitScale() throws {
+        // In từng revision để biết revision nào chạy đúng trên máy này (Simulator có thể trả vector hằng).
+        var revisions = [VNGenerateImageFeaturePrintRequestRevision1]
+        if #available(iOS 17.0, *) { revisions.append(VNGenerateImageFeaturePrintRequestRevision2) }
+        for r in revisions {
+            print("SMOKE_FP thu revision=\(r) chay_dung=\(FeaturePrintService.revisionWorks(r))")
+        }
+        #if targetEnvironment(simulator)
+        if !FeaturePrintService.revisionWorks(FeaturePrintService.revision) {
+            throw XCTSkip("Vision feature print trả vector hằng trên Simulator này; cần kiểm trên iPhone thật")
+        }
+        #endif
         let sceneA = try XCTUnwrap(Self.scene(seed: 1, brightness: 1.0))
         let sceneA2 = try XCTUnwrap(Self.scene(seed: 1, brightness: 0.95))
         let sceneB = try XCTUnwrap(Self.scene(seed: 7, brightness: 1.0))

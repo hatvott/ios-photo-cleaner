@@ -44,7 +44,7 @@ DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null)" -n
 {
   echo "file_nap=$N_FILE"
   # Khoảng cách feature print từ test đơn vị (FeaturePrintDistanceTests) ở bước test thường.
-  grep -h "SMOKE_FP" xcodebuild-test.log 2>/dev/null | tail -2
+  grep -h "SMOKE_FP" xcodebuild-test.log 2>/dev/null | tail -4
   if [ -n "$DB" ]; then
     echo "assets=$(sqlite3 "$DB" 'SELECT COUNT(*) FROM assets')"
     echo "assets_anh=$(sqlite3 "$DB" 'SELECT COUNT(*) FROM assets WHERE mediaType=0')"

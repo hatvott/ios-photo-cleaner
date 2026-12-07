@@ -24,31 +24,52 @@ enum FeaturePrintError: Error {
 /// 0,4/0,8 trong thresholds.json không lọt cặp nào khi chạy Revision1 (lỗi Trùng 0/Giống 0 trên Simulator 07/12/2026).
 /// Ở đây chuẩn hóa vector về độ dài 1 rồi lấy khoảng cách Euclid: thang luôn 0–2 (= sqrt(2 - 2 cos)), mọi revision.
 final class FeaturePrintService: @unchecked Sendable {
-    /// Revision2 (iOS 17+, 768 chiều) khi có và chạy được; Revision1 cho iOS 16 hoặc khi Revision2 lỗi trên máy
-    /// (thử một lần bằng ảnh nhỏ tự vẽ). Hai revision không so được với nhau: feature print lưu DB khác revision
-    /// hiện tại sẽ được tính lại, vector khác số chiều cho khoảng cách nil.
+    /// Revision2 (iOS 17+, 768 chiều) khi có và chạy đúng; Revision1 cho iOS 16 hoặc khi Revision2 hỏng trên máy.
+    /// Thử một lần bằng 2 ảnh nhỏ tự vẽ rất khác nhau: phải tính được và cho khoảng cách > 0,01. Trên Simulator
+    /// (CI 07/12/2026, iOS 26.2) Revision2 không báo lỗi nhưng trả CÙNG một vector cho mọi ảnh (thiếu tệp mô hình,
+    /// log "fopen failed for data file"), nên chỉ bắt lỗi là không đủ.
+    /// Hai revision không so được với nhau: feature print lưu DB khác revision hiện tại sẽ được tính lại.
     static let revision: Int = {
         if #available(iOS 17.0, *) {
             let rev2 = VNGenerateImageFeaturePrintRequestRevision2
-            if let probe = FeaturePrintService.probeImage(),
-               (try? FeaturePrintService.makeObservation(from: probe, revision: rev2)) != nil { return rev2 }
+            if FeaturePrintService.revisionWorks(rev2) { return rev2 }
             #if DEBUG
-            NSLog("SMOKE fp revision2_loi -> dung revision1")
+            NSLog("SMOKE fp revision2_hong -> dung revision1")
             #endif
         }
         return VNGenerateImageFeaturePrintRequestRevision1
     }()
 
-    /// Ảnh 64x64 hai màu để thử revision.
-    private static func probeImage() -> CGImage? {
+    /// Revision tính được và phân biệt được 2 ảnh khác hẳn nhau.
+    static func revisionWorks(_ revision: Int) -> Bool {
+        guard let a = probeImage(variant: 0), let b = probeImage(variant: 1),
+              let oa = try? makeObservation(from: a, revision: revision),
+              let ob = try? makeObservation(from: b, revision: revision),
+              let va = unitVector(oa), let vb = unitVector(ob),
+              let d = unitDistance(va, vb) else { return false }
+        return d > 0.01
+    }
+
+    /// Ảnh 128x128 để thử revision: 0 = nền xanh, hình tròn vàng; 1 = sọc đỏ trắng, hình vuông đen.
+    private static func probeImage(variant: Int) -> CGImage? {
+        let side = 128
         guard let ctx = CGContext(
-            data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
+            data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ) else { return nil }
-        ctx.setFillColor(red: 0.2, green: 0.5, blue: 0.8, alpha: 1)
-        ctx.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
-        ctx.setFillColor(red: 0.9, green: 0.7, blue: 0.1, alpha: 1)
-        ctx.fillEllipse(in: CGRect(x: 16, y: 16, width: 32, height: 32))
+        if variant == 0 {
+            ctx.setFillColor(red: 0.2, green: 0.5, blue: 0.8, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            ctx.setFillColor(red: 0.95, green: 0.8, blue: 0.1, alpha: 1)
+            ctx.fillEllipse(in: CGRect(x: 32, y: 32, width: 64, height: 64))
+        } else {
+            for i in 0..<8 {
+                ctx.setFillColor(red: i % 2 == 0 ? 0.9 : 1, green: i % 2 == 0 ? 0.1 : 1, blue: i % 2 == 0 ? 0.1 : 1, alpha: 1)
+                ctx.fill(CGRect(x: 0, y: i * 16, width: side, height: 16))
+            }
+            ctx.setFillColor(red: 0, green: 0, blue: 0, alpha: 1)
+            ctx.fill(CGRect(x: 40, y: 40, width: 48, height: 48))
+        }
         return ctx.makeImage()
     }
 
