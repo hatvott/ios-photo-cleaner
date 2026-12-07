@@ -37,7 +37,8 @@ xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
     -parallel-testing-enabled NO \
     CODE_SIGNING_ALLOWED=NO
 ) > "$OUT/xcodebuild-smoke.log" 2>&1
-echo "ui_test_exit=$?" | tee "$OUT/ket_qua_ui_test.txt"
+UI_EXIT=$?
+echo "ui_test_exit=$UI_EXIT" | tee "$OUT/ket_qua_ui_test.txt"
 grep -E "Test Case|error:|SMOKE_UI|TEST (SUCCEEDED|FAILED)" "$OUT/xcodebuild-smoke.log" | tail -40 | tee -a "$OUT/ket_qua_ui_test.txt"
 
 DB=$(find "$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null)" -name index.sqlite 2>/dev/null | head -1)
@@ -65,3 +66,9 @@ cp "$OUT/anh/manifest.csv" "$OUT/" 2>/dev/null || true
 # Crash log nếu có
 cp ~/Library/Logs/DiagnosticReports/PhotoCleaner* "$OUT/" 2>/dev/null || true
 rm -rf "$OUT/anh"
+
+# Kết luận: bước CI đỏ khi UI test lỗi hoặc app không ghi được chỉ mục (log, ảnh vẫn được lưu ở bước "Lưu log").
+if [ "$UI_EXIT" -ne 0 ]; then echo "SMOKE: UI test loi (exit $UI_EXIT)"; exit 1; fi
+if [ -z "$DB" ]; then echo "SMOKE: khong co index.sqlite"; exit 1; fi
+if [ "$(sqlite3 "$DB" 'SELECT COUNT(*) FROM assets')" -eq 0 ]; then echo "SMOKE: chi muc 0 dong"; exit 1; fi
+echo "SMOKE: dat"

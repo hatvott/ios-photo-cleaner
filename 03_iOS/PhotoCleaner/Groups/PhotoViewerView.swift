@@ -123,8 +123,8 @@ private struct ZoomableImage: View {
                         .frame(width: geo.size.width, height: geo.size.height)
                         .scaleEffect(scale)
                         .offset(offset)
-                        .gesture(zoom)
-                        .gesture(pan, including: scale > 1 ? .all : .none)
+                        .gesture(zoom(in: geo.size, imageSize: image.size))
+                        .gesture(pan(in: geo.size, imageSize: image.size), including: scale > 1 ? .all : .none)
                         .onTapGesture(count: 2) { toggleZoom() }
                         .accessibilityLabel(Text(accessibilityText))
                         .accessibilityAddTraits(.isImage)
@@ -166,22 +166,36 @@ private struct ZoomableImage: View {
             ?? String(localized: "Photo", comment: "VoiceOver: loại là ảnh")
     }
 
-    private var zoom: some Gesture {
+    private func zoom(in container: CGSize, imageSize: CGSize) -> some Gesture {
         MagnificationGesture()
-            .onChanged { value in scale = min(5, max(1, baseScale * value)) }
+            .onChanged { value in
+                scale = min(5, max(1, baseScale * value))
+                offset = Self.clampedOffset(offset, scale: scale, container: container, imageSize: imageSize)
+            }
             .onEnded { _ in
                 baseScale = scale
-                if scale <= 1 { resetPan() }
+                if scale <= 1 { resetPan() } else { baseOffset = offset }
             }
     }
 
-    private var pan: some Gesture {
+    private func pan(in container: CGSize, imageSize: CGSize) -> some Gesture {
         DragGesture()
             .onChanged { value in
-                offset = CGSize(width: baseOffset.width + value.translation.width,
-                                height: baseOffset.height + value.translation.height)
+                let raw = CGSize(width: baseOffset.width + value.translation.width,
+                                 height: baseOffset.height + value.translation.height)
+                offset = Self.clampedOffset(raw, scale: scale, container: container, imageSize: imageSize)
             }
             .onEnded { _ in baseOffset = offset }
+    }
+
+    /// Kẹp độ dịch để mép ảnh (đã phóng) không kéo vào trong khung: tính theo kích thước ảnh sau scaledToFit.
+    static func clampedOffset(_ offset: CGSize, scale: CGFloat, container: CGSize, imageSize: CGSize) -> CGSize {
+        guard container.width > 0, container.height > 0, imageSize.width > 0, imageSize.height > 0 else { return .zero }
+        let fit = min(container.width / imageSize.width, container.height / imageSize.height)
+        let maxX = max(0, (imageSize.width * fit * scale - container.width) / 2)
+        let maxY = max(0, (imageSize.height * fit * scale - container.height) / 2)
+        return CGSize(width: min(maxX, max(-maxX, offset.width)),
+                      height: min(maxY, max(-maxY, offset.height)))
     }
 
     private func toggleZoom() {

@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotoCleanerCore
+import os
 
 /// Gom các dịch vụ dùng chung. Tạo 1 lần khi app khởi động.
 final class AppEnvironment {
@@ -34,13 +35,19 @@ final class AppEnvironment {
         AppEnvironment(thresholds: loadThresholds(), store: try IndexStore.defaultStore())
     }
 
-    /// Đọc thresholds.json trong bundle; lỗi thì dùng giá trị tạm trong code.
+    /// Đọc thresholds.json trong bundle; lỗi thì ghi log rồi dùng giá trị tạm trong code.
     static func loadThresholds() -> Thresholds {
-        guard let url = Bundle.main.url(forResource: "thresholds", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let decoded = try? Thresholds.decode(from: data)
-        else { return Thresholds.fallback }
-        return decoded
+        let log = Logger(subsystem: "com.hatvott.photocleaner", category: "config")
+        guard let url = Bundle.main.url(forResource: "thresholds", withExtension: "json") else {
+            log.error("thresholds.json khong co trong bundle, dung Thresholds.fallback")
+            return Thresholds.fallback
+        }
+        do {
+            return try Thresholds.decode(from: try Data(contentsOf: url))
+        } catch {
+            log.error("thresholds.json loi: \(String(describing: error), privacy: .public); dung Thresholds.fallback")
+            return Thresholds.fallback
+        }
     }
 }
 

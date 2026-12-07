@@ -278,8 +278,10 @@ final class AppViewModel: ObservableObject {
         // Xin thêm ít thời gian để ghi lô đang chạy trước khi hệ thống treo app.
         // Đang giữ một phiên (nền -> trước -> nền nhanh) thì trả lại trước: ghi đè sẽ làm rò phiên cũ.
         endBackgroundGrace()
+        // Hệ thống gọi handler hết hạn trên main thread và đòi endBackgroundTask ngay trong handler;
+        // nhảy qua Task sẽ trả muộn, app có thể bị hệ thống buộc tắt.
         backgroundGrace = UIApplication.shared.beginBackgroundTask(withName: "scan-flush") { [weak self] in
-            Task { @MainActor in self?.endBackgroundGrace() }
+            MainActor.assumeIsolated { self?.endBackgroundGrace() }
         }
         scanTask?.cancel()
     }
