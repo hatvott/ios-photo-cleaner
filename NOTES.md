@@ -42,19 +42,21 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 07/12/2026 (cuối phiên, Telegram).
-- Mã iOS ~7.000 dòng Swift. Repo riêng tư hatvott/ios-photo-cleaner: main = 69ce311; ci/macos = bản rà mã 07/12 (CI xanh run 47850134641).
-- CHỜ DUYỆT: fast-forward main lên ci/macos — `git -c credential.interactive=never push origin ci/macos:main` (hook chặn push main; dòng chờ trong [[TASKS]]). Duyệt xong thì chạy đúng lệnh đó, sửa dòng TASKS thành [x].
+- Repo riêng tư hatvott/ios-photo-cleaner: main = 69ce311 (fast-forward đã duyệt sáng 07/12); ci/macos = 48dc3fd (bản rà mã, CI xanh run 47850134641).
+- CHỜ DUYỆT: fast-forward main lên ci/macos — `git -c credential.interactive=never push origin ci/macos:main` (hook chặn push main; dòng chờ trong [[TASKS]]). Duyệt xong: chạy đúng lệnh, sửa dòng TASKS thành [x].
+- XONG 07/12/2026 rà toàn bộ mã iOS (người dùng giao "Rà đạt fix lỗi triệt để"): 3 dev-lead rà song song + 1 rà độc lập vòng 2 + chấm nhóm theo manifest. Sửa 43 lỗi (10 nghiêm trọng), commit 7b85a2e..4c6c00e. CI cuối: 58 test lõi, 37 test app, smoke Simulator 861/861 ảnh, 96 nhóm trùng + 36 nhóm giống, 0 nhóm lẫn nhãn.
+- Bản hiện hành tổng hợp: output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md (kèm A_phat_hien, B_quet_chi_muc, C_giao_dien_thanh_toan, D_review_vong2; thư mục output không vào git).
+- Luật chọn ảnh GIỮ mới (GroupModels.isBetterKeeper): yêu thích → số pixel → bậc nét log2 (sharpnessTier) → dung lượng lớn hơn → mới hơn → id. Lý do: luật cũ giữ bản jpeg50/chat ở 18/45 bộ (mô phỏng), mới 0/45.
+- Kết luận 96 nhóm trùng > 45 bộ: không gộp nhầm; gồm 45 bộ D (vài bộ tách), 40 nhóm ảnh gốc + 3 mức mờ (giữ đúng ảnh gốc), 10 cụm chụp liên tiếp.
+- Smoke CI nay ghi smoke_groups.txt (danh sách nhóm, tên file) → artifact smoke/; chấm bằng manifest.csv (script Python ngắn, chưa lưu thành file).
+- Các thay đổi đáng nhớ: chỉ mục chỉ tạo lại khi SQLITE_CORRUPT/NOTADB; giữ chỉ mục khi PhotoKit rỗng chỉ áp cho quét nền; StoreService có cờ unlockedThisSession; deleteAssets trả tập id xóa thật; loadResults giữ lựa chọn người dùng; migration v3 (listedAuth).
+- Còn mở (không chặn): hiệu năng 50.000 ảnh + pendingIds O(n) (đo M2 trên iPhone); xóa hết ảnh 1 nhóm chỉ cảnh báo, tự tick được ảnh yêu thích (quyết định sản phẩm, chưa hỏi); quota lách bằng gỡ app/chỉnh giờ tiến (đánh đổi chấp nhận); nhẹ: hash xoay ảnh không vuông, Vision centerCrop, handler beginBackgroundTask, loadThresholds nuốt lỗi, kéo ảnh phóng to không kẹp biên, smoke_sim.sh luôn thoát 0.
+- Chủ máy phải thay URL chính sách/điều khoản thật trong StoreConfig.swift trước khi nộp (liên kết đang ẩn vì còn mẫu).
 - Quy ước: TỰ push mọi nhánh không hỏi (trừ main bị hook chặn → ghi CAN_DUYET; --force, repo mới/công khai, phát hành vẫn hỏi) — [[QUYET_DINH]], CLAUDE.md.
-- GitHub API: gh CLI chỉ có hatvosp (404 với repo này); lấy token bằng `git credential fill` (username=hatvott), không ghi token ra file. Artifact CI tải về output/2026-12/ci_<run>/ (không vào git).
-- CI ~10–20 phút macOS/lần, hệ số 10 vào hạn mức Free 2.000 phút/tháng; 07/12/2026 đã chạy ~10 lần. Commit chỉ sửa .md không chạy CI (paths-ignore).
-- XONG 07/12/2026 lỗi Trùng 0/Giống 0 (commit 516eb30..9b2bb2f): run 47841789624 Simulator Trùng 96 nhóm, Giống 37, Mờ 32, 28 test + UI test đạt, quét 30 giây.
-  - Lỗi 1: ngưỡng 0,4/0,8 theo thang chuẩn hóa nhưng computeDistance Revision1 thang khác. Giờ FeaturePrintService tự chuẩn hóa vector, khoảng cách Euclid thang 0–2; Revision2 khi iOS 17+ và qua bước thử (revisionWorks), không thì Revision1.
-  - Lỗi 2: Vision trên Simulator không phân biệt ảnh (Revision2 trả vector hằng, "fopen failed for data file"; Revision1 ảnh nén lại cách gốc 0,12 = ảnh khác hẳn). Kết quả chấm 351.000 cặp: [[ket_qua_featureprint_simulator_20261207]].
-  - FeaturePrintService.isUsable kiểm bằng ảnh tự vẽ (cùng cảnh lệch sáng phải < nửa cảnh khác); sai → DetectionService chỉ dùng pHash: trùng Hamming ≤ 6, giống ≤ 15 trong cửa sổ 120 giây, không so xoay, KHÔNG tự tick (số đo Python bộ tổng hợp: trùng P 0,988 / R 0,854).
-  - 96 nhóm > 45 bộ trùng thật: chế độ pHash không so xoay/cắt 10%, gộp ảnh mờ nhẹ, ảnh liên tiếp [suy luận, chưa đếm từng nhóm].
-- Công cụ chẩn đoán (chỉ bản DEBUG, khi có -smokeAutoScan): log "SMOKE nhom ..." (ứng viên, phân bố khoảng cách, số nhóm, chế độ); SmokePairDump ghi smoke_pairs.csv mọi cặp (chỉ khi dùng feature print); ci/smoke_sim.sh chép ra artifact smoke/ cùng manifest.csv. Chấm: `python -I 04_Do_luong/cham_cap_featureprint.py smoke_pairs.csv.gz manifest.csv`.
-- Bộ ảnh CI có ngày chụp EXIF (ci/gan_ngay_exif.py, piexif): mỗi cảnh cách 10 phút, cùng cụm/biến thể cách 2 giây. Simulator có sẵn 6 ảnh mẫu năm cũ (861 = 855 + 6).
-- File test mới: 03_iOS/PhotoCleanerTests/FeaturePrintDistanceTests.swift (in SMOKE_FP vào xcodebuild-test.log; Simulator mà Vision hỏng thì XCTSkip).
-- XONG 07/12/2026 rà toàn bộ mã: sửa 43 lỗi (10 nghiêm trọng), CI run 47850134641 xanh, 0 nhóm lẫn nhãn; luật chọn ảnh giữ mới = yêu thích → độ phân giải → bậc nét log2 → dung lượng → mới hơn. Tổng hợp + việc còn mở: output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md. Smoke CI ghi smoke_groups.txt (danh sách nhóm) để chấm theo manifest.
-- Việc kế tiếp: (1) chờ duyệt main (ci/macos đã qua 69ce311); (2) đo Revision2 trên iPhone thật để chốt ngưỡng 0,4/0,8 (đang giả định) — cần cách cài app.
-- CHỜ NGƯỜI DÙNG: chọn cách cài lên iPhone thật (TASKS): A Sideloadly + IPA chưa ký từ CI (miễn phí, 7 ngày), B Apple Developer ~99 USD/năm + TestFlight, C Mac + Xcode. Gợi ý A trước, B khi phát hành. Các câu chờ khác (thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple, email hỗ trợ) xem [[TASKS]].
+- GitHub API: gh CLI chỉ có hatvosp (404 với repo này); token lấy bằng `git credential fill` (username=hatvott), không ghi ra file. Artifact CI tải về output/2026-12/ci_<run>/.
+- CI ~10–20 phút macOS/lần, hệ số 10 vào hạn mức Free 2.000 phút/tháng; 07/12/2026 đã chạy ~14 lần. Commit chỉ sửa .md không chạy CI.
+- File Swift dùng CRLF: sửa bằng script phải giữ CRLF; cẩn thận chuỗi "
+" khi chèn qua Python (từng làm vỡ build run 47847952832).
+- Simulator: Vision feature print không dùng được (Revision2 vector hằng, Revision1 không phân biệt) → app tự lùi chế độ chỉ pHash (trùng ≤6, giống ≤15 trong 120 giây, không tự tick). Ngưỡng feature print 0,4/0,8 vẫn là giả định.
+- Việc kế tiếp: (1) chờ duyệt main; (2) đo Revision2 trên iPhone thật (isUsable, smoke_pairs.csv, 04_Do_luong/cham_cap_featureprint.py) để chốt ngưỡng.
+- CHỜ NGƯỜI DÙNG: chọn cách cài lên iPhone thật — A Sideloadly + IPA chưa ký từ CI (miễn phí, 7 ngày), B Apple Developer ~99 USD/năm + TestFlight, C Mac + Xcode (gợi ý A trước, B khi phát hành). Các câu chờ khác (thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple, email hỗ trợ/URL chính sách) xem [[TASKS]].
