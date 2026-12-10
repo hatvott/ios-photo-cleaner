@@ -40,6 +40,11 @@ struct DashboardView: View {
                 .padding(.bottom, 16)
             }
             .background(Theme.background.ignoresSafeArea())
+            // Ẩn thanh điều hướng nên phải tự phủ nền vùng thanh trạng thái, nếu không nội dung cuộn đè lên giờ, pin.
+            // (background với ShapeStyle tự lan ra ngoài vùng an toàn.)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 0).background(Theme.background)
+            }
             // Tiêu đề vẫn đặt để nút quay lại ở màn con có chữ.
             .navigationTitle("ECleanup AI")
             .toolbar(.hidden, for: .navigationBar)
