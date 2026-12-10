@@ -49,7 +49,7 @@ Rủi ro chính:
 
 ### Mục tiêu: M2 Luồng quét — đạt khi: đo trên máy thật thời gian quét lần đầu, quét tăng dần và RAM
 - [ ] M2: luồng quét lô, chỉ mục GRDB, quét tăng dần (chờ: mã đã xong và chạy trên Simulator, còn đo trên iPhone thật — gợi ý: cài IPA, ghi thời gian quét)
-- [ ] Đo thời gian và RAM gom nhóm lõi (DuplicateGrouper, SimilarGrouper) với 1.000, 10.000, 50.000 bản ghi giả lập bằng swift test bản release trên CI macOS; nếu 50.000 quá chậm (mục tiêu giả định: gom nhóm dưới 60 giây) thì chia khối hoặc multi-index hashing, kết quả nhóm phải giữ nguyên; số đo trên CI không thay số đo trên iPhone
+- [x] Đo thời gian và RAM gom nhóm lõi với 1.000 / 10.000 / 50.000 ảnh giả lập — 11/12/2026, CI macOS (máy ảo M2 Pro, release) run 48633776793: 0,01 / 0,54 / 12,9 giây, RAM đỉnh 14 / 23 / 57 MB, đạt mục tiêu giả định dưới 60 giây nên không đổi thuật toán. Chưa gồm đọc ảnh, pHash, feature print; không thay số đo trên iPhone. Chạy lại: gh workflow run ios.yml --ref ci/macos -f bench=true
 
 ### Mục tiêu: M3 Giao diện và xóa — đạt khi: luồng quét, chọn, xóa chạy trên máy thật, thử 3 cỡ máy
 - [x] Sửa nền màn danh sách nhóm và xem trước khi xóa (thẻ không thấy khung ở giao diện sáng) — 06/12/2026, thêm nền systemGroupedBackground ở CategoryView, DeletePreviewView; chưa build, cần kiểm trên Mac. Hai điểm còn lại trong ghi_chu.md không phải lỗi: 25 MB là mốc nhỏ nhất trong largeVideoOptionsMB; chấm trang đã có nền interactive

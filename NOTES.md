@@ -53,5 +53,6 @@ Cập nhật 11/12/2026 (Telegram).
 - Quyết định: dùng lại icon Android; mức B (còn lại kiểu iOS); cài iPhone bằng Sideloadly (Apple ID miễn phí); không đưa sang iOS dọn rác hệ thống và quảng cáo.
 - Quy ước: tự push mọi nhánh, kể cả fast-forward main; --force, repo mới/công khai, phát hành vẫn hỏi — [[QUYET_DINH]].
 - Luật chọn ảnh GIỮ (GroupModels.isBetterKeeper): yêu thích → số pixel → sharpnessTier → dung lượng → mới hơn → id.
+- Gom nhóm lõi 50.000 ảnh giả lập: 12,9 giây, RAM đỉnh 57 MB trên CI (run 48633776793, 11/12/2026); phần còn lại của hiệu năng (đọc ảnh, feature print) phải đo trên iPhone.
 - Còn mở: hiệu năng 50.000 ảnh; xóa hết ảnh 1 nhóm chỉ cảnh báo; ngưỡng feature print 0,4/0,8 là giả định; thay URL chính sách/điều khoản trong StoreConfig.swift trước khi nộp.
 - Chờ người dùng ([[TASKS]]): kết quả cài thử IPA, thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ và URL chính sách.
