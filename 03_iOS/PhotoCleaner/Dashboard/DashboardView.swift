@@ -106,6 +106,7 @@ struct DashboardView: View {
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.success.opacity(0.35)))
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("dash.review")
         }
     }
 
@@ -126,6 +127,7 @@ struct DashboardView: View {
                         CategoryCard(kind: kind, summary: summary)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("dash.category")
                 } else {
                     CategoryCard(kind: kind, summary: summary)
                 }
