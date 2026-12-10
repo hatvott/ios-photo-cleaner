@@ -42,16 +42,16 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 11/12/2026 (Telegram).
-- Đồng bộ giao diện iOS với Android, mức B: đã xong 11/12/2026, chờ người dùng cài thử trên iPhone. Phương án [[PA_20261211_0153]].
-- Đã xong: icon Android làm AppIcon, màu + linh vật (UI/Theme.swift, Mascot.swift, DeviceStorage.swift), màn chính mới (DashboardView), màn chúc mừng (Groups/SuccessView.swift, nút Xong/Dọn tiếp). CI run 48625787351 xanh, 37 test app đạt.
-- Ảnh máy ảo (tiếng Việt, sáng/tối, iPhone SE 3 và 16 Pro Max, màn chúc mừng): output/2026-12/shots_48630665394/. Chụp lại: gh workflow run ios.yml --ref ci/macos -f shots=true (~10 phút).
-- Bước kế: nhận lỗi người dùng báo sau khi cài; tạo IPA mới bằng -f ipa=true.
-- Quyết định: app dùng lại icon Android; mức B (còn lại giữ kiểu iOS); cài iPhone bằng Sideloadly (Apple ID miễn phí); không đưa sang iOS dọn rác hệ thống và quảng cáo.
-- Chờ người dùng: thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ/URL chính sách — [[TASKS]].
-- Repo riêng tư hatvott/ios-photo-cleaner: main = 2981d10; nhánh ci/macos đi trước, đã push, chưa đưa lên main.
-- Bản hiện hành: mã 03_iOS/ (ci/macos); IPA mới nhất output/2026-12/ipa_48632723149/; [[Huong_dan_cai_iPhone_Sideloadly_20261207]]; rà mã output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md (output/ không vào git). Chưa chạy trên iPhone thật.
+- Đồng bộ giao diện iOS với Android, mức B: ĐÃ XONG (icon, màu, linh vật, màn chính, màn chúc mừng). Phương án [[PA_20261211_0153]]. Không còn việc nào đang làm dở.
+- Đã soát trên máy ảo (tiếng Việt, sáng/tối, iPhone SE 3 và 16 Pro Max, xóa thật, màn chúc mừng), sửa 1 lỗi nội dung đè thanh trạng thái; run 48630665394 đạt 8/8: output/2026-12/shots_48630665394/.
+- IPA mới nhất (đã gửi người dùng): output/2026-12/ipa_48632723149/PhotoCleaner_debug_unsigned.ipa; hướng dẫn [[Huong_dan_cai_iPhone_Sideloadly_20261207]]. Chưa chạy trên iPhone thật.
+- Bước kế: chờ người dùng cài thử, gửi ảnh lỗi và đời iPhone/iOS; sửa xong tạo IPA mới.
+- Lệnh CI: gh workflow run ios.yml --ref ci/macos -f shots=true (chụp màn hình, ~10 phút) hoặc -f ipa=true (~2 phút). CI test thường ~6-7 phút; phút macOS hệ số 10 trên hạn mức 2.000/tháng; commit chỉ .md hoặc có [skip ci] không chạy.
+- gh CLI mặc định là hatvosp (404 với repo này): lấy token hatvott bằng `git credential fill`, đặt GH_TOKEN, không ghi ra file.
+- Bản hiện hành: mã 03_iOS/ trên nhánh ci/macos (đã push); repo riêng tư hatvott/ios-photo-cleaner, main = 2981d10, ci/macos đi trước. Rà mã: output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md (output/ không vào git).
+- Nhiều tệp trong bản làm việc là CRLF (autocrlf): sửa bằng script phải giữ kiểu xuống dòng; heredoc trong Bash làm mất dấu gạch chéo ngược kép, nên viết script bằng công cụ Write.
+- Quyết định: dùng lại icon Android; mức B (còn lại kiểu iOS); cài iPhone bằng Sideloadly (Apple ID miễn phí); không đưa sang iOS dọn rác hệ thống và quảng cáo.
+- Quy ước: tự push mọi nhánh, kể cả fast-forward main; --force, repo mới/công khai, phát hành vẫn hỏi — [[QUYET_DINH]].
 - Luật chọn ảnh GIỮ (GroupModels.isBetterKeeper): yêu thích → số pixel → sharpnessTier → dung lượng → mới hơn → id.
 - Còn mở: hiệu năng 50.000 ảnh; xóa hết ảnh 1 nhóm chỉ cảnh báo; ngưỡng feature print 0,4/0,8 là giả định; thay URL chính sách/điều khoản trong StoreConfig.swift trước khi nộp.
-- Quy ước: tự push mọi nhánh; --force, repo mới/công khai, phát hành vẫn hỏi — [[QUYET_DINH]] (CLAUDE.md project: fast-forward main cũng được tự làm).
-- gh CLI mặc định là hatvosp (404 với repo này): lấy token hatvott bằng `git credential fill`, không ghi ra file.
-- CI ~6 phút/lần, phút macOS hệ số 10 trên hạn mức 2.000/tháng; commit chỉ .md không chạy CI. Tệp trong 03_iOS có tệp CRLF có tệp LF: sửa bằng script phải giữ kiểu xuống dòng.
+- Chờ người dùng ([[TASKS]]): kết quả cài thử IPA, thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ và URL chính sách.
