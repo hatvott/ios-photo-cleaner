@@ -70,10 +70,10 @@ Rủi ro chính:
 - [x] Người dùng chọn mức đồng bộ — 11/12/2026, chọn B (icon, màu, linh vật + màn chính, thẻ danh mục, màn chúc mừng như Android; còn lại kiểu iOS)
 ### Mục tiêu: Giao diện mới trên máy ảo — đạt khi: màn thật khớp mẫu đã chọn, sáng/tối đọc được, tiếng Việt không cắt chữ, app có biểu tượng, CI đạt
 - [x] Biểu tượng app dùng lại icon Android (người dùng yêu cầu 11/12/2026) — 11/12/2026, CI run 48623272188 xanh; IPA run 48624533782 có AppIcon (output/2026-12/ipa_48624533782/, giao diện còn cũ)
-- [ ] Thêm màu chủ đạo, màu danh mục vào Assets và linh vật vẽ bằng SwiftUI; CI đạt
-- [ ] Sửa màn chính theo mẫu đã chọn (thêm dung lượng trống cần khai báo DiskSpace trong PrivacyInfo.xcprivacy nếu mẫu có vòng dung lượng)
-- [ ] Sửa các màn còn lại theo mẫu đã chọn (danh sách nhóm, màn sau khi xóa)
-- [ ] CI chụp màn hình thật (sáng, tối, máy nhỏ, máy lớn), qa-lead soát, sửa lỗi
+- [x] Thêm màu chủ đạo, màu danh mục và linh vật vẽ bằng SwiftUI — 11/12/2026, CI run 48625787351 xanh
+- [x] Sửa màn chính theo mẫu B (khai báo DiskSpace trong PrivacyInfo) — 11/12/2026, ảnh máy ảo khớp mẫu (tiếng Anh, sáng): output/2026-12/giao_dien_B_48625787351/
+- [x] Màn chúc mừng sau khi xóa (nút Xong, Dọn tiếp); danh sách nhóm giữ kiểu iOS theo mẫu B — 11/12/2026, build đạt, CHƯA có ảnh chụp màn chúc mừng (kiểm ở bước dưới)
+- [ ] CI chụp màn hình thật (tiếng Việt, sáng, tối, máy nhỏ, máy lớn, màn chúc mừng), qa-lead soát, sửa lỗi
 ### Mục tiêu: IPA mới — đạt khi: người dùng cài được trên iPhone và ghi lỗi
 - [ ] Chạy job ipa, tải IPA vào output/2026-12/, gửi kèm hướng dẫn Sideloadly
 - [ ] Người dùng cài thử trên iPhone và ghi lỗi (chờ: sau khi có IPA mới)

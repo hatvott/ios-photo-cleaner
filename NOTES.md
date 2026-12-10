@@ -43,9 +43,7 @@ Cập nhật: 06/12/2026
 
 Cập nhật 11/12/2026 (Telegram).
 - Đang làm: đồng bộ giao diện iOS với Android. Phương án [[PA_20261211_0153]] đã duyệt; kế hoạch 3 mốc ở cuối [[TASKS]] (xong bước dựng ảnh mẫu, chưa sửa mã SwiftUI).
-- CHỜ người dùng: chọn A / B (gợi ý) / C từ output/2026-12/giao_dien_phuong_an/PA_A_B_C.png (đã gửi; dựng lại bằng script/dung.py). Chọn xong: sửa dòng chờ trong TASKS, ghi QUYET_DINH, rồi mới sửa mã.
-  - A: chỉ icon, màu, linh vật. B: A + màn chính, thẻ danh mục, màn chúc mừng như Android, còn lại kiểu iOS. C: gần y hệt Android + vuốt chọn, thống kê (~gấp đôi B).
-- Khi sửa mã: AppIcon đã dùng icon Android (11/12/2026), còn thiếu AccentColor và màu danh mục; icon gốc 01_Nguon/ECleanup-AI-Photo-Cleaner/docs/icon/; màu .../presentation/theme/Color.kt (chính #2E6FF2, giống #00BCD4, mờ #8B5CF6, ảnh màn hình #F5A623, video #E2549A); linh vật vẽ theo Mascot.kt, màn chúc mừng theo SuccessScreen.kt.
+- Đã chọn mức B (11/12/2026), mã đã viết và CI xanh (run 48625787351, ảnh output/2026-12/giao_dien_B_48625787351/). Còn: chụp tiếng Việt/tối/máy nhỏ, lớn/màn chúc mừng, qa-lead soát, rồi IPA mới.
 - Vòng "GB trống" cần khai báo DiskSpace trong PrivacyInfo.xcprivacy. Màn sau khi xóa phải nói dung lượng chỉ trả lại khi dọn album Đã xóa gần đây. Giữ các phần riêng iOS: độ phủ quét, hạn mức miễn phí, quyền ảnh giới hạn.
 - Đã quyết: cài iPhone thật bằng Sideloadly (Apple ID miễn phí), làm khi có IPA mới ở mốc 3. Không đưa sang iOS dọn rác hệ thống và quảng cáo.
 - Chờ người dùng nữa: thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ/URL chính sách — [[TASKS]].
