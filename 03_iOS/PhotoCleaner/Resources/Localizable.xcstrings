@@ -2065,6 +2065,123 @@
           }
         }
       }
+    },
+    "Analyzed on your device. Photos never leave your iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phân tích ngay trên máy. Ảnh không rời iPhone."
+          }
+        }
+      }
+    },
+    "Smart scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét thông minh"
+          }
+        }
+      }
+    },
+    "Free space": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "còn trống"
+          }
+        }
+      }
+    },
+    "%@ of %@ used": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã dùng %@ / %@"
+          }
+        }
+      }
+    },
+    "All clean!": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sạch bong!"
+          }
+        }
+      }
+    },
+    "about to be freed": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sắp được giải phóng"
+          }
+        }
+      }
+    },
+    "%lld items moved to Recently Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục đã chuyển vào Đã xóa gần đây"
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item moved to Recently Deleted"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items moved to Recently Deleted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Nothing was deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xóa mục nào"
+          }
+        }
+      }
+    },
+    "Clean more": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn tiếp"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

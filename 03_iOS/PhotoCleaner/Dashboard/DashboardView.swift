@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCleanerCore
 
 /// Các màn đẩy vào NavigationStack từ Dashboard.
 enum AppRoute: Hashable {
@@ -7,50 +8,45 @@ enum AppRoute: Hashable {
     case settings
 }
 
-/// Màn chính: dung lượng có thể giải phóng, trạng thái quét/độ phủ, thẻ từng loại, nút xem trước khi xóa.
+/// Màn chính (đồng bộ bản Android): thẻ gradient có linh vật, vòng dung lượng và nút quét; nút xem trước khi xóa;
+/// thẻ từng loại có ảnh nhỏ; độ phủ và hạn mức.
 struct DashboardView: View {
     @EnvironmentObject private var model: AppViewModel
     @EnvironmentObject private var quota: DeletionQuota
     @State private var path: [AppRoute] = []
     @State private var showPaywall = false
 
-    private static let appName = "ECleanup AI"
-
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                if model.isLimited {
-                    Section { LimitedAccessCard() }
-                }
-                Section {
-                    ReclaimableHeader()
-                    ScanControls()
-                }
-                if model.coverage.totalImages > 0 {
-                    CoverageSection()
-                }
-                if model.result != nil {
-                    categoriesSection
-                }
-                if !quota.isUnlocked {
-                    quotaSection
-                }
-            }
-            .listStyle(.insetGrouped)
-            .navigationTitle(Self.appName)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(value: AppRoute.settings) {
-                        Image(systemName: "gearshape")
+            ScrollView {
+                VStack(spacing: 10) {
+                    HeroCard()
+                    privacyLine
+                    if model.isLimited {
+                        LimitedAccessCard().dashboardCard()
                     }
-                    .accessibilityLabel(Text("Settings"))
+                    reviewButton
+                    if model.result != nil {
+                        categories
+                    }
+                    if model.coverage.totalImages > 0 {
+                        CoverageCard()
+                    }
+                    if !quota.isUnlocked {
+                        quotaCard
+                    }
                 }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
             }
-            .safeAreaInset(edge: .bottom) { reviewBar }
+            .background(Theme.background.ignoresSafeArea())
+            // Tiêu đề vẫn đặt để nút quay lại ở màn con có chữ.
+            .navigationTitle("ECleanup AI")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
                 case .category(let kind): CategoryView(kind: kind)
-                case .preview: DeletePreviewView()
+                case .preview: DeletePreviewView(onContinue: { path = [.category($0)] })
                 case .settings: SettingsView()
                 }
             }
@@ -69,31 +65,82 @@ struct DashboardView: View {
         }
     }
 
+    private var privacyLine: some View {
+        Label {
+            Text("Analyzed on your device. Photos never leave your iPhone.")
+        } icon: {
+            Image(systemName: "checkmark.shield.fill").foregroundStyle(Theme.success)
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
+        .padding(.vertical, 2)
+    }
+
+    // MARK: - Nút xem trước khi xóa
+
+    @ViewBuilder
+    private var reviewButton: some View {
+        let selection = model.selection
+        if selection.count > 0 {
+            Button {
+                // Chạm đúp nhanh không được đẩy 2 màn xem trước chồng nhau.
+                if path.last != .preview { path.append(.preview) }
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "sparkles")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Review and delete \(selection.count) items")
+                            .font(.subheadline.bold())
+                        Text("Frees \(Fmt.size(selection.bytes, estimated: selection.isEstimated))")
+                            .font(.footnote)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.footnote.bold())
+                }
+                .foregroundStyle(Theme.successText)
+                .multilineTextAlignment(.leading)
+                .padding(14)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Theme.success.opacity(0.13), in: RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.success.opacity(0.35)))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
     // MARK: - Các loại
 
-    private var categoriesSection: some View {
-        Section {
+    private var categories: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("What you can clean")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+                .padding(.top, 4)
+                .accessibilityAddTraits(.isHeader)
             ForEach(CleanupKind.allCases, id: \.self) { kind in
                 let summary = model.summary(for: kind)
                 if summary.itemCount > 0 {
                     NavigationLink(value: AppRoute.category(kind)) {
-                        CategoryRow(kind: kind, summary: summary)
+                        CategoryCard(kind: kind, summary: summary)
                     }
+                    .buttonStyle(.plain)
                 } else {
-                    CategoryRow(kind: kind, summary: summary)
+                    CategoryCard(kind: kind, summary: summary)
                 }
             }
-        } header: {
-            Text("What you can clean")
-        } footer: {
             Text("Photos in the gray zone, favorites and cropped or rotated copies are never selected for you.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Hạn mức miễn phí
 
-    private var quotaSection: some View {
-        Section {
+    private var quotaCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
             if let remaining = quota.remainingToday {
                 Text("Free plan: \(remaining) of \(quota.dailyLimit) left to delete today")
             }
@@ -106,67 +153,113 @@ struct DashboardView: View {
                     Image(systemName: "lock.open")
                 }
             }
-        } footer: {
             Text("The daily limit counts photos deleted with this app.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
-    }
-
-    // MARK: - Thanh xem trước khi xóa
-
-    @ViewBuilder
-    private var reviewBar: some View {
-        let selection = model.selection
-        if selection.count > 0 {
-            Button {
-                // Chạm đúp nhanh không được đẩy 2 màn xem trước chồng nhau.
-                if path.last != .preview { path.append(.preview) }
-            } label: {
-                VStack(spacing: 2) {
-                    Text("Review and delete \(selection.count) items")
-                        .font(.headline)
-                    Text("Frees \(Fmt.size(selection.bytes, estimated: selection.isEstimated))")
-                        .font(.footnote)
-                }
-                .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .padding(.horizontal)
-            .padding(.vertical, 8)
-            .background(.bar)
-        }
+        .dashboardCard()
     }
 }
 
-// MARK: - Tổng dung lượng
+private extension View {
+    func dashboardCard() -> some View {
+        padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.line))
+    }
+}
 
-private struct ReclaimableHeader: View {
+// MARK: - Thẻ đầu trang
+
+private struct HeroCard: View {
     @EnvironmentObject private var model: AppViewModel
+    @State private var storage = DeviceStorage.current()
 
     var body: some View {
-        if model.result != nil {
-            let total = model.totalReclaimable
-            VStack(alignment: .leading, spacing: 4) {
-                Text("You can free up")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Text(Fmt.size(total.bytes, estimated: total.isEstimated))
-                    .font(.largeTitle.bold())
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Mascot(size: 40)
+                Text(verbatim: "ECleanup AI").font(.headline)
+                Spacer()
+                NavigationLink(value: AppRoute.settings) {
+                    Image(systemName: "gearshape.fill")
+                        .frame(width: 44, height: 44)
+                        .background(.white.opacity(0.15), in: Circle())
+                }
+                .accessibilityLabel(Text("Settings"))
+            }
+            if let storage {
+                StorageRing(storage: storage)
+            }
+            if model.result != nil {
+                reclaimable
+            } else if model.coverage.scannedImages == 0 {
+                Text("Scan your library to find duplicates, blurry photos, screenshots and large videos. Everything stays on your device.")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+            }
+            ScanControls()
+        }
+        .foregroundStyle(.white)
+        .tint(.white)
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(Theme.heroGradient, in: RoundedRectangle(cornerRadius: 26))
+        // Đọc lại dung lượng trống sau mỗi lần quét hoặc xóa.
+        .onAppear { storage = DeviceStorage.current() }
+        .onChange(of: model.isScanning) { _ in storage = DeviceStorage.current() }
+        .onChange(of: model.lastDeletion) { _ in storage = DeviceStorage.current() }
+    }
+
+    private var reclaimable: some View {
+        let total = model.totalReclaimable
+        return VStack(spacing: 2) {
+            Text("You can free up")
+                .font(.footnote)
+                .opacity(0.85)
+            Text(Fmt.size(total.bytes, estimated: total.isEstimated))
+                .font(.title.bold())
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+            if total.isEstimated {
+                Text("Some sizes are estimates until the files are measured.")
+                    .font(.caption)
+                    .multilineTextAlignment(.center)
+                    .opacity(0.85)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct StorageRing: View {
+    let storage: DeviceStorage
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(.white.opacity(0.2), lineWidth: 12)
+            Circle()
+                .trim(from: 0, to: storage.usedFraction)
+                .stroke(.white, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 2) {
+                Text(Fmt.bytes(storage.free))
+                    .font(.system(size: 32, weight: .heavy))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                Text("Free space")
+                    .font(.subheadline.bold())
+                Text("\(Fmt.bytes(storage.used)) of \(Fmt.bytes(storage.total)) used")
+                    .font(.caption2)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
-                if total.isEstimated {
-                    Text("Some sizes are estimates until the files are measured.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                    .opacity(0.85)
             }
-            .padding(.vertical, 4)
-            .accessibilityElement(children: .combine)
-        } else if model.coverage.scannedImages == 0 {
-            Text("Scan your library to find duplicates, blurry photos, screenshots and large videos. Everything stays on your device.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            .padding(.horizontal, 20)
         }
+        .frame(width: 164, height: 164)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -177,41 +270,54 @@ private struct ScanControls: View {
 
     var body: some View {
         if model.isScanning {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(spacing: 8) {
                 ProgressView(value: model.coverage.processedFraction)
                     .accessibilityLabel(Text("Scan progress"))
                 phaseText
-                    .font(.subheadline)
+                    .font(.subheadline.weight(.semibold))
                 Text("Photos scanned: \(model.coverage.scannedImages) of \(model.coverage.totalImages)")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            Button(role: .cancel) {
-                model.cancelScan()
-            } label: {
-                Text("Stop scan")
+                    .opacity(0.85)
+                Button(role: .cancel) {
+                    model.cancelScan()
+                } label: {
+                    Text("Stop scan")
+                        .font(.subheadline.bold())
+                        .padding(.horizontal, 20)
+                        .frame(minHeight: 44)
+                        .background(.white.opacity(0.18), in: Capsule())
+                }
             }
         } else if model.isDetecting {
             HStack(spacing: 12) {
                 ProgressView()
                 Text("Grouping results…")
             }
+            .frame(minHeight: 44)
         } else {
-            if let status = statusText {
-                Text(status)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            Button {
-                model.startScan()
-            } label: {
-                Label {
-                    Text(buttonTitle)
-                } icon: {
-                    Image(systemName: "magnifyingglass")
+            VStack(spacing: 8) {
+                Button {
+                    model.startScan()
+                } label: {
+                    Label {
+                        Text(buttonTitle)
+                    } icon: {
+                        Image(systemName: "sparkles")
+                    }
+                    .font(.headline)
+                    .foregroundStyle(Theme.primary)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(.white, in: Capsule())
+                }
+                .padding(.horizontal, 20)
+                .disabled(!model.hasAccess)
+                if let status = statusText {
+                    Text(status)
+                        .font(.caption)
+                        .multilineTextAlignment(.center)
+                        .opacity(0.85)
                 }
             }
-            .disabled(!model.hasAccess)
         }
     }
 
@@ -229,7 +335,7 @@ private struct ScanControls: View {
             return "Resume scan"
         default:
             if model.canResumeScan { return "Resume scan" }
-            return model.lastFullScanDate == nil ? "Start scan" : "Scan again"
+            return model.lastFullScanDate == nil ? "Smart scan" : "Scan again"
         }
     }
 
@@ -256,12 +362,17 @@ private struct ScanControls: View {
 
 // MARK: - Độ phủ
 
-private struct CoverageSection: View {
+private struct CoverageCard: View {
     @EnvironmentObject private var model: AppViewModel
 
     var body: some View {
         let c = model.coverage
-        Section {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Coverage")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+                .accessibilityAddTraits(.isHeader)
             LabeledContent {
                 Text("\(c.scannedImages) / \(c.totalImages)")
             } label: {
@@ -288,53 +399,79 @@ private struct CoverageSection: View {
                     Text("Allowed by you")
                 }
             }
-        } header: {
-            Text("Coverage")
-        } footer: {
             if c.inCloudOnly > 0 {
                 Text("Photos stored only in iCloud are skipped because the app never uses the network for your photos. Download the originals in the Photos app to include them.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
+        .dashboardCard()
     }
 }
 
 // MARK: - Thẻ loại
 
-private struct CategoryRow: View {
+private struct CategoryCard: View {
+    @EnvironmentObject private var model: AppViewModel
     let kind: CleanupKind
     let summary: SectionSummary
 
     var body: some View {
+        let found = summary.itemCount > 0
+        let color = found ? kind.tint : Color.gray
         HStack(spacing: 12) {
             Image(systemName: kind.symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 32, height: 32)
-                .background(summary.itemCount > 0 ? kind.tint : Color.gray, in: RoundedRectangle(cornerRadius: 7))
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(color)
+                .frame(width: 42, height: 42)
+                .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(kind.title)
-                Text(countText)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.bold())
+                Text(detailText)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(found ? kind.tint : Color.secondary)
             }
-            Spacer(minLength: 8)
-            if summary.itemCount > 0 {
-                Text(Fmt.size(summary.reclaimableBytes, estimated: summary.reclaimableIsEstimated))
-                    .font(.subheadline)
+            Spacer(minLength: 4)
+            if found {
+                thumbnails
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.trailing)
+                    .accessibilityHidden(true)
             }
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.line))
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private var countText: String {
-        if summary.itemCount == 0 { return String(localized: "None found") }
-        switch kind {
-        case .duplicate, .similar: return String(localized: "\(summary.groupCount) groups")
-        case .largeVideo: return String(localized: "\(summary.itemCount) videos")
-        default: return String(localized: "\(summary.itemCount) photos")
+    /// Tối đa 3 ảnh đầu của loại, xếp chồng.
+    private var thumbnails: some View {
+        let items = (model.section(kind)?.groups ?? []).lazy.flatMap { $0.items }.prefix(3)
+        let ids: [String] = items.map { $0.id }
+        return HStack(spacing: -10) {
+            ForEach(ids, id: \.self) { id in
+                AssetThumbnailView(id: id, library: model.library, pixelSide: 120)
+                    .frame(width: 36, height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.surface, lineWidth: 2))
+            }
         }
+    }
+
+    private var detailText: String {
+        if summary.itemCount == 0 { return String(localized: "None found") }
+        let count: String
+        switch kind {
+        case .duplicate, .similar: count = String(localized: "\(summary.groupCount) groups")
+        case .largeVideo: count = String(localized: "\(summary.itemCount) videos")
+        default: count = String(localized: "\(summary.itemCount) photos")
+        }
+        return count + " · " + Fmt.size(summary.reclaimableBytes, estimated: summary.reclaimableIsEstimated)
     }
 }

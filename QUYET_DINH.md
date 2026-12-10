@@ -10,3 +10,4 @@
 - 07/12/2026 — Tự động push git lên repo hatvott/ios-photo-cleaner, không cần hỏi (trừ --force, repo mới/công khai, phát hành) — người dùng nhắn "Tự động đẩy git ko cần phải hỏi tôi" — Telegram
 - 11/12/2026 — Duyệt phương án đồng bộ giao diện iOS với Android: dựng ảnh mẫu 3 mức A/B/C cho chọn trước khi sửa mã; cài thử iPhone bằng Sideloadly theo gợi ý — người dùng duyệt phương án — Telegram ([[PA_20261211_0153]])
 - 11/12/2026 — App iOS dùng lại biểu tượng của bản Android — giữ nhận diện đồng nhất — người dùng nhắn Telegram
+- 11/12/2026 — Giao diện iOS đồng bộ với Android mức B — theo gợi ý trong [[PA_20261211_0153]] — người dùng nhắn "B nhed" — Telegram

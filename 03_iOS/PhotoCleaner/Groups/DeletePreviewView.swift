@@ -8,6 +8,9 @@ import SwiftUI
 /// - Còn 0: hiện thẳng PaywallView.
 /// Chỉ ghi nhận vào hạn mức khi PhotoKit báo xóa thành công (không tính khi người dùng bấm Hủy ở hộp thoại hệ thống).
 struct DeletePreviewView: View {
+    /// Chuyển thẳng sang loại còn mục để dọn (từ màn chúc mừng).
+    var onContinue: (CleanupKind) -> Void = { _ in }
+
     @EnvironmentObject private var model: AppViewModel
     @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var quota: DeletionQuota
@@ -87,18 +90,18 @@ struct DeletePreviewView: View {
         } message: {
             Text("You selected \(selection.count), but the free plan allows \(remainingToday ?? 0) more today. The rest stay selected for tomorrow.")
         }
-        .alert(
-            Text("Done"),
-            isPresented: Binding(get: { report != nil }, set: { if !$0 { report = nil } })
-        ) {
-            Button {
-                report = nil
-                if model.selectedItems.isEmpty { dismiss() }
-            } label: {
-                Text("OK")
+        .fullScreenCover(isPresented: Binding(get: { report != nil }, set: { if !$0 { report = nil } })) {
+            if let report {
+                SuccessView(outcome: report, details: reportDetails, onDone: {
+                    self.report = nil
+                    if model.selectedItems.isEmpty { dismiss() }
+                }, onContinue: nextKind.map { kind in
+                    {
+                        self.report = nil
+                        onContinue(kind)
+                    }
+                })
             }
-        } message: {
-            Text(reportMessage)
         }
     }
 
@@ -240,27 +243,26 @@ struct DeletePreviewView: View {
         }
     }
 
-    private var reportMessage: String {
-        guard let report else { return "" }
+    /// Loại đầu tiên còn mục để dọn.
+    private var nextKind: CleanupKind? {
+        CleanupKind.allCases.first { model.summary(for: $0).itemCount > 0 }
+    }
+
+    /// Ghi chú riêng của lần xóa này (mục bị bỏ qua, mục còn chọn vì hết hạn mức).
+    private var reportDetails: [String] {
+        guard let report else { return [] }
         var parts: [String] = []
-        if report.deletedCount > 0 {
-            let size = Fmt.size(report.freedBytes, estimated: report.freedBytesIsEstimated)
-            parts.append(String(localized: "\(report.deletedCount) deleted. About \(size) will be freed once Recently Deleted is emptied.",
-                                comment: "Kết quả xóa; %lld là số mục, %@ là dung lượng"))
-        }
         if skippedCount > 0 {
             parts.append(String(localized: "Not deleted: \(skippedCount) (marked as favorite or no longer in the library).",
                                 comment: "Số mục không xóa vì vừa được đánh dấu yêu thích hoặc không còn trong thư viện"))
         }
         if report.deletedCount > 0 {
-            parts.append(String(localized: "To get the space back now, open Photos, go to Albums > Recently Deleted and delete them there.",
-                                comment: "Hướng dẫn dọn album Đã xóa gần đây"))
             let stillSelected = model.selectedItems.count
             if let remaining = remainingToday, stillSelected > 0 {
                 parts.append(String(localized: "Still selected: \(stillSelected). Free deletions left today: \(remaining).",
                                     comment: "Còn mục đang chọn sau khi xóa một phần"))
             }
         }
-        return parts.joined(separator: "\n\n")
+        return parts
     }
 }

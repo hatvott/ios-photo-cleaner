@@ -67,7 +67,7 @@ Rủi ro chính:
 ## Kế hoạch: Đồng bộ giao diện iOS với Android (duyệt 11/12/2026)
 ### Mục tiêu: Chọn mẫu giao diện — đạt khi: người dùng chọn được A, B hoặc C từ ảnh mẫu
 - [x] Dựng ảnh mẫu 3 phương án (màn chính, danh sách nhóm, sau khi xóa) và gửi người dùng — 11/12/2026, output/2026-12/giao_dien_phuong_an/PA_A_B_C.png (mô phỏng HTML, số liệu giả lập)
-- [ ] Người dùng chọn mức đồng bộ (chờ: chọn A / B / C từ ảnh PA_A_B_C.png — gợi ý B)
+- [x] Người dùng chọn mức đồng bộ — 11/12/2026, chọn B (icon, màu, linh vật + màn chính, thẻ danh mục, màn chúc mừng như Android; còn lại kiểu iOS)
 ### Mục tiêu: Giao diện mới trên máy ảo — đạt khi: màn thật khớp mẫu đã chọn, sáng/tối đọc được, tiếng Việt không cắt chữ, app có biểu tượng, CI đạt
 - [x] Biểu tượng app dùng lại icon Android (người dùng yêu cầu 11/12/2026) — 11/12/2026, CI run 48623272188 xanh; IPA run 48624533782 có AppIcon (output/2026-12/ipa_48624533782/, giao diện còn cũ)
 - [ ] Thêm màu chủ đạo, màu danh mục vào Assets và linh vật vẽ bằng SwiftUI; CI đạt

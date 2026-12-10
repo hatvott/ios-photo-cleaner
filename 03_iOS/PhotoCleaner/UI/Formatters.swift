@@ -54,14 +54,15 @@ extension CleanupKind {
         }
     }
 
+    /// Màu theo bản Android; ảnh chụp màn hình cũ không có bên Android.
     var tint: Color {
         switch self {
-        case .duplicate: return .blue
-        case .similar: return .indigo
-        case .blurry: return .orange
-        case .screenshot: return .teal
-        case .oldScreenshot: return .brown
-        case .largeVideo: return .pink
+        case .duplicate: return Theme.primary
+        case .similar: return Color(hex: 0x00BCD4)
+        case .blurry: return Color(hex: 0x8B5CF6)
+        case .screenshot: return Color(hex: 0xF5A623)
+        case .oldScreenshot: return Color(hex: 0xA97142)
+        case .largeVideo: return Color(hex: 0xE2549A)
         }
     }
 
