@@ -42,14 +42,14 @@ Cập nhật: 06/12/2026
 ## Bối cảnh gần nhất
 
 Cập nhật 11/12/2026 (Telegram).
-- Đang làm: đồng bộ giao diện iOS với Android, mức B (người dùng chọn 11/12/2026). Phương án [[PA_20261211_0153]], kế hoạch 3 mốc ở cuối [[TASKS]]; hub tự chạy tiếp đến hết việc.
+- Đồng bộ giao diện iOS với Android, mức B: đã xong 11/12/2026, chờ người dùng cài thử trên iPhone. Phương án [[PA_20261211_0153]].
 - Đã xong: icon Android làm AppIcon, màu + linh vật (UI/Theme.swift, Mascot.swift, DeviceStorage.swift), màn chính mới (DashboardView), màn chúc mừng (Groups/SuccessView.swift, nút Xong/Dọn tiếp). CI run 48625787351 xanh, 37 test app đạt.
-- Mới kiểm bằng ảnh thật: màn chính, tiếng Anh, sáng (output/2026-12/giao_dien_B_48625787351/, đã gửi người dùng). Chưa chụp màn chúc mừng.
-- Bước kế: CI chụp tiếng Việt, tối, máy nhỏ, máy lớn, màn chúc mừng (sửa PhotoCleanerUITests/SmokeUITests.swift, ci/ trong 03_iOS), qa-lead soát, sửa lỗi; rồi chạy job ipa (gh workflow run ios.yml --ref ci/macos -f ipa=true), tải IPA vào output/2026-12/, gửi kèm hướng dẫn Sideloadly.
+- Ảnh máy ảo (tiếng Việt, sáng/tối, iPhone SE 3 và 16 Pro Max, màn chúc mừng): output/2026-12/shots_48630665394/. Chụp lại: gh workflow run ios.yml --ref ci/macos -f shots=true (~10 phút).
+- Bước kế: nhận lỗi người dùng báo sau khi cài; tạo IPA mới bằng -f ipa=true.
 - Quyết định: app dùng lại icon Android; mức B (còn lại giữ kiểu iOS); cài iPhone bằng Sideloadly (Apple ID miễn phí); không đưa sang iOS dọn rác hệ thống và quảng cáo.
 - Chờ người dùng: thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ/URL chính sách — [[TASKS]].
 - Repo riêng tư hatvott/ios-photo-cleaner: main = 2981d10; nhánh ci/macos đi trước, đã push, chưa đưa lên main.
-- Bản hiện hành: mã 03_iOS/ (ci/macos); IPA mới nhất output/2026-12/ipa_48624533782/ (có icon, giao diện cũ); [[Huong_dan_cai_iPhone_Sideloadly_20261207]]; rà mã output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md (output/ không vào git). Chưa chạy trên iPhone thật.
+- Bản hiện hành: mã 03_iOS/ (ci/macos); IPA mới nhất output/2026-12/ipa_48632723149/; [[Huong_dan_cai_iPhone_Sideloadly_20261207]]; rà mã output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md (output/ không vào git). Chưa chạy trên iPhone thật.
 - Luật chọn ảnh GIỮ (GroupModels.isBetterKeeper): yêu thích → số pixel → sharpnessTier → dung lượng → mới hơn → id.
 - Còn mở: hiệu năng 50.000 ảnh; xóa hết ảnh 1 nhóm chỉ cảnh báo; ngưỡng feature print 0,4/0,8 là giả định; thay URL chính sách/điều khoản trong StoreConfig.swift trước khi nộp.
 - Quy ước: tự push mọi nhánh; --force, repo mới/công khai, phát hành vẫn hỏi — [[QUYET_DINH]] (CLAUDE.md project: fast-forward main cũng được tự làm).

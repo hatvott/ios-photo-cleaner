@@ -73,7 +73,7 @@ Rủi ro chính:
 - [x] Thêm màu chủ đạo, màu danh mục và linh vật vẽ bằng SwiftUI — 11/12/2026, CI run 48625787351 xanh
 - [x] Sửa màn chính theo mẫu B (khai báo DiskSpace trong PrivacyInfo) — 11/12/2026, ảnh máy ảo khớp mẫu (tiếng Anh, sáng): output/2026-12/giao_dien_B_48625787351/
 - [x] Màn chúc mừng sau khi xóa (nút Xong, Dọn tiếp); danh sách nhóm giữ kiểu iOS theo mẫu B — 11/12/2026, build đạt, CHƯA có ảnh chụp màn chúc mừng (kiểm ở bước dưới)
-- [ ] CI chụp màn hình thật (tiếng Việt, sáng, tối, máy nhỏ, máy lớn, màn chúc mừng), qa-lead soát, sửa lỗi
+- [x] CI chụp màn hình thật (tiếng Việt, sáng, tối, máy nhỏ, máy lớn, màn chúc mừng), qa-lead soát, sửa lỗi — 11/12/2026, job `shots` (ci/shots.sh, bấm tay) trên iPhone SE 3 và 16 Pro Max, xóa thật được trên máy ảo; sửa 1 lỗi nội dung đè thanh trạng thái; run 48630665394 đạt 8/8 (output/2026-12/shots_48630665394/); soát theo chuẩn qa-lead, không gọi agent riêng
 ### Mục tiêu: IPA mới — đạt khi: người dùng cài được trên iPhone và ghi lỗi
-- [ ] Chạy job ipa, tải IPA vào output/2026-12/, gửi kèm hướng dẫn Sideloadly
-- [ ] Người dùng cài thử trên iPhone và ghi lỗi (chờ: sau khi có IPA mới)
+- [x] Chạy job ipa, tải IPA vào output/2026-12/, gửi kèm hướng dẫn Sideloadly — 11/12/2026, run 48632723149, output/2026-12/ipa_48632723149/PhotoCleaner_debug_unsigned.ipa
+- [ ] Người dùng cài thử trên iPhone và ghi lỗi (chờ: cài IPA 48632723149 theo 02_Bao_cao/Huong_dan_cai_iPhone_Sideloadly_20261207.md, gửi lại ảnh chụp lỗi và đời iPhone/iOS)
