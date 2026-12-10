@@ -35,7 +35,7 @@ Rủi ro chính:
 - [x] Sửa 4 lỗi nhẹ còn mở sau rà mã — 07/12/2026, log lỗi thresholds.json, kết thúc background task đồng bộ, kẹp biên kéo ảnh phóng to, smoke CI báo đỏ khi UI test lỗi/chỉ mục rỗng; commit 9165eaa trên ci/macos, CI run 47853836839 xanh (37 test app, smoke 861 ảnh, SMOKE: dat); kẹp biên cần thử tay trên máy thật
 - [ ] Đo feature print Revision2 trên iPhone thật: kiểm FeaturePrintService.isUsable = true, chấm smoke_pairs.csv (bản DEBUG, -smokeAutoScan) bằng 04_Do_luong/cham_cap_featureprint.py để chốt ngưỡng trùng 0,4 / giống 0,8 (đang là giả định); cần cách cài lên iPhone (dòng dưới)
 - [x] Fast-forward main lên ci/macos — 07/12/2026, main a6ef8dd..69ce311 trên hatvott/ios-photo-cleaner (người dùng duyệt /duyet; CI đạt run 47841789624)
-- [ ] Cài app lên iPhone thật để test (chờ: chọn cách — A: CI build IPA chưa ký, chủ máy cài bằng Sideloadly trên Windows với Apple ID miễn phí, hết hạn sau 7 ngày, không tốn tiền; B: đăng ký Apple Developer Program khoảng 99 USD/năm, CI ký và đẩy lên TestFlight, cài qua app TestFlight, cũng là đường để lên App Store; C: mượn/thuê Mac, cắm iPhone và chạy từ Xcode. Gợi ý: A để test ngay, B khi chốt phát hành)
+- [ ] Cài app lên iPhone thật để test (đã duyệt 11/12/2026: cách A — Sideloadly trên Windows với Apple ID miễn phí, theo gợi ý trong PA_20261211_0153; chủ máy cài khi có IPA mới ở mốc M3 của kế hoạch giao diện) — hướng dẫn: 02_Bao_cao/Huong_dan_cai_iPhone_Sideloadly_20261207.md
 - [x] Chuẩn bị sẵn cách A để đo trên iPhone (chưa chọn thay người dùng) — 07/12/2026, CI job `ipa` (bấm tay) xuất IPA chưa ký bản DEBUG, run 47856131614 xanh, IPA 3,0 MB tại output/2026-12/ipa_47856131614/ (không vào git); mục "Đo đạc" trong Cài đặt bản DEBUG (xem isUsable, bật ghi cặp không cần -smokeAutoScan, chia sẻ tệp đo, chặn >3.000 ảnh); cham_cap_featureprint.py thêm --chi-manifest; hướng dẫn 02_Bao_cao/Huong_dan_cai_iPhone_Sideloadly_20261207.md; CI test run 47856120705 xanh (37 test app, smoke đạt). Chưa cài thử trên iPhone
 - [ ] M0-b: mở 03_iOS trên Mac, build, chạy trên iPhone, đếm PHAsset — chủ máy test một lần trên Mac theo hướng dẫn + checklist (gói zip v2 gửi 06/12/2026; nên dùng bản v3 output/2026-12/iOS_PhotoCleaner_ma_nguon_v3_20261206.zip)
 - [x] Cách sửa lỗi build trên Mac — 07/12/2026, CI xanh, main = a6ef8dd (đã duyệt 06/12/2026: A-a, CI macOS trên repo riêng tư hatvott) — bước: [x] repo + push main 07/12/2026; [x] workflow .github/workflows/ios.yml trên nhánh ci/macos (commit 00319e3, cục bộ); [x] push nhánh ci/macos (đã duyệt 07/12/2026, CI chạy lần đầu, run 47718259587); [x] đọc log, sửa lỗi build đến khi xanh — 07/12/2026, CI lần 2 (run 47718609609) XANH: build app + 76 test (51 lõi + 25 app trên Simulator iPhone 16) đạt (lần 1 07/12/2026: swift test lõi 51/51 đạt; build app lỗi AppViewModel.swift:212 thiếu import PhotosUI, đã sửa commit 6a524a1, đã duyệt push 07/12/2026); [x] merge ci/macos vào main — 07/12/2026, fast-forward 98c0aca..a6ef8dd (đã duyệt 07/12/2026)
@@ -63,3 +63,16 @@ Rủi ro chính:
 - [x] Mô hình kinh doanh — 06/12/2026, đã duyệt miễn phí 50 ảnh/ngày + mua một lần, không quảng cáo; đã đưa vào mã (Store/StoreConfig.swift, DeletionQuota.swift, PaywallView.swift; product id com.hatvott.photocleaner.unlock), giá thật chốt khi tạo sản phẩm trên App Store Connect (M4)
 - [ ] Liên hệ hỗ trợ và URL chính sách quyền riêng tư (chờ: email hỗ trợ + nơi đăng chính sách — gợi ý: email riêng cho app, đăng chính sách bằng GitHub Pages của hatvott; cần trước khi nộp App Store)
 - [ ] M4: TestFlight, thanh toán, privacy policy, nộp App Review (đăng App Store chỉ khi chủ duyệt)
+
+## Kế hoạch: Đồng bộ giao diện iOS với Android (duyệt 11/12/2026)
+### Mục tiêu: Chọn mẫu giao diện — đạt khi: người dùng chọn được A, B hoặc C từ ảnh mẫu
+- [x] Dựng ảnh mẫu 3 phương án (màn chính, danh sách nhóm, sau khi xóa) và gửi người dùng — 11/12/2026, output/2026-12/giao_dien_phuong_an/PA_A_B_C.png (mô phỏng HTML, số liệu giả lập)
+- [ ] Người dùng chọn mức đồng bộ (chờ: chọn A / B / C từ ảnh PA_A_B_C.png — gợi ý B)
+### Mục tiêu: Giao diện mới trên máy ảo — đạt khi: màn thật khớp mẫu đã chọn, sáng/tối đọc được, tiếng Việt không cắt chữ, app có biểu tượng, CI đạt
+- [ ] Thêm Assets (biểu tượng app, màu chủ đạo, màu danh mục) và linh vật vẽ bằng SwiftUI; CI đạt
+- [ ] Sửa màn chính theo mẫu đã chọn (thêm dung lượng trống cần khai báo DiskSpace trong PrivacyInfo.xcprivacy nếu mẫu có vòng dung lượng)
+- [ ] Sửa các màn còn lại theo mẫu đã chọn (danh sách nhóm, màn sau khi xóa)
+- [ ] CI chụp màn hình thật (sáng, tối, máy nhỏ, máy lớn), qa-lead soát, sửa lỗi
+### Mục tiêu: IPA mới — đạt khi: người dùng cài được trên iPhone và ghi lỗi
+- [ ] Chạy job ipa, tải IPA vào output/2026-12/, gửi kèm hướng dẫn Sideloadly
+- [ ] Người dùng cài thử trên iPhone và ghi lỗi (chờ: sau khi có IPA mới)

@@ -8,3 +8,4 @@
 - 06/12/2026 — Dùng máy Mac sẵn có của chủ máy để build M0-b (không thuê Mac từ xa) — chủ máy báo có Mac — Telegram ([[Huong_dan_build_tren_Mac_20261206]])
 - 06/12/2026 — Hoàn thiện mã đủ tính năng trên Windows trước, test trên Mac một lần sau; chọn theo gợi ý: CI macOS trên repo riêng tư hatvott, miễn phí 50 ảnh/ngày + mua một lần không quảng cáo, tên hiển thị ECleanup AI — người dùng duyệt phương án — Telegram ([[PA_20261206_1904]])
 - 07/12/2026 — Tự động push git lên repo hatvott/ios-photo-cleaner, không cần hỏi (trừ --force, repo mới/công khai, phát hành) — người dùng nhắn "Tự động đẩy git ko cần phải hỏi tôi" — Telegram
+- 11/12/2026 — Duyệt phương án đồng bộ giao diện iOS với Android: dựng ảnh mẫu 3 mức A/B/C cho chọn trước khi sửa mã; cài thử iPhone bằng Sideloadly theo gợi ý — người dùng duyệt phương án — Telegram ([[PA_20261211_0153]])
