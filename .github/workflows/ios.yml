@@ -18,13 +18,18 @@ on:
         type: boolean
         default: false
 
+      bench:
+        description: 'Chỉ đo thời gian, RAM gom nhóm với 1.000/10.000/50.000 ảnh giả lập'
+        type: boolean
+        default: false
+
 concurrency:
   group: ios-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   test:
-    if: ${{ !inputs.ipa && !inputs.shots }}
+    if: ${{ !inputs.ipa && !inputs.shots && !inputs.bench }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -193,3 +198,20 @@ jobs:
           path: shots/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Đo gom nhóm lõi ở quy mô lớn (dữ liệu giả lập). Chỉ chạy khi bấm tay (tick "bench").
+  bench:
+    if: ${{ inputs.bench }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Đo gom nhóm (release)
+        working-directory: 03_iOS/Packages/PhotoCleanerCore
+        env:
+          BENCH: '1'
+        run: |
+          set -o pipefail
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          swift test -c release -Xswiftc -enable-testing --filter GroupingBenchmarkTests 2>&1 | tee bench.log | tail -30
