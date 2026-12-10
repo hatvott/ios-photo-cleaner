@@ -24,7 +24,7 @@ Rủi ro chính:
 
 ## Kế hoạch: App iOS dọn ảnh ECleanup AI (duyệt 06/12/2026)
 ### Mục tiêu: M0 Mac, Xcode, iPhone thử — đạt khi: app chạy trên iPhone thật và đếm đúng số PHAsset
-- [ ] Máy build (đã duyệt 06/12/2026: dùng máy Mac sẵn có của chủ máy; chưa biết chip/macOS) — hướng dẫn: 02_Bao_cao/Huong_dan_build_tren_Mac_20261206.md, mã gửi kèm zip
+- [ ] Máy build (đã duyệt 06/12/2026: dùng máy Mac sẵn có của chủ máy; chưa biết chip/macOS) — hướng dẫn: 02_Bao_cao/Huong_dan_build_tren_Mac_20261206.md, mã gửi kèm zip (chờ: cần chủ máy chạy trên Mac; CI macOS đã build và test được nhưng không cắm được iPhone — gợi ý: bỏ qua Mac, cài IPA bằng Sideloadly)
 - [ ] Thiết bị thử (chờ: iPhone nào — gợi ý: 1 iPhone đời mới ≥128 GB để riêng cho thư viện thử 50.000 ảnh, thêm 1 máy đời cũ nếu có sẵn)
 - [x] Tạo repo riêng tư trên hatvott và push — 07/12/2026, github.com/hatvott/ios-photo-cleaner (riêng tư), đẩy nhánh main đến 98c0aca sau khi người dùng duyệt
 - [x] M0-a (làm trên Windows): khung mã iOS — 06/12/2026, 03_iOS/ (21 file Swift ~2.500 dòng, XcodeGen, package PhotoCleanerCore + test, PhotoKit/Vision/GRDB/BGTask, SwiftUI tối thiểu, workflow CI); review đọc mã đạt, CHƯA build, 16 TODO(Mac) trong 03_iOS/README.md
@@ -33,11 +33,11 @@ Rủi ro chính:
 - [x] Rà toàn bộ mã iOS và sửa lỗi triệt để — 07/12/2026, 2 vòng rà + chấm nhóm theo nhãn: sửa 43 lỗi (10 nghiêm trọng, gồm luật chọn ảnh giữ để bản nén kém thắng ảnh gốc), CI run 47850134641 xanh (58 test lõi, 37 test app, chạy thử Simulator: 96 nhóm trùng + 36 nhóm giống, 0 nhóm lẫn nhãn), commit 7b85a2e..4c6c00e trên ci/macos; tổng hợp và việc còn mở: output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md
 - [x] Fast-forward main lên ci/macos sau đợt rà mã — 07/12/2026, main 69ce311..2981d10 trên hatvott/ios-photo-cleaner (người dùng duyệt /duyet; CI đạt run 47850134641)
 - [x] Sửa 4 lỗi nhẹ còn mở sau rà mã — 07/12/2026, log lỗi thresholds.json, kết thúc background task đồng bộ, kẹp biên kéo ảnh phóng to, smoke CI báo đỏ khi UI test lỗi/chỉ mục rỗng; commit 9165eaa trên ci/macos, CI run 47853836839 xanh (37 test app, smoke 861 ảnh, SMOKE: dat); kẹp biên cần thử tay trên máy thật
-- [ ] Đo feature print Revision2 trên iPhone thật: kiểm FeaturePrintService.isUsable = true, chấm smoke_pairs.csv (bản DEBUG, -smokeAutoScan) bằng 04_Do_luong/cham_cap_featureprint.py để chốt ngưỡng trùng 0,4 / giống 0,8 (đang là giả định); cần cách cài lên iPhone (dòng dưới)
+- [ ] Đo feature print Revision2 trên iPhone thật: kiểm FeaturePrintService.isUsable = true, chấm smoke_pairs.csv (bản DEBUG, -smokeAutoScan) bằng 04_Do_luong/cham_cap_featureprint.py để chốt ngưỡng trùng 0,4 / giống 0,8 (đang là giả định); cần cách cài lên iPhone (dòng dưới) (chờ: cần iPhone thật, Simulator không phân biệt được ảnh — gợi ý: cài IPA 48632723149, mở mục Đo đạc, gửi lại tệp đo)
 - [x] Fast-forward main lên ci/macos — 07/12/2026, main a6ef8dd..69ce311 trên hatvott/ios-photo-cleaner (người dùng duyệt /duyet; CI đạt run 47841789624)
-- [ ] Cài app lên iPhone thật để test (đã duyệt 11/12/2026: cách A — Sideloadly trên Windows với Apple ID miễn phí, theo gợi ý trong PA_20261211_0153; chủ máy cài khi có IPA mới ở mốc M3 của kế hoạch giao diện) — hướng dẫn: 02_Bao_cao/Huong_dan_cai_iPhone_Sideloadly_20261207.md
+- [ ] Cài app lên iPhone thật để test (đã duyệt 11/12/2026: cách A — Sideloadly trên Windows với Apple ID miễn phí, theo gợi ý trong PA_20261211_0153; chủ máy cài khi có IPA mới ở mốc M3 của kế hoạch giao diện) — hướng dẫn: 02_Bao_cao/Huong_dan_cai_iPhone_Sideloadly_20261207.md (chờ: chủ máy cài IPA 48632723149 theo hướng dẫn Sideloadly)
 - [x] Chuẩn bị sẵn cách A để đo trên iPhone (chưa chọn thay người dùng) — 07/12/2026, CI job `ipa` (bấm tay) xuất IPA chưa ký bản DEBUG, run 47856131614 xanh, IPA 3,0 MB tại output/2026-12/ipa_47856131614/ (không vào git); mục "Đo đạc" trong Cài đặt bản DEBUG (xem isUsable, bật ghi cặp không cần -smokeAutoScan, chia sẻ tệp đo, chặn >3.000 ảnh); cham_cap_featureprint.py thêm --chi-manifest; hướng dẫn 02_Bao_cao/Huong_dan_cai_iPhone_Sideloadly_20261207.md; CI test run 47856120705 xanh (37 test app, smoke đạt). Chưa cài thử trên iPhone
-- [ ] M0-b: mở 03_iOS trên Mac, build, chạy trên iPhone, đếm PHAsset — chủ máy test một lần trên Mac theo hướng dẫn + checklist (gói zip v2 gửi 06/12/2026; nên dùng bản v3 output/2026-12/iOS_PhotoCleaner_ma_nguon_v3_20261206.zip)
+- [ ] M0-b: mở 03_iOS trên Mac, build, chạy trên iPhone, đếm PHAsset — chủ máy test một lần trên Mac theo hướng dẫn + checklist (gói zip v2 gửi 06/12/2026; nên dùng bản v3 output/2026-12/iOS_PhotoCleaner_ma_nguon_v3_20261206.zip) (chờ: cần iPhone thật — gợi ý: dùng Sideloadly, báo số ảnh app đếm được so với app Ảnh)
 - [x] Cách sửa lỗi build trên Mac — 07/12/2026, CI xanh, main = a6ef8dd (đã duyệt 06/12/2026: A-a, CI macOS trên repo riêng tư hatvott) — bước: [x] repo + push main 07/12/2026; [x] workflow .github/workflows/ios.yml trên nhánh ci/macos (commit 00319e3, cục bộ); [x] push nhánh ci/macos (đã duyệt 07/12/2026, CI chạy lần đầu, run 47718259587); [x] đọc log, sửa lỗi build đến khi xanh — 07/12/2026, CI lần 2 (run 47718609609) XANH: build app + 76 test (51 lõi + 25 app trên Simulator iPhone 16) đạt (lần 1 07/12/2026: swift test lõi 51/51 đạt; build app lỗi AppViewModel.swift:212 thiếu import PhotosUI, đã sửa commit 6a524a1, đã duyệt push 07/12/2026); [x] merge ci/macos vào main — 07/12/2026, fast-forward 98c0aca..a6ef8dd (đã duyệt 07/12/2026)
 
 ### Mục tiêu: M1 Bộ ảnh nhãn và công cụ đo — đạt khi: có precision/recall/F1 từng loại và ngưỡng chốt theo đường PR
@@ -45,24 +45,24 @@ Rủi ro chính:
 - [x] M1-a (làm trên Windows): bộ công cụ đo — 06/12/2026, 04_Do_luong/ (sinh biến thể, thuật toán tham chiếu, đo P/R, 11/11 test đạt); kết quả bộ tổng hợp: 04_Do_luong/ket_qua/ket_qua_bo_tong_hop_20261206.md
 - [ ] Chuẩn bị bộ ảnh thật có nhãn (chờ: chủ máy chọn ~250 ảnh gốc + ảnh giống/mờ thật vào 04_Do_luong/_anh_that/ theo README — gợi ý: lấy từ thư viện điện thoại, ảnh chỉ để trên máy, không commit)
 - [x] Quyết xử lý ảnh xoay 90/180 và cắt viền 10% — 06/12/2026, giữ hash 4 hướng xoay + hash vùng giữa; đo trên bộ tổng hợp: recall lọc trùng 0,61→0,98, không thêm cặp âm ở ngưỡng biến thể 12 (15 thì gấp đôi) → đổi phashVariantMaxHamming 15→12 (giả định, đo lại trên ảnh thật ở M1); 04_Do_luong/do_bien_the.py, ket_qua/ket_qua_bien_the_20261206.md, 14/14 test Python đạt
-- [ ] M1: bộ ảnh nhãn + harness đo + prototype 4 bộ phát hiện
+- [ ] M1: bộ ảnh nhãn + harness đo + prototype 4 bộ phát hiện (chờ: công cụ đo và 4 bộ phát hiện đã có mã, còn thiếu ảnh thật có nhãn — gợi ý: chủ máy chọn ~250 ảnh gốc)
 
 ### Mục tiêu: M2 Luồng quét — đạt khi: đo trên máy thật thời gian quét lần đầu, quét tăng dần và RAM
-- [ ] M2: luồng quét lô, chỉ mục GRDB, quét tăng dần
+- [ ] M2: luồng quét lô, chỉ mục GRDB, quét tăng dần (chờ: mã đã xong và chạy trên Simulator, còn đo trên iPhone thật — gợi ý: cài IPA, ghi thời gian quét)
 
 ### Mục tiêu: M3 Giao diện và xóa — đạt khi: luồng quét, chọn, xóa chạy trên máy thật, thử 3 cỡ máy
 - [x] Sửa nền màn danh sách nhóm và xem trước khi xóa (thẻ không thấy khung ở giao diện sáng) — 06/12/2026, thêm nền systemGroupedBackground ở CategoryView, DeletePreviewView; chưa build, cần kiểm trên Mac. Hai điểm còn lại trong ghi_chu.md không phải lỗi: 25 MB là mốc nhỏ nhất trong largeVideoOptionsMB; chấm trang đã có nền interactive
 - [x] Hoàn thiện mã đủ tính năng trên Windows (PA_20261206_1904) — 06/12/2026, đủ 5 đợt, ~6.800 dòng Swift, CHƯA build; checklist 02_Bao_cao/Checklist_thu_tren_Mac_v1.md (130 bước), chính sách quyền riêng tư v1 (dự thảo), review chéo ĐẠT có điều kiện (sửa 5 lỗi), 48 TODO(Mac) trong 03_iOS/README.md; zip output/2026-12/iOS_PhotoCleaner_ma_nguon_v2_20261206.zip
 - [ ] Rà bản dịch tiếng Việt trong Localizable.xcstrings (chờ: chủ máy đọc lại khi test Simulator, ghi chuỗi chưa ổn vào checklist)
 - [x] Ảnh mô phỏng giao diện từ mã SwiftUI (chưa phải ảnh app thật) — 06/12/2026, 15 màn, output/2026-12/giao_dien_mo_phong_20261206/ (ghi_chu.md có 5 điểm UI cần sửa: URL chính sách example.com, footer ghi cứng 25 MB, thẻ nhóm không thấy khung ở giao diện sáng, chấm trang mờ)
-- [ ] M3: giao diện SwiftUI, xóa, BGProcessingTask
+- [ ] M3: giao diện SwiftUI, xóa, BGProcessingTask (chờ: mã đã xong và soát trên Simulator, còn thử trên iPhone thật — gợi ý: cài IPA, gửi ảnh lỗi)
 
 ### Mục tiêu: M4 TestFlight và App Review — đạt khi: có tester ngoài dùng và luồng chính không crash
 - [ ] Tài khoản Apple Developer (chờ: đăng ký 99 USD/năm dưới tên cá nhân hay tổ chức — gợi ý: dùng Personal Team miễn phí ở M0–M2, đăng ký cá nhân trước M4)
 - [ ] Tên app (đã duyệt 06/12/2026: tên hiển thị "ECleanup AI", còn phải kiểm trùng tên trên App Store trước M4; kiểm sơ bộ 06/12/2026 bằng tìm web: chưa thấy app tên đúng "ECleanup", có tên gần là "Cleanup AI - Phone Cleaner" apps.apple.com/app/id6444210913 và "Easy Cleanup: AI Phone Cleaner" id6746401979; kiểm chính thức khi giữ tên trong App Store Connect) — bước: [x] 07/12/2026 tra iTunes Search API (itunes.apple.com/search, cửa hàng US và VN, từ khóa ECleanup / ECleanup AI / E Cleanup / Cleanup AI): không có app tên "ECleanup"; tên gần nhất "Cleanup AI - Phone Cleaner" (Maxima Apps), "Cleanup AI - Clean Up Storage", "AI Cleanup" → rủi ro bị coi là tên na ná ở mức thấp-vừa [suy luận]; [ ] giữ tên trong App Store Connect (cần tài khoản Apple Developer, xem dòng trên) (cũ: giữ "ECleanup AI" hay đặt tên mới — gợi ý: giữ ECleanup AI sau khi kiểm trùng tên trên App Store)
 - [x] Mô hình kinh doanh — 06/12/2026, đã duyệt miễn phí 50 ảnh/ngày + mua một lần, không quảng cáo; đã đưa vào mã (Store/StoreConfig.swift, DeletionQuota.swift, PaywallView.swift; product id com.hatvott.photocleaner.unlock), giá thật chốt khi tạo sản phẩm trên App Store Connect (M4)
 - [ ] Liên hệ hỗ trợ và URL chính sách quyền riêng tư (chờ: email hỗ trợ + nơi đăng chính sách — gợi ý: email riêng cho app, đăng chính sách bằng GitHub Pages của hatvott; cần trước khi nộp App Store)
-- [ ] M4: TestFlight, thanh toán, privacy policy, nộp App Review (đăng App Store chỉ khi chủ duyệt)
+- [ ] M4: TestFlight, thanh toán, privacy policy, nộp App Review (đăng App Store chỉ khi chủ duyệt) (chờ: cần tài khoản Apple Developer, email hỗ trợ, URL chính sách và kết quả thử trên iPhone)
 
 ## Kế hoạch: Đồng bộ giao diện iOS với Android (duyệt 11/12/2026)
 ### Mục tiêu: Chọn mẫu giao diện — đạt khi: người dùng chọn được A, B hoặc C từ ảnh mẫu
