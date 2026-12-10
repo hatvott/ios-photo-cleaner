@@ -62,6 +62,92 @@ final class SmokeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Allow photo access"].exists, "Van o trang xin quyen anh")
     }
 
+    // MARK: - Chụp màn hình giao diện (ci/shots.sh, chạy sau testGrantPhotosAndScan trên cùng máy ảo)
+
+    private func launchVietnamese() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-smokeAutoScan", "-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN",
+                               "-onboarding.introSeen", "YES"]
+        app.launch()
+        return app
+    }
+
+    /// Chờ quét và nhóm xong: có nút xem trước và không còn vòng quay.
+    private func waitForResults(_ app: XCUIApplication) -> Bool {
+        guard app.buttons["dash.review"].waitForExistence(timeout: 240) else { return false }
+        let deadline = Date().addingTimeInterval(240)
+        while Date() < deadline {
+            sleep(5)
+            if app.activityIndicators.count == 0 && app.progressIndicators.count == 0 { return true }
+        }
+        return false
+    }
+
+    private var prefix: String { ProcessInfo.processInfo.environment["SHOT_PREFIX"] ?? "shot" }
+
+    func testScreenshots() throws {
+        continueAfterFailure = true
+        let app = launchVietnamese()
+        XCTAssertTrue(waitForResults(app), "Khong thay ket qua quet")
+        shot("\(prefix)_1_man_chinh")
+        app.swipeUp()
+        sleep(2)
+        shot("\(prefix)_2_man_chinh_cuon")
+
+        let category = app.buttons.matching(identifier: "dash.category").firstMatch
+        if category.waitForExistence(timeout: 5) {
+            category.tap()
+            sleep(3)
+            shot("\(prefix)_3_danh_sach_nhom")
+            app.navigationBars.buttons.firstMatch.tap()
+            sleep(2)
+        } else {
+            XCTFail("Khong co the loai nao")
+        }
+
+        app.swipeDown()
+        sleep(2)
+        app.buttons["dash.review"].tap()
+        sleep(3)
+        shot("\(prefix)_4_xem_truoc_xoa")
+    }
+
+    /// Xóa thật trên máy ảo (ảnh tổng hợp) để chụp màn chúc mừng.
+    func testDeleteShowsSuccess() throws {
+        continueAfterFailure = false
+        let app = launchVietnamese()
+        XCTAssertTrue(waitForResults(app), "Khong thay ket qua quet")
+        app.buttons["dash.review"].tap()
+        let delete = app.buttons["preview.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 10))
+        delete.tap()
+
+        // Hộp xác nhận của app: "Xóa", hoặc khi vượt hạn mức ngày thì "Xóa N mục lớn nhất".
+        let confirm = app.buttons.matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", "Xóa", "lớn nhất")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10), "Khong thay hop xac nhan")
+        shot("\(prefix)_5_xac_nhan_xoa")
+        confirm.tap()
+
+        // Hộp thoại xóa của hệ thống.
+        let done = app.buttons["success.done"]
+        let deadline = Date().addingTimeInterval(40)
+        while Date() < deadline && !done.exists {
+            for label in ["Delete", "Xóa"] {
+                let b = springboard.buttons[label]
+                if b.exists && b.isHittable { b.tap(); break }
+            }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        if !done.waitForExistence(timeout: 10) {
+            shot("\(prefix)_6_loi_khong_thay_man_chuc_mung")
+            log("cay giao dien:\n\(springboard.debugDescription.prefix(2000))\n\(app.debugDescription.prefix(3000))")
+            XCTFail("Khong thay man chuc mung")
+            return
+        }
+        sleep(3)
+        shot("\(prefix)_6_man_chuc_mung")
+    }
+
     /// Tìm nút cấp quyền đầy đủ trên hộp thoại hệ thống (springboard hoặc ngay trong tiến trình app).
     private func systemAllowButton(timeout: TimeInterval) -> XCUIElement? {
         let labels = ["Allow Full Access", "Allow Access to All Photos", "Allow All Photos", "Allow", "OK"]

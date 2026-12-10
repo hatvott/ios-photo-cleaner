@@ -13,6 +13,10 @@ on:
         description: 'Chỉ xuất IPA chưa ký bản DEBUG để cài bằng Sideloadly (bỏ qua test)'
         type: boolean
         default: false
+      shots:
+        description: 'Chỉ chụp màn hình giao diện (tiếng Việt, sáng/tối, máy nhỏ/lớn, màn chúc mừng)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}-${{ github.event_name }}
@@ -20,7 +24,7 @@ concurrency:
 
 jobs:
   test:
-    if: ${{ !inputs.ipa }}
+    if: ${{ !inputs.ipa && !inputs.shots }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -151,3 +155,41 @@ jobs:
         with:
           name: ipa-log
           path: xcodebuild-ipa.log
+
+  # Ảnh chụp giao diện thật trên máy ảo để soát trước khi xuất IPA. Chỉ chạy khi bấm tay (tick "shots").
+  shots:
+    if: ${{ inputs.shots }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài XcodeGen
+        run: brew install xcodegen
+
+      - name: Tạo project Xcode
+        working-directory: 03_iOS
+        run: xcodegen generate
+
+      - name: Build app + test (Simulator)
+        working-directory: 03_iOS
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project PhotoCleaner.xcodeproj \
+            -scheme PhotoCleaner \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ../DerivedData \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-build.log | tail -30
+
+      - name: Chụp màn hình
+        run: bash ci/shots.sh
+
+      - name: Lưu ảnh và log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7

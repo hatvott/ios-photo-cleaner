@@ -58,6 +58,7 @@ struct SuccessView: View {
                 Button(action: onDone) {
                     pill(Text("Done"), filled: onContinue == nil)
                 }
+                .accessibilityIdentifier("success.done")
                 if let onContinue {
                     Button(action: onContinue) {
                         pill(Text("Clean more"), filled: true)

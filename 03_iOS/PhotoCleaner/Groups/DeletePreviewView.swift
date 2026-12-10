@@ -164,6 +164,7 @@ struct DeletePreviewView: View {
         .tint(.red)
         .controlSize(.large)
         .disabled(count == 0 || isDeleting)
+        .accessibilityIdentifier("preview.delete")
         .padding(.horizontal)
         .padding(.vertical, 8)
         .background(.bar)
