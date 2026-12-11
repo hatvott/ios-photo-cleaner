@@ -37,6 +37,15 @@ final class SmokeUITests: XCTestCase {
             tapped += 1
         }
         log("so lan bam hop thoai he thong: \(tapped)")
+
+        // Hướng dẫn nhanh lần đầu (app mới cài): chụp rồi bỏ qua, nếu không nó che màn quét.
+        let skip = app.buttons["guide.skip"]
+        if skip.waitForExistence(timeout: 10) {
+            shot("02_huong_dan")
+            skip.tap()
+        } else {
+            XCTFail("Khong thay huong dan lan dau")
+        }
         shot("02_sau_cap_quyen")
 
         // Cho app quét (DashboardView tự quét khi có -smokeAutoScan). Chụp mỗi phút, dừng khi hết "Grouping results…"
@@ -67,7 +76,7 @@ final class SmokeUITests: XCTestCase {
     private func launchVietnamese() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-smokeAutoScan", "-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN",
-                               "-onboarding.introSeen", "YES"]
+                               "-onboarding.introSeen", "YES", "-guide.seen", "YES"]
         app.launch()
         return app
     }
@@ -213,6 +222,18 @@ final class SmokeUITests: XCTestCase {
         XCTAssertEqual(reminder.value as? String, "0", "Nhac don phai mac dinh tat")
         sleep(1)
         shot("\(prefix)_11_nhac_don_\(suffix)")
+
+        let guide = app.buttons["settings.guide"]
+        for _ in 0..<4 where !(guide.exists && guide.isHittable) { app.swipeUp() }
+        XCTAssertTrue(guide.waitForExistence(timeout: 5), "Khong co muc huong dan")
+        sleep(1)
+        shot("\(prefix)_12_gioi_thieu_\(suffix)")
+        guide.tap()
+        let skip = app.buttons["guide.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 10), "Khong mo duoc huong dan")
+        sleep(1)
+        shot("\(prefix)_13_huong_dan_\(suffix)")
+        skip.tap()
         app.terminate()
     }
 

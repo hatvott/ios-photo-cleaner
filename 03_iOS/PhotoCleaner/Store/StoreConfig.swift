@@ -22,3 +22,22 @@ enum StoreConfig {
     static var showPrivacyPolicyLink: Bool { !isPlaceholder(privacyPolicyURL) }
     static var showTermsOfUseLink: Bool { !isPlaceholder(termsOfUseURL) }
 }
+
+/// Thông tin cho mục Giới thiệu. Để rỗng thì nút tương ứng bị ẩn.
+enum AboutConfig {
+    // TODO: điền Apple ID của app (chuỗi số trong App Store Connect) và email hỗ trợ.
+    static let appStoreID = ""
+    static let supportEmail = ""
+
+    static var appStoreURL: URL? {
+        appStoreID.isEmpty ? nil : URL(string: "https://apps.apple.com/app/id\(appStoreID)")
+    }
+
+    static var reviewURL: URL? {
+        appStoreID.isEmpty ? nil : URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")
+    }
+
+    static var feedbackURL: URL? {
+        supportEmail.isEmpty ? nil : URL(string: "mailto:\(supportEmail)?subject=ECleanup%20AI")
+    }
+}

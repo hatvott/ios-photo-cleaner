@@ -17,6 +17,8 @@ struct DashboardView: View {
     @EnvironmentObject private var quota: DeletionQuota
     @State private var path: [AppRoute] = []
     @State private var showPaywall = false
+    @AppStorage(GuideView.seenKey) private var guideSeen = false
+    @State private var showGuide = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -61,7 +63,13 @@ struct DashboardView: View {
             }
         }
         .sheet(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showGuide) { GuideView() }
         .task {
+            // Đánh dấu ngay khi hiện: vuốt đóng hay tắt app giữa chừng cũng không hiện lại.
+            if !guideSeen {
+                guideSeen = true
+                showGuide = true
+            }
             // Mở app khi đã có lần quét trước: quét tăng dần và dựng kết quả (scenePhase .active cũng gọi; startScan tự chặn gọi đôi).
             var autoScan = model.lastFullScanDate != nil
             #if DEBUG
@@ -297,6 +305,7 @@ private struct ScanControls: View {
                 Text("Photos scanned: \(model.coverage.scannedImages) of \(model.coverage.totalImages)")
                     .font(.footnote)
                     .opacity(0.85)
+                ScanTip()
                 Button(role: .cancel) {
                     model.cancelScan()
                 } label: {
@@ -375,6 +384,27 @@ private struct ScanControls: View {
                 return String(localized: "Last full scan: \(Fmt.dateTime(date))")
             }
             return String(localized: "The first scan can take a while on a large library. Keep the app open and the device charging.")
+        }
+    }
+}
+
+/// Mẹo xoay vòng trong lúc quét, đổi mỗi 6 giây.
+private struct ScanTip: View {
+    private static let tips: [LocalizedStringKey] = [
+        "Tip: nothing is deleted until you confirm.",
+        "Tip: favorite photos are never selected for you.",
+        "Tip: deleted items stay in Recently Deleted for 30 days.",
+        "Tip: swipe mode lets you review items one at a time."
+    ]
+    private static let interval: TimeInterval = 6
+
+    var body: some View {
+        TimelineView(.periodic(from: Date(timeIntervalSinceReferenceDate: 0), by: Self.interval)) { context in
+            let step = Int(context.date.timeIntervalSinceReferenceDate / Self.interval)
+            Text(Self.tips[step % Self.tips.count])
+                .font(.footnote)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
         }
     }
 }

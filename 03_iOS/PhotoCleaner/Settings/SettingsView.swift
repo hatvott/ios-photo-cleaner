@@ -1,19 +1,19 @@
 import SwiftUI
 
-/// Cài đặt: mua/khôi phục, ngưỡng phát hiện, quyền riêng tư, xóa chỉ mục, phiên bản.
+/// Cài đặt: mua/khôi phục, ngưỡng phát hiện, xóa chỉ mục, giới thiệu (quyền riêng tư, hướng dẫn).
 struct SettingsView: View {
     @EnvironmentObject private var model: AppViewModel
     @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var quota: DeletionQuota
     @State private var showPaywall = false
     @State private var confirmReset = false
+    @State private var showGuide = false
 
     var body: some View {
         Form {
             purchaseSection
             detectionSection
             ReminderSection()
-            privacySection
             dataSection
             #if DEBUG
             DebugMeasureSection()
@@ -23,6 +23,7 @@ struct SettingsView: View {
         .navigationTitle(Text("Settings"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showGuide) { GuideView() }
         // Lỗi khôi phục/mua phát sinh ở màn này (Paywall có hộp thoại riêng, nên không hiện đôi khi đang mở Paywall).
         .alert(
             Text("Something went wrong"),
@@ -126,36 +127,6 @@ struct SettingsView: View {
         base.contains(current) ? base : (base + [current]).sorted()
     }
 
-    // MARK: - Quyền riêng tư
-
-    private var privacySection: some View {
-        Section {
-            // Ẩn khi URL còn là placeholder example.com (xem StoreConfig).
-            if StoreConfig.showPrivacyPolicyLink {
-                Link(destination: StoreConfig.privacyPolicyURL) {
-                    Label {
-                        Text("Privacy Policy")
-                    } icon: {
-                        Image(systemName: "hand.raised")
-                    }
-                }
-            }
-            if StoreConfig.showTermsOfUseLink {
-                Link(destination: StoreConfig.termsOfUseURL) {
-                    Label {
-                        Text("Terms of Use")
-                    } icon: {
-                        Image(systemName: "doc.text")
-                    }
-                }
-            }
-        } header: {
-            Text("Privacy")
-        } footer: {
-            Text("Photos are analyzed on your device and never uploaded. The app has no ads and no tracking.")
-        }
-    }
-
     // MARK: - Dữ liệu
 
     private var dataSection: some View {
@@ -175,17 +146,86 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Phiên bản
+    // MARK: - Giới thiệu
 
     private var aboutSection: some View {
         Section {
+            LabeledContent {
+                Text(verbatim: "ECleanup AI")
+            } label: {
+                Text("Name")
+            }
             LabeledContent {
                 Text(versionText)
             } label: {
                 Text("Version")
             }
+            Button {
+                showGuide = true
+            } label: {
+                Label {
+                    Text("How to use")
+                } icon: {
+                    Image(systemName: "questionmark.circle")
+                }
+            }
+            .accessibilityIdentifier("settings.guide")
+            // Ẩn khi URL còn là placeholder example.com (xem StoreConfig).
+            if StoreConfig.showPrivacyPolicyLink {
+                Link(destination: StoreConfig.privacyPolicyURL) {
+                    Label {
+                        Text("Privacy Policy")
+                    } icon: {
+                        Image(systemName: "hand.raised")
+                    }
+                }
+            }
+            if StoreConfig.showTermsOfUseLink {
+                Link(destination: StoreConfig.termsOfUseURL) {
+                    Label {
+                        Text("Terms of Use")
+                    } icon: {
+                        Image(systemName: "doc.text")
+                    }
+                }
+            }
+            contactLinks
         } header: {
             Text("About")
+        } footer: {
+            Text("Photos are analyzed on your device and never uploaded. The app has no ads and no tracking.")
+        }
+    }
+
+    /// Đánh giá, chia sẻ, phản hồi: chỉ hiện khi đã điền mã app / email trong AboutConfig.
+    @ViewBuilder
+    private var contactLinks: some View {
+        if let url = AboutConfig.reviewURL {
+            Link(destination: url) {
+                Label {
+                    Text("Rate the app")
+                } icon: {
+                    Image(systemName: "star")
+                }
+            }
+        }
+        if let url = AboutConfig.appStoreURL {
+            ShareLink(item: url) {
+                Label {
+                    Text("Share the app")
+                } icon: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }
+        }
+        if let url = AboutConfig.feedbackURL {
+            Link(destination: url) {
+                Label {
+                    Text("Send feedback")
+                } icon: {
+                    Image(systemName: "envelope")
+                }
+            }
         }
     }
 

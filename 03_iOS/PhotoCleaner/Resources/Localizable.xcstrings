@@ -1166,17 +1166,6 @@
         }
       }
     },
-    "Privacy": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quyền riêng tư"
-          }
-        }
-      }
-    },
     "Privacy Policy": {
       "extractionState": "manual",
       "localizations": {
@@ -2538,6 +2527,215 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dành vài phút dọn ảnh trùng và ảnh mờ."
+          }
+        }
+      }
+    },
+    "Skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua"
+          }
+        }
+      }
+    },
+    "Next": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp"
+          }
+        }
+      }
+    },
+    "Scan your library": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét thư viện"
+          }
+        }
+      }
+    },
+    "Tap Smart scan and keep the app open. Progress is saved if you stop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm \"Quét thông minh\" và giữ ứng dụng mở. Nếu dừng giữa chừng, tiến độ vẫn được lưu."
+          }
+        }
+      }
+    },
+    "Review before you delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem lại trước khi xóa"
+          }
+        }
+      }
+    },
+    "Open a category to check each item. Swipe mode lets you go through them one at a time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở từng loại để kiểm tra từng mục. Chế độ vuốt giúp xem lần lượt từng mục."
+          }
+        }
+      }
+    },
+    "Delete safely": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa an toàn"
+          }
+        }
+      }
+    },
+    "iOS asks you to confirm. Deleted items stay in Recently Deleted for 30 days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS sẽ hỏi xác nhận. Mục đã xóa nằm trong \"Đã xóa gần đây\" 30 ngày."
+          }
+        }
+      }
+    },
+    "Tip: nothing is deleted until you confirm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo: không có gì bị xóa khi bạn chưa xác nhận."
+          }
+        }
+      }
+    },
+    "Tip: favorite photos are never selected for you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo: ảnh yêu thích không bao giờ bị tự chọn."
+          }
+        }
+      }
+    },
+    "Tip: deleted items stay in Recently Deleted for 30 days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo: mục đã xóa nằm trong \"Đã xóa gần đây\" 30 ngày."
+          }
+        }
+      }
+    },
+    "Tip: swipe mode lets you review items one at a time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo: chế độ vuốt giúp xem lại từng mục một."
+          }
+        }
+      }
+    },
+    "Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên"
+          }
+        }
+      }
+    },
+    "How to use": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cách dùng"
+          }
+        }
+      }
+    },
+    "Rate the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đánh giá ứng dụng"
+          }
+        }
+      }
+    },
+    "Share the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chia sẻ ứng dụng"
+          }
+        }
+      }
+    },
+    "Send feedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi phản hồi"
+          }
+        }
+      }
+    },
+    "Photo access is off, so scanning was skipped.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có quyền truy cập ảnh nên bỏ qua lần quét."
+          }
+        }
+      }
+    },
+    "The photo library returned no items, so the index was left unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư viện ảnh không trả về mục nào nên chỉ mục được giữ nguyên."
           }
         }
       }

@@ -127,7 +127,7 @@ struct OnboardingView: View {
     }
 }
 
-private struct IntroPage: View {
+struct IntroPage: View {
     let symbol: String
     let title: Text
     let message: Text
