@@ -336,7 +336,7 @@ final class PhotoLibraryService: @unchecked Sendable {
                 shot.attach(continuation)
                 let sawDegraded = Flag()
                 let id = manager.requestImage(for: asset, targetSize: size, contentMode: .aspectFit, options: options) { image, info in
-                    if (info?[PHImageCancelledKey] as? Bool) == true { return shot.resolve(.cancelled) }
+                    if (info?[PHImageCancelledKey] as? Bool) == true { shot.resolve(.cancelled); return }
                     // Bản degraded có ảnh: chờ bản đầy đủ. highQualityFormat chỉ nên gọi 1 lần.
                     // TODO(Mac): kiểm chất lượng thumbnail và số lần gọi callback khi tắt mạng.
                     if (info?[PHImageResultIsDegradedKey] as? Bool) == true, image != nil {
@@ -347,7 +347,7 @@ final class PhotoLibraryService: @unchecked Sendable {
                         }
                         return
                     }
-                    if let image { return shot.resolve(.image(image)) }
+                    if let image { shot.resolve(.image(image)); return }
                     let inCloud = (info?[PHImageResultIsInCloudKey] as? Bool) == true
                     shot.resolve(inCloud ? .inCloud : .unavailable)
                 }
@@ -383,7 +383,7 @@ final class PhotoLibraryService: @unchecked Sendable {
             await withCheckedContinuation { (continuation: CheckedContinuation<PlayerItemResult, Never>) in
                 shot.attach(continuation)
                 let id = PHImageManager.default().requestPlayerItem(forVideo: asset, options: options) { item, info in
-                    if let item { return shot.resolve(.item(item)) }
+                    if let item { shot.resolve(.item(item)); return }
                     let inCloud = (info?[PHImageResultIsInCloudKey] as? Bool) == true
                     shot.resolve(inCloud ? .inCloud : .unavailable)
                 }
@@ -444,7 +444,7 @@ final class PhotoLibraryService: @unchecked Sendable {
                 let id = PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { avAsset, _, _ in
                     guard let url = (avAsset as? AVURLAsset)?.url,
                           let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
-                    else { return shot.resolve(nil) }
+                    else { shot.resolve(nil); return }
                     shot.resolve(Int64(size))
                 }
                 hook.set { PHImageManager.default().cancelImageRequest(id) }
