@@ -186,6 +186,34 @@ final class SmokeUITests: XCTestCase {
         }
         sleep(3)
         shot("\(prefix)_6_man_chuc_mung")
+
+        // Mở lại app: lịch sử phải còn; rồi chụp màn lịch sử và phần nhắc dọn, sáng và tối.
+        app.terminate()
+        shotHistoryAndReminder(suffix: "sang")
+        XCUIDevice.shared.appearance = .dark
+        shotHistoryAndReminder(suffix: "toi")
+        XCUIDevice.shared.appearance = .light
+    }
+
+    private func shotHistoryAndReminder(suffix: String) {
+        let app = launchVietnamese()
+        let history = app.buttons["dash.history"]
+        XCTAssertTrue(history.waitForExistence(timeout: 30), "Khong co nut lich su")
+        history.tap()
+        XCTAssertTrue(app.staticTexts["history.total"].waitForExistence(timeout: 10), "Lich su trong sau khi xoa")
+        sleep(2)
+        shot("\(prefix)_10_lich_su_\(suffix)")
+        app.navigationBars.buttons.firstMatch.tap()
+        let settings = app.buttons["dash.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+        let reminder = app.switches["settings.reminder"]
+        for _ in 0..<4 where !(reminder.exists && reminder.isHittable) { app.swipeUp() }
+        XCTAssertTrue(reminder.waitForExistence(timeout: 5), "Khong co cong tac nhac don")
+        XCTAssertEqual(reminder.value as? String, "0", "Nhac don phai mac dinh tat")
+        sleep(1)
+        shot("\(prefix)_11_nhac_don_\(suffix)")
+        app.terminate()
     }
 
     /// Tìm nút cấp quyền đầy đủ trên hộp thoại hệ thống (springboard hoặc ngay trong tiến trình app).

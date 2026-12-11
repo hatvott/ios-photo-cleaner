@@ -160,6 +160,12 @@ final class AppViewModel: ObservableObject {
     @Published private(set) var lastDeletion: DeletionOutcome?
     @Published var errorMessage: String?
 
+    // Lịch sử dọn dẹp: tệp riêng trong Application Support (được sao lưu, không bị xóa cùng chỉ mục).
+    @Published private(set) var history = CleanupHistory()
+    private let historyURL = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("cleanup_history.json")
+
     let env: AppEnvironment
     private var scanTask: Task<Void, Never>?
     private var refineTask: Task<Void, Never>?
@@ -190,6 +196,7 @@ final class AppViewModel: ObservableObject {
         if let mb = defaults.object(forKey: PrefKey.largeVideoMB) as? Int, mb >= 25 { prefs.largeVideoMinMB = mb }
         if let days = defaults.object(forKey: PrefKey.oldScreenshotDays) as? Int, days >= 1 { prefs.oldScreenshotDays = days }
         self.preferences = prefs
+        history = (try? CleanupHistory.load(from: historyURL)) ?? CleanupHistory()
         reloadCoverageFromStore()
     }
 
@@ -686,12 +693,26 @@ final class AppViewModel: ObservableObject {
             outcome.deletedCount = deleted.count
             outcome.freedBytes = bytes
             outcome.freedBytesIsEstimated = estimated
+            recordHistory(outcome)
         } catch {
             outcome.errorMessage = error.localizedDescription
             errorMessage = error.localizedDescription
         }
         lastDeletion = outcome
         return outcome
+    }
+
+    /// Ảnh đã xóa thật rồi nên lỗi ghi lịch sử chỉ ghi log, không báo thành lỗi xóa.
+    private func recordHistory(_ outcome: DeletionOutcome) {
+        let record = CleanupRecord(
+            date: Date(), itemCount: outcome.deletedCount, freedBytes: outcome.freedBytes,
+            isEstimated: outcome.freedBytesIsEstimated
+        )
+        do {
+            history = try CleanupHistory.append(record, at: historyURL)
+        } catch {
+            NSLog("Khong ghi duoc lich su don dep: %@", String(describing: error))
+        }
     }
 
     // MARK: - Nội bộ UI

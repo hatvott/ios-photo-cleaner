@@ -6,6 +6,7 @@ enum AppRoute: Hashable {
     case category(CleanupKind)
     case swipe(CleanupKind)
     case preview
+    case history
     case settings
 }
 
@@ -54,6 +55,7 @@ struct DashboardView: View {
                 case .category(let kind): CategoryView(kind: kind)
                 case .swipe(let kind): SwipeReviewView(kind: kind)
                 case .preview: DeletePreviewView(onContinue: { path = [.category($0)] })
+                case .history: HistoryView()
                 case .settings: SettingsView()
                 }
             }
@@ -191,12 +193,20 @@ private struct HeroCard: View {
                 Mascot(size: 40)
                 Text(verbatim: "ECleanup AI").font(.headline)
                 Spacer()
+                NavigationLink(value: AppRoute.history) {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .frame(width: 44, height: 44)
+                        .background(.white.opacity(0.15), in: Circle())
+                }
+                .accessibilityLabel(Text("Cleanup history"))
+                .accessibilityIdentifier("dash.history")
                 NavigationLink(value: AppRoute.settings) {
                     Image(systemName: "gearshape.fill")
                         .frame(width: 44, height: 44)
                         .background(.white.opacity(0.15), in: Circle())
                 }
                 .accessibilityLabel(Text("Settings"))
+                .accessibilityIdentifier("dash.settings")
             }
             if let storage {
                 StorageRing(storage: storage)

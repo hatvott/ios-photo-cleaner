@@ -12,6 +12,7 @@ struct SettingsView: View {
         Form {
             purchaseSection
             detectionSection
+            ReminderSection()
             privacySection
             dataSection
             #if DEBUG

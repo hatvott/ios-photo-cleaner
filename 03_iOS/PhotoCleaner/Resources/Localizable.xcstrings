@@ -2325,6 +2325,222 @@
           }
         }
       }
+    },
+    "Cleanup history": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch sử dọn dẹp"
+          }
+        }
+      }
+    },
+    "No cleanups yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có lần dọn nào"
+          }
+        }
+      }
+    },
+    "Photos and videos you delete with this app will show up here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh và video bạn xóa bằng ứng dụng này sẽ hiện ở đây."
+          }
+        }
+      }
+    },
+    "Deleted items stay in Recently Deleted for 30 days. The space is freed once it is emptied.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục đã xóa nằm trong \"Đã xóa gần đây\" 30 ngày. Dung lượng được giải phóng sau khi dọn mục đó."
+          }
+        }
+      }
+    },
+    "Last 30 days": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 ngày gần nhất"
+          }
+        }
+      }
+    },
+    "By day": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo ngày"
+          }
+        }
+      }
+    },
+    "Day": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày"
+          }
+        }
+      }
+    },
+    "Freed": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giải phóng"
+          }
+        }
+      }
+    },
+    "Freed %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giải phóng %@"
+          }
+        }
+      }
+    },
+    "Freed about %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giải phóng khoảng %@"
+          }
+        }
+      }
+    },
+    "%lld items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục"
+          }
+        }
+      }
+    },
+    "Reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhắc nhở"
+          }
+        }
+      }
+    },
+    "Weekend cleanup reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhắc dọn cuối tuần"
+          }
+        }
+      }
+    },
+    "A notification every Saturday at 10:00. Off by default.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo lúc 10:00 thứ Bảy hằng tuần. Mặc định tắt."
+          }
+        }
+      }
+    },
+    "Notifications are turned off": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo đang bị tắt"
+          }
+        }
+      }
+    },
+    "Allow notifications for this app in iOS Settings, then turn the reminder on again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy cho phép thông báo của ứng dụng trong Cài đặt iOS, rồi bật lại nhắc nhở."
+          }
+        }
+      }
+    },
+    "Time to clean up": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đến lúc dọn ảnh"
+          }
+        }
+      }
+    },
+    "Take a few minutes to clear duplicate and blurry photos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dành vài phút dọn ảnh trùng và ảnh mờ."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
