@@ -46,7 +46,7 @@ Cập nhật 12/12/2026 (Telegram), trước khi đổi phiên.
 Đang làm dở: [[PA_20261211_2337]] sửa lag/quét chậm (đã duyệt 11/12/2026, kế hoạch trong [[TASKS]]).
 - M1 sửa mã XONG, commit 8bcc152, CHƯA build/test: lô 16 ảnh, bỏ nạp trước, thumbnail phân tích chờ tối đa 8 giây (chỉ có bản kém thì bỏ sau 2 giây), số đo ScanMetrics trong mục Đo đạc, job ipa bật -O (vẫn DEBUG), test ScanMetricsTests.
 - M2 (CI test, ảnh máy ảo, IPA) và M3 (đo trên iPhone) đang chờ. Ảnh chỉ trên iCloud vẫn không được phân tích, chỉ đếm riêng.
-- Chặn: GitHub Actions không khởi chạy vì thanh toán/trần chi tiêu (run 48829207802, 11/12/2026).
+- 12/12/2026: người dùng chuyển repo sang CÔNG KHAI nên CI chạy lại; sửa 1 lỗi build; test run 48830272266 xanh; IPA mới output/2026-12/ipa_48833324751/ (đã gửi); job shots run 48834007127 chạy lâu (>25 phút), chờ ảnh soát. Còn chờ: người dùng cài IPA và gửi dòng số đo.
 - Khi CI mở lại: gh workflow run ios.yml -R hatvott/ios-photo-cleaner --ref ci/macos (test), -f shots=true, soát ảnh, -f ipa=true, tải IPA vào output/2026-12/ipa_<run>/, gửi người dùng.
 - Cùng chờ build: tính năng M2 (340caac, lịch sử, nhắc dọn) và M3 (dbabd8f, hướng dẫn, giới thiệu) của [[PA_20261211_2000]]. M1 của phương án đó (video, vuốt chọn) đã đạt.
 
