@@ -8,6 +8,7 @@ struct PhotoViewerView: View {
     @Environment(\.dismiss) private var dismiss
     let request: ViewerRequest
     @State private var current: String
+    @State private var playingVideo = false
 
     init(request: ViewerRequest) {
         self.request = request
@@ -24,6 +25,11 @@ struct PhotoViewerView: View {
                 ForEach(Array(request.ids.enumerated()), id: \.element) { index, id in
                     ZoomableImage(id: id, library: model.library, item: model.item(id: id),
                                   isActive: abs(index - currentIndex) <= 1)
+                        .overlay {
+                            if model.item(id: id)?.isVideo == true {
+                                PlayButton { playingVideo = true }
+                            }
+                        }
                         .tag(id)
                 }
             }
@@ -44,13 +50,13 @@ struct PhotoViewerView: View {
         }
         .overlay(alignment: .bottom) { infoBar }
         .preferredColorScheme(.dark)
+        .fullScreenCover(isPresented: $playingVideo) { VideoPlayerScreen(id: current) }
     }
 
     @ViewBuilder
     private var infoBar: some View {
         if let item = model.item(id: current) {
             let size = model.sizeInfo(for: current)
-            let isOn = model.isSelected(current)
             VStack(spacing: 10) {
                 VStack(spacing: 2) {
                     Text(item.note)
@@ -65,20 +71,7 @@ struct PhotoViewerView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Button {
-                    model.toggle(current)
-                } label: {
-                    Label {
-                        isOn ? Text("Deselect") : Text("Select for deletion")
-                    } icon: {
-                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 28)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(isOn ? .red : .accentColor)
-                .controlSize(.large)
-                .accessibilityValue(isOn ? Text("Selected for deletion") : Text("Not selected"))
+                SelectionToggleButton(id: current)
             }
             .padding()
             .background(.ultraThinMaterial)

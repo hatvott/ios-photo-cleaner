@@ -24,6 +24,15 @@ struct CategoryView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal)
+                if !model.swipeCandidates(for: kind).isEmpty {
+                    NavigationLink(value: AppRoute.swipe(kind)) {
+                        Label("Swipe to review", systemImage: "hand.draw")
+                            .frame(maxWidth: .infinity, minHeight: 28)
+                    }
+                    .buttonStyle(.bordered)
+                    .padding(.horizontal)
+                    .accessibilityIdentifier("category.swipe")
+                }
                 if let section, !section.groups.isEmpty {
                     if kind.isGrouped {
                         ForEach(Array(section.groups.enumerated()), id: \.element.id) { index, group in
@@ -53,9 +62,14 @@ struct CategoryView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) { selectionMenu }
         }
-        .safeAreaInset(edge: .bottom) { selectionBar }
+        .safeAreaInset(edge: .bottom) { SelectionBar(kind: kind) }
         .fullScreenCover(item: $viewer) { request in
-            PhotoViewerView(request: request)
+            // Video mở thẳng trình phát; ảnh vào màn xem lớn vuốt qua lại.
+            if model.item(id: request.start)?.isVideo == true {
+                VideoPlayerScreen(id: request.start)
+            } else {
+                PhotoViewerView(request: request)
+            }
         }
     }
 
@@ -95,9 +109,14 @@ struct CategoryView: View {
         }
         .accessibilityLabel(Text("Selection options"))
     }
+}
 
-    @ViewBuilder
-    private var selectionBar: some View {
+/// Thanh đáy: số mục đang chọn của một loại và nút sang màn xem lại (dùng ở danh sách và chế độ vuốt).
+struct SelectionBar: View {
+    @EnvironmentObject private var model: AppViewModel
+    let kind: CleanupKind
+
+    var body: some View {
         let summary = model.summary(for: kind)
         if summary.selectedCount > 0 {
             HStack {

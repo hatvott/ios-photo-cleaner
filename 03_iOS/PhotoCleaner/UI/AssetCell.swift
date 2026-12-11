@@ -30,18 +30,24 @@ struct AssetCell: View {
                 .accessibilityLabel(Text(item.accessibilityDescription(size: size)))
                 .accessibilityValue(isOn ? Text("Selected for deletion") : Text("Not selected"))
                 .accessibilityHint(Text("Double-tap to select or deselect."))
-                .accessibilityAction(named: Text("View full size")) { onZoom() }
+                .accessibilityAction(named: item.isVideo ? Text("Play video") : Text("View full size")) { onZoom() }
 
-                Button(action: onZoom) {
-                    Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(.caption.weight(.semibold))
-                        .padding(6)
-                        .background(.regularMaterial, in: Circle())
-                        .padding(6)
-                        .contentShape(Rectangle())
+                // Video có nút phát ở giữa thay cho nút phóng to.
+                if !item.isVideo {
+                    Button(action: onZoom) {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.caption.weight(.semibold))
+                            .padding(6)
+                            .background(.regularMaterial, in: Circle())
+                            .padding(6)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHidden(true) // VoiceOver dùng hành động "View full size" ở trên.
                 }
-                .buttonStyle(.plain)
-                .accessibilityHidden(true) // VoiceOver dùng hành động "View full size" ở trên.
+            }
+            .overlay {
+                if item.isVideo { PlayButton(action: onZoom) }
             }
             if showCaption { caption(size: size) }
         }
@@ -85,6 +91,25 @@ struct AssetCell: View {
         }
         .lineLimit(2)
         .accessibilityHidden(true) // đã nằm trong nhãn của nút ảnh
+    }
+}
+
+/// Nút phát đặt giữa ảnh đại diện của video (ô lưới, thẻ vuốt, xem ảnh lớn).
+struct PlayButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "play.fill")
+                .font(.title3)
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(.black.opacity(0.55), in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Play video"))
+        .accessibilityIdentifier("cell.play")
     }
 }
 

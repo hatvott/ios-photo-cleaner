@@ -4,6 +4,7 @@ import PhotoCleanerCore
 /// Các màn đẩy vào NavigationStack từ Dashboard.
 enum AppRoute: Hashable {
     case category(CleanupKind)
+    case swipe(CleanupKind)
     case preview
     case settings
 }
@@ -51,6 +52,7 @@ struct DashboardView: View {
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
                 case .category(let kind): CategoryView(kind: kind)
+                case .swipe(let kind): SwipeReviewView(kind: kind)
                 case .preview: DeletePreviewView(onContinue: { path = [.category($0)] })
                 case .settings: SettingsView()
                 }

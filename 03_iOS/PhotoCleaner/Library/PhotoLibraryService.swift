@@ -58,6 +58,15 @@ enum ThumbnailResult: @unchecked Sendable {
     case cancelled
 }
 
+/// Kết quả lấy video để phát. Chỉ `.item` là phát được.
+enum PlayerItemResult: @unchecked Sendable {
+    case item(AVPlayerItem)
+    /// Video chỉ nằm trên iCloud, tắt mạng nên không phát được.
+    case inCloud
+    case unavailable
+    case cancelled
+}
+
 private enum RawImageResult: @unchecked Sendable {
     case image(UIImage)
     case inCloud
@@ -367,6 +376,38 @@ final class PhotoLibraryService: @unchecked Sendable {
             }
         } onCancel: {
             // Hủy Task: trả ngay (không chờ callback PhotoKit, vốn không bảo đảm được gọi sau cancelImageRequest).
+            shot.resolve(.cancelled)
+            hook.cancel()
+        }
+    }
+
+    // MARK: - Phát video
+
+    /// AVPlayerItem để phát bản trên máy; không tải từ iCloud.
+    func loadPlayerItem(localIdentifier: String) async -> PlayerItemResult {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil).firstObject,
+              asset.mediaType == .video
+        else { return .unavailable }
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = false
+        options.deliveryMode = .automatic
+        let hook = CancelHook()
+        let shot = OneShot<PlayerItemResult>()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<PlayerItemResult, Never>) in
+                shot.attach(continuation)
+                let id = PHImageManager.default().requestPlayerItem(forVideo: asset, options: options) { item, info in
+                    if let item { return shot.resolve(.item(item)) }
+                    let inCloud = (info?[PHImageResultIsInCloudKey] as? Bool) == true
+                    shot.resolve(inCloud ? .inCloud : .unavailable)
+                }
+                hook.set { PHImageManager.default().cancelImageRequest(id) }
+                DispatchQueue.global().asyncAfter(deadline: .now() + Self.requestTimeout) {
+                    shot.resolve(.unavailable)
+                    hook.cancel()
+                }
+            }
+        } onCancel: {
             shot.resolve(.cancelled)
             hook.cancel()
         }

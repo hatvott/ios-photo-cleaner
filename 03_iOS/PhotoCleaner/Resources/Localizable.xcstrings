@@ -2182,6 +2182,149 @@
           }
         }
       }
+    },
+    "Swipe to review": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuốt để duyệt"
+          }
+        }
+      }
+    },
+    "Swipe left to delete, right to keep. Nothing is deleted until you review and confirm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuốt trái để đánh dấu xóa, phải để giữ. Chưa xóa gì cho đến khi bạn xem lại và xác nhận."
+          }
+        }
+      }
+    },
+    "Mark to delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đánh dấu xóa"
+          }
+        }
+      }
+    },
+    "Marked for deletion": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đánh dấu xóa"
+          }
+        }
+      }
+    },
+    "Kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giữ"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác"
+          }
+        }
+      }
+    },
+    "All reviewed": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã duyệt hết"
+          }
+        }
+      }
+    },
+    "%lld marked for deletion": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đánh dấu xóa %lld mục"
+          }
+        }
+      }
+    },
+    "Nothing to review here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì để duyệt ở đây."
+          }
+        }
+      }
+    },
+    "Photos marked Keep and favorites are not shown here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh đánh dấu Giữ và ảnh yêu thích không xuất hiện ở đây."
+          }
+        }
+      }
+    },
+    "Play video": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát video"
+          }
+        }
+      }
+    },
+    "This video is only in iCloud. Download it in the Photos app to play it here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video này chỉ có trên iCloud. Hãy tải về máy trong app Ảnh để phát tại đây."
+          }
+        }
+      }
+    },
+    "This video could not be loaded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không nạp được video này."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

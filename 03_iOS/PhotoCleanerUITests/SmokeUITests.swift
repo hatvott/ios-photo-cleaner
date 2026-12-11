@@ -112,6 +112,46 @@ final class SmokeUITests: XCTestCase {
         shot("\(prefix)_4_xem_truoc_xoa")
     }
 
+    /// Chế độ vuốt (đánh dấu, hoàn tác) và phát video; cần máy ảo có video lớn (ci/shots.sh nạp).
+    func testSwipeAndVideo() throws {
+        continueAfterFailure = false
+        let app = launchVietnamese()
+        XCTAssertTrue(waitForResults(app), "Khong thay ket qua quet")
+
+        let category = app.buttons.matching(identifier: "dash.category").firstMatch
+        XCTAssertTrue(category.waitForExistence(timeout: 5))
+        category.tap()
+        let swipe = app.buttons["category.swipe"]
+        XCTAssertTrue(swipe.waitForExistence(timeout: 10), "Khong co nut che do vuot")
+        swipe.tap()
+        let mark = app.buttons["swipe.delete"]
+        XCTAssertTrue(mark.waitForExistence(timeout: 10))
+        mark.tap()
+        sleep(3)
+        shot("\(prefix)_7_che_do_vuot")
+        app.buttons["swipe.undo"].tap()
+        sleep(1)
+        XCTAssertFalse(app.buttons["swipe.undo"].isEnabled, "Hoan tac xong van con buoc")
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(1)
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(2)
+
+        let videos = app.buttons.matching(identifier: "dash.category")
+            .matching(NSPredicate(format: "label CONTAINS %@", "Video lớn")).firstMatch
+        for _ in 0..<4 where !(videos.exists && videos.isHittable) { app.swipeUp() }
+        XCTAssertTrue(videos.exists, "Khong co loai video lon")
+        videos.tap()
+        let play = app.buttons["cell.play"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 10), "Khong co nut phat")
+        shot("\(prefix)_8_danh_sach_video")
+        play.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["video.player"].waitForExistence(timeout: 15), "Khong thay trinh phat")
+        sleep(2)
+        shot("\(prefix)_9_phat_video")
+        app.buttons["video.close"].tap()
+    }
+
     /// Xóa thật trên máy ảo (ảnh tổng hợp) để chụp màn chúc mừng.
     func testDeleteShowsSuccess() throws {
         continueAfterFailure = false

@@ -43,6 +43,8 @@ targets:
     dependencies:
       - package: GRDB
       - package: PhotoCleanerCore
+      # VideoPlayer (SwiftUI) cần AVKit liên kết tường minh, tránh crash lúc chạy ở một số bản Xcode.
+      - sdk: AVKit.framework
     settings:
       base:
         # Ghi chú: bundle id đổi được (tên app chưa chốt, cần kiểm trên App Store).

@@ -566,6 +566,13 @@ final class AppViewModel: ObservableObject {
         }
     }
 
+    /// Id đưa vào chế độ vuốt: cùng luật với "chọn tất cả" (không ảnh giữ ở bất kỳ nhóm nào, không ảnh yêu thích).
+    func swipeCandidates(for kind: CleanupKind) -> [String] {
+        (section(kind)?.groups ?? []).flatMap(\.items)
+            .filter { !$0.isKeeper && $0.reason != .keeperElsewhere && !$0.isFavorite }
+            .map(\.id)
+    }
+
     /// Bỏ chọn trong một loại (nil = tất cả).
     func deselectAll(in kind: CleanupKind? = nil) {
         guard let kind else { selected = []; return }
