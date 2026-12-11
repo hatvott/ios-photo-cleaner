@@ -101,8 +101,8 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [x] Bỏ hoặc giảm nạp trước; ảnh không có sẵn trên máy bỏ qua sớm — 11/12/2026, bỏ hẳn nạp trước; chỉ có bản chất lượng thấp thì bỏ sau 2 giây, chờ tối đa 8 giây
 - [x] IPA build có tối ưu — 11/12/2026, giữ DEBUG (còn mục Đo đạc), bật -O toàn module trong job ipa
 ### Mục tiêu: M2 Có IPA — đạt khi: CI xanh, gồm cả tính năng M2–M3 đang chờ build
-- [ ] Đẩy ci/macos, CI test xanh, sửa lỗi
-- [ ] Chụp máy ảo, soát màn mới (tiếng Việt, sáng, tối)
-- [ ] Xuất IPA vào output/2026-12/, gửi người dùng, cập nhật NOTES.md
+- [ ] Đẩy ci/macos, CI test xanh, sửa lỗi (chờ: GitHub vẫn chặn CI vì thanh toán, run 48829207802 ngày 11/12/2026; máy Windows không build được iOS — gợi ý: mở lại ở github.com/settings/billing của hatvott rồi nhắn "chạy lại"; cách khác: công khai repo (lộ mã) hoặc build trên Mac)
+- [ ] Chụp máy ảo, soát màn mới (tiếng Việt, sáng, tối) (chờ: GitHub vẫn chặn CI vì thanh toán, run 48829207802 ngày 11/12/2026; máy Windows không build được iOS — gợi ý: mở lại ở github.com/settings/billing của hatvott rồi nhắn "chạy lại"; cách khác: công khai repo (lộ mã) hoặc build trên Mac)
+- [ ] Xuất IPA vào output/2026-12/, gửi người dùng, cập nhật NOTES.md (chờ: GitHub vẫn chặn CI vì thanh toán, run 48829207802 ngày 11/12/2026; máy Windows không build được iOS — gợi ý: mở lại ở github.com/settings/billing của hatvott rồi nhắn "chạy lại"; cách khác: công khai repo (lộ mã) hoặc build trên Mac)
 ### Mục tiêu: M3 Đo trên iPhone — đạt khi: tiến độ nhảy trong vài giây đầu, không giật, quét 2.428 ảnh dưới 10 phút (mục tiêu giả định)
-- [ ] Người dùng cài IPA, gửi dòng số đo
+- [ ] Người dùng cài IPA, gửi dòng số đo (chờ: có IPA mới ở M2)
