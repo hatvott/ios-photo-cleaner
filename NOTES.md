@@ -41,14 +41,29 @@ Cập nhật: 06/12/2026
 
 ## Bối cảnh gần nhất
 
-Cập nhật 12/12/2026 (Telegram).
-- [[PA_20261211_2337]] (sửa lag/quét chậm) đã duyệt; M1 sửa mã xong, commit 8bcc152 trên ci/macos, CHƯA build/test: lô 16 ảnh, bỏ nạp trước, thumbnail chờ tối đa 8 giây, số đo ScanMetrics trong mục Đo đạc, job ipa bật -O (vẫn DEBUG).
-- Người dùng đã cài IPA 48632723149: 176/2.428 ảnh, đứng "Preparing...", lag; máy còn 4,93/127,88 GB. Nguyên nhân mới đọc từ mã, chưa đo.
-- Còn muốn biết: quét tới 176 ảnh mất bao lâu; có bật "Tối ưu hóa dung lượng iPhone" không.
-- Chặn: CI vẫn không khởi chạy vì thanh toán/trần chi tiêu (run 48829207802, 11/12/2026).
-- Kế hoạch tính năng ([[PA_20261211_2000]], [[TASKS]]): M1 (video trong app, vuốt chọn) ĐẠT, ảnh output/2026-12/shots_48814433184/. M2 (340caac) và M3 (dbabd8f) viết mã xong, CHƯA build/test. Khi CI mở lại: gh workflow run ios.yml --ref ci/macos (test), -f shots=true, soát ảnh, -f ipa=true.
-- Bản hiện hành: 03_iOS/ nhánh ci/macos (đã push, đầu 8bcc152 + commit ghi chú), repo riêng tư hatvott/ios-photo-cleaner. IPA mới nhất: output/2026-12/ipa_48632723149/ (chưa có M1–M3). Hướng dẫn [[Huong_dan_cai_iPhone_Sideloadly_20261207]] (đã gửi lại).
-- Quy ước: tự push mọi nhánh; --force, repo công khai, phát hành vẫn hỏi. Commit chỉ ghi chú thêm [skip ci]. Phút macOS hệ số 10.
+Cập nhật 12/12/2026 (Telegram), trước khi đổi phiên.
+
+Đang làm dở: [[PA_20261211_2337]] sửa lag/quét chậm (đã duyệt 11/12/2026, kế hoạch trong [[TASKS]]).
+- M1 sửa mã XONG, commit 8bcc152, CHƯA build/test: lô 16 ảnh, bỏ nạp trước, thumbnail phân tích chờ tối đa 8 giây (chỉ có bản kém thì bỏ sau 2 giây), số đo ScanMetrics trong mục Đo đạc, job ipa bật -O (vẫn DEBUG), test ScanMetricsTests.
+- M2 (CI test, ảnh máy ảo, IPA) và M3 (đo trên iPhone) đang chờ. Ảnh chỉ trên iCloud vẫn không được phân tích, chỉ đếm riêng.
+- Chặn: GitHub Actions không khởi chạy vì thanh toán/trần chi tiêu (run 48829207802, 11/12/2026).
+- Khi CI mở lại: gh workflow run ios.yml -R hatvott/ios-photo-cleaner --ref ci/macos (test), -f shots=true, soát ảnh, -f ipa=true, tải IPA vào output/2026-12/ipa_<run>/, gửi người dùng.
+- Cùng chờ build: tính năng M2 (340caac, lịch sử, nhắc dọn) và M3 (dbabd8f, hướng dẫn, giới thiệu) của [[PA_20261211_2000]]. M1 của phương án đó (video, vuốt chọn) đã đạt.
+
+Câu hỏi chờ người dùng:
+- Mở lại billing ở github.com/settings/billing của hatvott rồi nhắn "chạy lại" (gợi ý), hay công khai repo (lộ mã), hay build trên Mac.
+- Quét tới 176 ảnh mất bao lâu; iPhone có bật "Tối ưu hóa dung lượng iPhone" không.
+- Còn chờ khác: người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ, URL chính sách.
+
+Hiện trạng trên máy người dùng: IPA 48632723149, 176/2.428 ảnh, đứng "Preparing...", lag, máy còn 4,93/127,88 GB, giao diện tiếng Anh. Nguyên nhân mới đọc từ mã, chưa đo.
+
+Bản hiện hành:
+- Mã: 03_iOS/ nhánh ci/macos (đã push), repo riêng tư hatvott/ios-photo-cleaner.
+- IPA mới nhất: output/2026-12/ipa_48632723149/ (chưa có tính năng M2–M3 và bản sửa lag). Cài theo [[Huong_dan_cai_iPhone_Sideloadly_20261207]].
+
+Quy ước:
+- Tự push mọi nhánh; --force, repo công khai, phát hành vẫn hỏi. Commit chỉ ghi chú thêm [skip ci]. Phút macOS hệ số 10.
 - gh mặc định là hatvosp: lấy token hatvott bằng `git credential fill` (username=hatvott), đặt GH_TOKEN, không ghi ra file.
-- Nhiều tệp CRLF: sửa bằng script phải giữ kiểu xuống dòng; viết script bằng công cụ Write (heredoc làm mất gạch chéo kép).
-- Còn chờ khác: người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ, URL chính sách, ngưỡng feature print 0,4/0,8 là giả định.
+- Nhiều tệp CRLF: sửa bằng script phải giữ kiểu xuống dòng; viết script bằng công cụ Write nếu có gạch chéo.
+- Ngưỡng feature print 0,4/0,8 là giả định.
+
