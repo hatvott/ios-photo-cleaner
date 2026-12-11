@@ -91,7 +91,7 @@ Phương án: [[PA_20261211_2000]] (làm cả 3 mốc theo gợi ý). Nút Đán
 - [x] Đẩy ci/macos, CI build và test xanh, sửa lỗi M2 — 12/12/2026, run 48830272266 xanh; ảnh soát màn làm ở bước chụp M3
 ### Mục tiêu: M3 Hoàn thiện — đạt khi: ảnh soát tiếng Việt sáng và tối không cắt chữ, có IPA mới
 - [x] Hướng dẫn nhanh lần đầu, mẹo khi đang quét, mục Giới thiệu trong Cài đặt (nút Đánh giá, Chia sẻ, Phản hồi ẩn) — 11/12/2026, viết mã xong (dbabd8f), CHƯA build, kiểm ở bước CI
-- [ ] CI chụp đủ màn (tiếng Việt, sáng, tối), soát theo chuẩn qa-lead, sửa lỗi (đã duyệt 12/12/2026: repo công khai, CI chạy lại; run 48834007127)
+- [x] CI chụp đủ màn (tiếng Việt, sáng, tối), soát theo chuẩn qa-lead, sửa lỗi — 12/12/2026, run 48834007127 xanh, 52 ảnh (iPhone SE và Pro Max, sáng/tối) tại output/2026-12/shots_48834007127/; soát lịch sử, nhắc dọn, giới thiệu, hướng dẫn: không cắt chữ; máy ảo CI quét 14 ảnh/giây (không đại diện iPhone)
 - [x] Xuất IPA mới vào output/2026-12/, cập nhật NOTES.md, gửi người dùng — 12/12/2026, output/2026-12/ipa_48833324751/ (CI run 48833324751)
 
 ## Kế hoạch: Sửa lag và quét chậm (duyệt 11/12/2026)
@@ -102,7 +102,7 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [x] IPA build có tối ưu — 11/12/2026, giữ DEBUG (còn mục Đo đạc), bật -O toàn module trong job ipa
 ### Mục tiêu: M2 Có IPA — đạt khi: CI xanh, gồm cả tính năng M2–M3 đang chờ build
 - [x] Đẩy ci/macos, CI test xanh, sửa lỗi — 12/12/2026, repo đã công khai; sửa 1 lỗi build (resolve trả Bool); run 48830272266 xanh (66 test lõi, 38 test app, smoke quét 861/861 ảnh)
-- [ ] Chụp máy ảo, soát màn mới (tiếng Việt, sáng, tối) (đã duyệt 12/12/2026: repo công khai, CI chạy lại; run 48834007127)
+- [x] Chụp máy ảo, soát màn mới (tiếng Việt, sáng, tối) — 12/12/2026, run 48834007127 xanh, 52 ảnh (iPhone SE và Pro Max, sáng/tối) tại output/2026-12/shots_48834007127/; soát lịch sử, nhắc dọn, giới thiệu, hướng dẫn: không cắt chữ; máy ảo CI quét 14 ảnh/giây (không đại diện iPhone)
 - [x] Xuất IPA vào output/2026-12/, gửi người dùng, cập nhật NOTES.md — 12/12/2026, output/2026-12/ipa_48833324751/ (CI run 48833324751)
 ### Mục tiêu: M3 Đo trên iPhone — đạt khi: tiến độ nhảy trong vài giây đầu, không giật, quét 2.428 ảnh dưới 10 phút (mục tiêu giả định)
 - [ ] Người dùng cài IPA, gửi dòng số đo (chờ: cài IPA 48833324751 bằng Sideloadly, quét, gửi dòng số đo trong Cài đặt > Đo đạc)
