@@ -12,3 +12,4 @@
 - 11/12/2026 — App iOS dùng lại biểu tượng của bản Android — giữ nhận diện đồng nhất — người dùng nhắn Telegram
 - 11/12/2026 — Giao diện iOS đồng bộ với Android mức B — theo gợi ý trong [[PA_20261211_0153]] — người dùng nhắn "B nhed" — Telegram
 - 11/12/2026 — Duyệt làm nốt tính năng iOS đủ 3 mốc (video, vuốt chọn, lịch sử, nhắc dọn, hướng dẫn, giới thiệu) — theo phương án gợi ý — Telegram ([[PA_20261211_2000]])
+11/12/2026 — Duyệt phương án sửa lag/quét chậm (tiến độ, nạp trước, ảnh iCloud, build tối ưu, số đo) — app lag và quét chậm trên iPhone thật — Telegram ([[PA_20261211_2337]])

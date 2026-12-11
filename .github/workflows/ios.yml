@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       ipa:
-        description: 'Chỉ xuất IPA chưa ký bản DEBUG để cài bằng Sideloadly (bỏ qua test)'
+        description: 'Chỉ xuất IPA chưa ký (DEBUG, có tối ưu) để cài bằng Sideloadly (bỏ qua test)'
         type: boolean
         default: false
       shots:
@@ -123,7 +123,9 @@ jobs:
         working-directory: 03_iOS
         run: xcodegen generate
 
-      - name: Build cho iPhone (DEBUG, không ký)
+      # Giữ cấu hình Debug (còn mục "Đo đạc") nhưng bật tối ưu cho app và các package: bản -Onone chạy phần
+      # tính toán ảnh chậm hơn nhiều, không dùng để đo tốc độ được.
+      - name: Build cho iPhone (DEBUG có tối ưu, không ký)
         working-directory: 03_iOS
         run: |
           set -o pipefail
@@ -134,6 +136,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath ../DerivedData \
             ENABLE_DEBUG_DYLIB=NO ENABLE_PREVIEWS=NO \
+            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule GCC_OPTIMIZATION_LEVEL=s ENABLE_TESTABILITY=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee ../xcodebuild-ipa.log | tail -40
 
       - name: Đóng gói IPA

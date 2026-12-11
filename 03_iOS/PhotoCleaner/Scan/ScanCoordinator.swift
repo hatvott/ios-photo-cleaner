@@ -4,9 +4,9 @@ import os
 import PhotoCleanerCore
 
 struct ScanConfig: Sendable {
-    /// Số ảnh mỗi lô (200-500, giả định khởi đầu 200; chốt bằng Instruments ở M2).
-    /// Cũng là phần việc tối đa mất khi app bị tắt đột ngột: mỗi lô được ghi trong 1 transaction.
-    var batchSize: Int = 200
+    /// Số ảnh mỗi lô (giả định 16). Mỗi lô ghi 1 transaction rồi báo tiến độ, nên đây cũng là bước nhảy của
+    /// tiến độ trên màn hình và phần việc tối đa mất khi app bị tắt đột ngột. Lô 200 làm app trông như treo.
+    var batchSize: Int = 16
     /// Số tác vụ đồng thời, giới hạn trong 2...4 (giả định 3).
     var maxConcurrent: Int = 3
     var algoVersion: Int
@@ -22,6 +22,60 @@ enum ScanMode: Sendable {
     case full
     /// Quét nền: chỉ xử lý thay đổi từ lần quét đầy đủ trước; chưa có lần đó thì bỏ qua.
     case incrementalOnly
+}
+
+/// Số đo của lần quét gần nhất, để biết chậm vì đâu khi chạy trên máy thật (hiện ở mục "Đo đạc" bản DEBUG).
+/// Lưu UserDefaults nên còn sau khi tắt app. Không rời khỏi máy.
+final class ScanMetrics: @unchecked Sendable {
+    static let shared = ScanMetrics()
+
+    struct Values: Codable, Equatable {
+        var photos = 0
+        var seconds: Double = 0
+        var inCloud = 0
+        var timeouts = 0
+        var groupingSeconds: Double = 0
+
+        var photosPerSecond: Double { seconds > 0 ? Double(photos) / seconds : 0 }
+    }
+
+    private let key = "scanMetrics"
+    private let lock = NSLock()
+    private let defaults: UserDefaults
+    private var current: Values
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let data = defaults.data(forKey: key)
+        current = data.flatMap { try? JSONDecoder().decode(Values.self, from: $0) } ?? Values()
+    }
+
+    var values: Values {
+        lock.lock()
+        defer { lock.unlock() }
+        return current
+    }
+
+    func reset() { update { $0 = Values() } }
+
+    func addBatch(photos: Int, inCloud: Int, seconds: Double) {
+        update {
+            $0.photos += photos
+            $0.inCloud += inCloud
+            $0.seconds += seconds
+        }
+    }
+
+    func addTimeout() { update { $0.timeouts += 1 } }
+
+    func setGrouping(seconds: Double) { update { $0.groupingSeconds = seconds } }
+
+    private func update(_ change: (inout Values) -> Void) {
+        lock.lock()
+        defer { lock.unlock() }
+        change(&current)
+        defaults.set(try? JSONEncoder().encode(current), forKey: key)
+    }
 }
 
 struct ScanProgress: Sendable, Equatable {
@@ -148,11 +202,7 @@ actor ScanCoordinator {
         }
         isRunning = true
         indexChangedThisRun = false
-        defer {
-            isRunning = false
-            // Lô "upcoming" cuối cùng được nạp trước nhưng không bao giờ dùng tới (hủy, nóng máy, hết ảnh): giải phóng.
-            library.stopAllCaching()
-        }
+        defer { isRunning = false }
 
         // Không có quyền (đã thu hồi khi app ở nền...) thì PhotoKit trả danh sách RỖNG; không được coi đó là "thư viện trống"
         // và xóa chỉ mục.
@@ -171,20 +221,23 @@ actor ScanCoordinator {
                 if changed { indexChangedThisRun = true }
             }
 
-            // 1. Ảnh.
+            // 1. Ảnh. Không nạp trước (startCachingImages): giải mã hàng trăm ảnh song song với lúc phân tích gây giật.
+            var metricsStarted = false
             while true {
                 if Task.isCancelled { return finish(.cancelled, nil, onProgress) }
                 if isOverheated() {
                     return finish(.pausedThermal, String(localized: "The device is warm, so scanning paused. Open the app again once it has cooled down.", comment: "Quét tạm dừng vì máy nóng"), onProgress)
                 }
-                let ids = try store.pendingIds(algoVersion: config.algoVersion, limit: config.batchSize * 2)
+                let ids = try store.pendingIds(algoVersion: config.algoVersion, limit: config.batchSize)
                 if ids.isEmpty { break }
 
-                let current = Array(ids.prefix(config.batchSize))
-                let upcoming = Array(ids.dropFirst(config.batchSize))
-                library.startCaching(ids: upcoming)
-                let outcomes = await analyzeBatch(current)
-                library.stopCaching(ids: current)
+                // Chỉ xóa số đo cũ khi lần này thật sự có ảnh để quét (mở lại app không làm mất số của lần trước).
+                if !metricsStarted {
+                    ScanMetrics.shared.reset()
+                    metricsStarted = true
+                }
+                let batchStart = ProcessInfo.processInfo.systemUptime
+                let outcomes = await analyzeBatch(ids)
 
                 var analyses: [AnalysisRecord] = []
                 var unavailable: [UnavailableAsset] = []
@@ -198,6 +251,11 @@ actor ScanCoordinator {
                 // Luôn ghi phần đã có, kể cả khi đang bị hủy: không mất công đã làm.
                 try store.saveBatch(analyses: analyses, unavailable: unavailable, algoVersion: config.algoVersion)
                 if !analyses.isEmpty { indexChangedThisRun = true }
+                ScanMetrics.shared.addBatch(
+                    photos: analyses.count + unavailable.count,
+                    inCloud: unavailable.filter { $0.reason == .iCloud }.count,
+                    seconds: ProcessInfo.processInfo.systemUptime - batchStart
+                )
                 emit(.analyzing, nil, onProgress)
             }
 

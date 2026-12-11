@@ -41,20 +41,15 @@ Cập nhật: 06/12/2026
 
 ## Bối cảnh gần nhất
 
-- 11/12/2026 tối, kế hoạch làm nốt tính năng ([[PA_20261211_2000]]): M1 (video trong app, vuốt chọn) ĐẠT, ảnh output/2026-12/shots_48814433184/. M2 (340caac) và M3 (dbabd8f) đã viết mã, CHƯA build/test vì GitHub chặn CI (hạn mức/thanh toán). Khi CI mở lại: gh workflow run ios.yml --ref ci/macos, rồi -f shots=true, soát ảnh, -f ipa=true.
-
-Cập nhật 11/12/2026 (Telegram).
-- Đồng bộ giao diện iOS với Android, mức B: ĐÃ XONG (icon, màu, linh vật, màn chính, màn chúc mừng). Phương án [[PA_20261211_0153]]. Không còn việc nào đang làm dở.
-- Đã soát trên máy ảo (tiếng Việt, sáng/tối, iPhone SE 3 và 16 Pro Max, xóa thật, màn chúc mừng), sửa 1 lỗi nội dung đè thanh trạng thái; run 48630665394 đạt 8/8: output/2026-12/shots_48630665394/.
-- IPA mới nhất (đã gửi người dùng): output/2026-12/ipa_48632723149/PhotoCleaner_debug_unsigned.ipa; hướng dẫn [[Huong_dan_cai_iPhone_Sideloadly_20261207]]. Chưa chạy trên iPhone thật.
-- Bước kế: chờ người dùng cài thử, gửi ảnh lỗi và đời iPhone/iOS; sửa xong tạo IPA mới.
-- Lệnh CI: gh workflow run ios.yml --ref ci/macos -f shots=true (chụp màn hình, ~10 phút) hoặc -f ipa=true (~2 phút). CI test thường ~6-7 phút; phút macOS hệ số 10 trên hạn mức 2.000/tháng; commit chỉ .md hoặc có [skip ci] không chạy.
-- gh CLI mặc định là hatvosp (404 với repo này): lấy token hatvott bằng `git credential fill`, đặt GH_TOKEN, không ghi ra file.
-- Bản hiện hành: mã 03_iOS/ trên nhánh ci/macos (đã push); repo riêng tư hatvott/ios-photo-cleaner, main = 2981d10, ci/macos đi trước. Rà mã: output/2026-12/ra_soat_ma_20261207/00_Tong_hop.md (output/ không vào git).
-- Nhiều tệp trong bản làm việc là CRLF (autocrlf): sửa bằng script phải giữ kiểu xuống dòng; heredoc trong Bash làm mất dấu gạch chéo ngược kép, nên viết script bằng công cụ Write.
-- Quyết định: dùng lại icon Android; mức B (còn lại kiểu iOS); cài iPhone bằng Sideloadly (Apple ID miễn phí); không đưa sang iOS dọn rác hệ thống và quảng cáo.
-- Quy ước: tự push mọi nhánh, kể cả fast-forward main; --force, repo mới/công khai, phát hành vẫn hỏi — [[QUYET_DINH]].
-- Luật chọn ảnh GIỮ (GroupModels.isBetterKeeper): yêu thích → số pixel → sharpnessTier → dung lượng → mới hơn → id.
-- Gom nhóm lõi 50.000 ảnh giả lập: 12,9 giây, RAM đỉnh 57 MB trên CI (run 48633776793, 11/12/2026); phần còn lại của hiệu năng (đọc ảnh, feature print) phải đo trên iPhone.
-- Còn mở: hiệu năng 50.000 ảnh; xóa hết ảnh 1 nhóm chỉ cảnh báo; ngưỡng feature print 0,4/0,8 là giả định; thay URL chính sách/điều khoản trong StoreConfig.swift trước khi nộp.
-- Chờ người dùng ([[TASKS]]): kết quả cài thử IPA, thiết bị thử, người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ và URL chính sách.
+Cập nhật 11/12/2026 ~23:40 (Telegram).
+- Đang chờ duyệt: phương án sửa lag/quét chậm (hub lưu trong docs/phuong_an/, bản mới nhất sau [[PA_20261211_2000]]). Chưa sửa mã. Mốc: M1 sửa mã (tiến độ mỗi 10–20 ảnh + số đo; giảm nạp trước; ảnh iCloud bỏ qua sớm; IPA build có tối ưu), M2 có IPA, M3 đo trên iPhone.
+- Người dùng ĐÃ cài IPA 48632723149 lên iPhone, ảnh inbox/photo_20261211_233647.jpg: 176/2.428 ảnh, đứng ở "Preparing...", máy còn 4,93/127,88 GB, giao diện tiếng Anh. Lag và quét chậm.
+- Nguyên nhân đọc từ mã, chưa đo: IPA là Debug không tối ưu (ios.yml job ipa, nghi chính); startCaching tới 200 ảnh trong lúc phân tích (ScanCoordinator); chờ requestTimeout 30 s nếu thumbnail chỉ có bản degraded/iCloud (giả thuyết, PhotoLibraryService.rawRequest); tiến độ chỉ emit sau mỗi lô 200 (chắc chắn).
+- Câu hỏi chờ người dùng: chọn cách build (a mở billing GitHub hatvott, gợi ý; b công khai repo; c Mac); quét tới 176 ảnh mất bao lâu; có bật "Tối ưu hóa dung lượng iPhone" không.
+- Chặn: GitHub Actions không khởi chạy được từ run 48817296570 (thanh toán lỗi hoặc hết trần chi tiêu).
+- Kế hoạch tính năng ([[PA_20261211_2000]], [[TASKS]]): M1 (video trong app, vuốt chọn) ĐẠT, ảnh output/2026-12/shots_48814433184/. M2 (340caac) và M3 (dbabd8f) viết mã xong, CHƯA build/test. Khi CI mở lại: gh workflow run ios.yml --ref ci/macos (test), -f shots=true, soát ảnh, -f ipa=true.
+- Bản hiện hành: 03_iOS/ nhánh ci/macos (đã push, đầu b88b59b), repo riêng tư hatvott/ios-photo-cleaner. IPA mới nhất: output/2026-12/ipa_48632723149/ (chưa có M1–M3). Hướng dẫn [[Huong_dan_cai_iPhone_Sideloadly_20261207]] (đã gửi lại).
+- Quy ước: tự push mọi nhánh; --force, repo công khai, phát hành vẫn hỏi. Commit chỉ ghi chú thêm [skip ci]. Phút macOS hệ số 10.
+- gh mặc định là hatvosp: lấy token hatvott bằng `git credential fill` (username=hatvott), đặt GH_TOKEN, không ghi ra file.
+- Nhiều tệp CRLF: sửa bằng script phải giữ kiểu xuống dòng; viết script bằng công cụ Write (heredoc làm mất gạch chéo kép).
+- Còn chờ khác: người gán nhãn, bộ ảnh thật, tài khoản Apple Developer, email hỗ trợ, URL chính sách, ngưỡng feature print 0,4/0,8 là giả định.

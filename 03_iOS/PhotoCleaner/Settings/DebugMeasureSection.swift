@@ -7,9 +7,18 @@ import SwiftUI
 struct DebugMeasureSection: View {
     @AppStorage(SmokePairDump.defaultsKey) private var recordPairs = false
     @State private var files: [URL] = []
+    @State private var metrics = ScanMetrics.shared.values
 
     var body: some View {
         Section {
+            Text(verbatim: String(
+                format: "Tốc độ: %.1f ảnh/giây · iCloud: %d · Quá giờ: %d",
+                metrics.photosPerSecond, metrics.inCloud, metrics.timeouts
+            ))
+            Text(verbatim: String(
+                format: "Đã quét %d ảnh trong %.0f giây · Gom nhóm: %.0f giây",
+                metrics.photos, metrics.seconds, metrics.groupingSeconds
+            ))
             LabeledContent {
                 Text(verbatim: "\(FeaturePrintService.revision)")
             } label: {
@@ -36,7 +45,10 @@ struct DebugMeasureSection: View {
         } footer: {
             Text(verbatim: "Chỉ có ở bản DEBUG. Thư viện trên \(SmokePairDump.maxImages) ảnh thì không ghi cặp. Tệp nằm trong máy cho tới khi bạn tự chia sẻ.")
         }
-        .onAppear { files = SmokePairDump.existingFiles }
+        .onAppear {
+            files = SmokePairDump.existingFiles
+            metrics = ScanMetrics.shared.values
+        }
     }
 }
 #endif

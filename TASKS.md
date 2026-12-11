@@ -93,3 +93,16 @@ Phương án: [[PA_20261211_2000]] (làm cả 3 mốc theo gợi ý). Nút Đán
 - [x] Hướng dẫn nhanh lần đầu, mẹo khi đang quét, mục Giới thiệu trong Cài đặt (nút Đánh giá, Chia sẻ, Phản hồi ẩn) — 11/12/2026, viết mã xong (dbabd8f), CHƯA build, kiểm ở bước CI
 - [ ] CI chụp đủ màn (tiếng Việt, sáng, tối), soát theo chuẩn qa-lead, sửa lỗi (chờ: GitHub chặn CI do hạn mức/thanh toán, run 48817296570 — gợi ý: kiểm hạn mức ở github.com/settings/billing của hatvott, chờ sang kỳ mới hoặc nâng trần chi; cách khác: công khai repo (CI miễn phí, lộ mã) hoặc chạy trên Mac của bạn)
 - [ ] Xuất IPA mới vào output/2026-12/, cập nhật NOTES.md, gửi người dùng (chờ: GitHub chặn CI do hạn mức/thanh toán, run 48817296570 — gợi ý: kiểm hạn mức ở github.com/settings/billing của hatvott, chờ sang kỳ mới hoặc nâng trần chi; cách khác: công khai repo (CI miễn phí, lộ mã) hoặc chạy trên Mac của bạn)
+
+## Kế hoạch: Sửa lag và quét chậm (duyệt 11/12/2026)
+Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở lại billing GitHub của hatvott.
+### Mục tiêu: M1 Sửa mã — đạt khi: 4 điểm (tiến độ và số đo, nạp trước, ảnh iCloud, build tối ưu) sửa xong
+- [x] Tiến độ cập nhật mỗi 10–20 ảnh và số đo (ảnh/giây, ảnh iCloud, quá giờ) trong mục Đo đạc — 11/12/2026, lô 16 ảnh; viết mã xong, build kiểm ở M2
+- [x] Bỏ hoặc giảm nạp trước; ảnh không có sẵn trên máy bỏ qua sớm — 11/12/2026, bỏ hẳn nạp trước; chỉ có bản chất lượng thấp thì bỏ sau 2 giây, chờ tối đa 8 giây
+- [x] IPA build có tối ưu — 11/12/2026, giữ DEBUG (còn mục Đo đạc), bật -O toàn module trong job ipa
+### Mục tiêu: M2 Có IPA — đạt khi: CI xanh, gồm cả tính năng M2–M3 đang chờ build
+- [ ] Đẩy ci/macos, CI test xanh, sửa lỗi
+- [ ] Chụp máy ảo, soát màn mới (tiếng Việt, sáng, tối)
+- [ ] Xuất IPA vào output/2026-12/, gửi người dùng, cập nhật NOTES.md
+### Mục tiêu: M3 Đo trên iPhone — đạt khi: tiến độ nhảy trong vài giây đầu, không giật, quét 2.428 ảnh dưới 10 phút (mục tiêu giả định)
+- [ ] Người dùng cài IPA, gửi dòng số đo

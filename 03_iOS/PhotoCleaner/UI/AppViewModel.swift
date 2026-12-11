@@ -373,7 +373,9 @@ final class AppViewModel: ObservableObject {
         isDetecting = true
         defer { isDetecting = false }
         do {
+            let groupingStart = ProcessInfo.processInfo.systemUptime
             let detected = try await env.detection.detect(overrides: preferences.overrides)
+            ScanMetrics.shared.setGrouping(seconds: ProcessInfo.processInfo.systemUptime - groupingStart)
             let previouslyKnown = Set(itemIndex.keys)
             let previousSelection = selected
             result = detected

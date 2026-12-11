@@ -93,11 +93,13 @@ private final class OneShot<T: Sendable>: @unchecked Sendable {
         lock.unlock()
     }
 
-    func resolve(_ v: T) {
+    /// Trả true nếu lần gọi này là lần chốt kết quả.
+    @discardableResult
+    func resolve(_ v: T) -> Bool {
         lock.lock()
         if resolved {
             lock.unlock()
-            return
+            return false
         }
         resolved = true
         if let c = continuation {
@@ -108,6 +110,7 @@ private final class OneShot<T: Sendable>: @unchecked Sendable {
             value = v
             lock.unlock()
         }
+        return true
     }
 }
 
@@ -170,12 +173,17 @@ private final class ByteCounter: @unchecked Sendable {
 final class PhotoLibraryService: @unchecked Sendable {
     private let cachingManager = PHCachingImageManager()
     private let thumbnailSize: CGSize
-    /// Tạo 1 lần, không sửa sau đó. startCaching và requestImage phải dùng cùng targetSize/contentMode/options.
+    /// Tạo 1 lần, không sửa sau đó.
     private let thumbnailOptions: PHImageRequestOptions
 
     /// Quá thời gian này mà PhotoKit chưa trả lời thì coi là không đọc được (tránh treo cả lần quét).
     /// GIẢ ĐỊNH 30 giây, chưa đo.
     static let requestTimeout: TimeInterval = 30
+    /// Thời gian chờ riêng cho thumbnail phân tích (ảnh ~512 px đọc trên máy): ngắn hơn để một ảnh lỗi không
+    /// giữ chỗ lâu. Quá giờ thì ảnh được thử lại ở lần bấm quét sau. GIẢ ĐỊNH 8 giây, chưa đo.
+    static let analysisTimeout: TimeInterval = 8
+    /// Sau khi chỉ nhận được bản chất lượng thấp, chờ thêm bấy nhiêu rồi coi như ảnh gốc không có trên máy.
+    static let degradedGrace: TimeInterval = 2
 
     init(thumbnailLongSide: CGFloat = 512) {
         thumbnailSize = CGSize(width: thumbnailLongSide, height: thumbnailLongSide)
@@ -280,40 +288,12 @@ final class PhotoLibraryService: @unchecked Sendable {
 
     // MARK: - Thumbnail
 
-    /// Nạp trước lô kế tiếp bằng đúng tham số sẽ dùng khi requestImage.
-    func startCaching(ids: [String]) {
-        let assets = Self.assets(for: ids)
-        guard !assets.isEmpty else { return }
-        cachingManager.startCachingImages(
-            for: assets, targetSize: thumbnailSize, contentMode: .aspectFit, options: thumbnailOptions
-        )
-    }
-
-    func stopCaching(ids: [String]) {
-        let assets = Self.assets(for: ids)
-        guard !assets.isEmpty else { return }
-        cachingManager.stopCachingImages(
-            for: assets, targetSize: thumbnailSize, contentMode: .aspectFit, options: thumbnailOptions
-        )
-    }
-
-    /// Bỏ mọi ảnh đang nạp trước (gọi khi kết thúc/hủy quét: lô "upcoming" cuối cùng không bao giờ được dùng tới).
-    func stopAllCaching() {
-        cachingManager.stopCachingImagesForAllAssets()
-    }
-
-    private static func assets(for ids: [String]) -> [PHAsset] {
-        guard !ids.isEmpty else { return [] }
-        var out: [PHAsset] = []
-        PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil).enumerateObjects { asset, _, _ in
-            out.append(asset)
-        }
-        return out
-    }
-
     /// Thumbnail ~512 px cho phân tích, phân biệt "chỉ có trên iCloud", "lỗi" và "bị hủy".
     func loadThumbnailResult(localIdentifier: String) async -> ThumbnailResult {
-        switch await rawRequest(localIdentifier: localIdentifier, size: thumbnailSize, options: thumbnailOptions) {
+        switch await rawRequest(
+            localIdentifier: localIdentifier, size: thumbnailSize, options: thumbnailOptions,
+            timeout: Self.analysisTimeout, onTimeout: { ScanMetrics.shared.addTimeout() }
+        ) {
         case .image(let image):
             if let cg = image.cgImage { return .image(cg) }
             return .unavailable
@@ -341,7 +321,9 @@ final class PhotoLibraryService: @unchecked Sendable {
     }
 
     private func rawRequest(
-        localIdentifier: String, size: CGSize, options: PHImageRequestOptions
+        localIdentifier: String, size: CGSize, options: PHImageRequestOptions,
+        timeout: TimeInterval = PhotoLibraryService.requestTimeout,
+        onTimeout: (@Sendable () -> Void)? = nil
     ) async -> RawImageResult {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil).firstObject else {
             return .unavailable
@@ -359,6 +341,10 @@ final class PhotoLibraryService: @unchecked Sendable {
                     // TODO(Mac): kiểm chất lượng thumbnail và số lần gọi callback khi tắt mạng.
                     if (info?[PHImageResultIsDegradedKey] as? Bool) == true, image != nil {
                         sawDegraded.set()
+                        // highQualityFormat thường chỉ gọi 1 lần: không chờ hết giờ cho ảnh chỉ có trên iCloud.
+                        DispatchQueue.global().asyncAfter(deadline: .now() + Self.degradedGrace) {
+                            if shot.resolve(.inCloud) { hook.cancel() }
+                        }
                         return
                     }
                     if let image { return shot.resolve(.image(image)) }
@@ -369,8 +355,8 @@ final class PhotoLibraryService: @unchecked Sendable {
                 // Hết giờ: chốt kết quả TRƯỚC khi hủy request để callback "cancelled" đến sau không thắng cuộc đua
                 // (tránh ảnh quá hạn bị coi là "bị hủy" rồi quét lại vô hạn). Chỉ có bản degraded mà không có bản đủ
                 // (không được tải mạng) nghĩa là ảnh gốc nằm trên iCloud.
-                DispatchQueue.global().asyncAfter(deadline: .now() + Self.requestTimeout) {
-                    shot.resolve(sawDegraded.isSet ? .inCloud : .unavailable)
+                DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+                    if shot.resolve(sawDegraded.isSet ? .inCloud : .unavailable) { onTimeout?() }
                     hook.cancel()
                 }
             }
