@@ -63,12 +63,5 @@ Quy ước:
 - Nhiều tệp CRLF: sửa bằng script phải giữ kiểu xuống dòng; viết script bằng công cụ Write nếu có gạch chéo.
 
 Bản hiện hành:
-- Mã: 03_iOS/ nhánh ci/macos (đã push), repo riêng tư hatvott/ios-photo-cleaner.
-- IPA mới nhất: output/2026-12/ipa_48632723149/ (chưa có tính năng M2–M3 và bản sửa lag). Cài theo [[Huong_dan_cai_iPhone_Sideloadly_20261207]].
-
-Quy ước:
-- Tự push mọi nhánh; --force, repo công khai, phát hành vẫn hỏi. Commit chỉ ghi chú thêm [skip ci]. Phút macOS hệ số 10.
-- gh mặc định là hatvosp: lấy token hatvott bằng `git credential fill` (username=hatvott), đặt GH_TOKEN, không ghi ra file.
-- Nhiều tệp CRLF: sửa bằng script phải giữ kiểu xuống dòng; viết script bằng công cụ Write nếu có gạch chéo.
-- Ngưỡng feature print 0,4/0,8 là giả định.
-
+- Mã: 03_iOS/ nhánh ci/macos (đã push, commit mới nhất ghi chú [skip ci]), repo công khai hatvott/ios-photo-cleaner.
+- IPA mới nhất: output/2026-12/ipa_48833324751/ (đã có M2–M3 và sửa lag). Phút macOS hệ số 10. Ngưỡng feature print 0,4/0,8 là giả định.
