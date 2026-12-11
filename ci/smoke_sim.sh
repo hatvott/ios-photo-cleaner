@@ -33,9 +33,9 @@ xcrun simctl uninstall "$UDID" "$BID" 2>/dev/null || true
     -destination "id=$UDID" \
     -derivedDataPath ../DerivedData \
     -resultBundlePath ../SmokeResults.xcresult \
-    -only-testing:PhotoCleanerUITests/SmokeUITests/testGrantPhotosAndScan \
+    -only-testing:PhotoCleanerUITests/SmokeUITests/${SMOKE_TEST:-testGrantPhotosAndScan} \
     -parallel-testing-enabled NO \
-    CODE_SIGNING_ALLOWED=NO
+    ${SMOKE_CONFIG:+-configuration $SMOKE_CONFIG} CODE_SIGNING_ALLOWED=NO
 ) > "$OUT/xcodebuild-smoke.log" 2>&1
 UI_EXIT=$?
 echo "ui_test_exit=$UI_EXIT" | tee "$OUT/ket_qua_ui_test.txt"

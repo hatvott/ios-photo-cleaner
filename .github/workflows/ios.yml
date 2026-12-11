@@ -208,6 +208,15 @@ jobs:
           (cd ipa && zip -qry ../PhotoCleaner_release_unsigned.ipa Payload)
           ls -l PhotoCleaner_release_unsigned.ipa
 
+      - name: Build Release cho Simulator và chạy thử (bấm nút quét, không cờ DEBUG)
+        timeout-minutes: 25
+        env:
+          SMOKE_TEST: testReleaseScan
+          SMOKE_CONFIG: Release
+        run: |
+          (cd 03_iOS && xcodebuild build-for-testing -project PhotoCleaner.xcodeproj -scheme PhotoCleaner             -configuration Release -destination 'platform=iOS Simulator,name=iPhone 16'             -derivedDataPath ../DerivedData ENABLE_PREVIEWS=NO CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-release-sim.log | tail -15)
+          bash ci/smoke_sim.sh
+
       - name: Lưu IPA
         uses: actions/upload-artifact@v4
         with:
@@ -223,6 +232,8 @@ jobs:
           path: |
             swift-test-release.log
             xcodebuild-release.log
+            xcodebuild-release-sim.log
+            smoke/
 
   # Ảnh chụp giao diện thật trên máy ảo để soát trước khi xuất IPA. Chỉ chạy khi bấm tay (tick "shots").
   shots:

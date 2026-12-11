@@ -339,6 +339,7 @@ private struct ScanControls: View {
                 }
                 .padding(.horizontal, 20)
                 .disabled(!model.hasAccess)
+                .accessibilityIdentifier("dash.scan")
                 if let status = statusText {
                     Text(status)
                         .font(.caption)

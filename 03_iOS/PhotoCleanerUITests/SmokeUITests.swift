@@ -71,6 +71,41 @@ final class SmokeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Allow photo access"].exists, "Van o trang xin quyen anh")
     }
 
+    /// Bản Release không có -smokeAutoScan: bấm cấp quyền, bấm nút quét như người dùng thật, chờ nhóm xong, kiểm có kết quả.
+    func testReleaseScan() throws {
+        continueAfterFailure = true
+        let app = XCUIApplication()
+        app.launch()
+        for _ in 0..<3 {
+            let cont = app.buttons["Continue"]
+            guard cont.waitForExistence(timeout: 5) else { break }
+            cont.tap()
+        }
+        let allow = app.buttons["Allow photo access"]
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        for _ in 0..<4 {
+            guard let button = systemAllowButton(timeout: 8) else { break }
+            button.tap()
+        }
+        let skip = app.buttons["guide.skip"]
+        if skip.waitForExistence(timeout: 10) { skip.tap() }
+        let scan = app.buttons["dash.scan"]
+        XCTAssertTrue(scan.waitForExistence(timeout: 15), "Khong thay nut quet")
+        shot("R01_truoc_quet")
+        scan.tap()
+        let start = Date()
+        var done = false
+        while Date().timeIntervalSince(start) < 540 {
+            sleep(15)
+            if app.buttons["dash.review"].exists && app.activityIndicators.count == 0 && app.progressIndicators.count == 0 {
+                done = true; break
+            }
+        }
+        shot("R02_sau_quet")
+        log("release_quet_xong=\(done) sau \(Int(Date().timeIntervalSince(start)))s")
+        XCTAssertTrue(done, "Ban Release khong ra ket qua sau 9 phut")
+    }
+
     // MARK: - Chụp màn hình giao diện (ci/shots.sh, chạy sau testGrantPhotosAndScan trên cùng máy ảo)
 
     private func launchVietnamese() -> XCUIApplication {
