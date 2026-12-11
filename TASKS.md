@@ -78,3 +78,18 @@ Rủi ro chính:
 ### Mục tiêu: IPA mới — đạt khi: người dùng cài được trên iPhone và ghi lỗi
 - [x] Chạy job ipa, tải IPA vào output/2026-12/, gửi kèm hướng dẫn Sideloadly — 11/12/2026, run 48632723149, output/2026-12/ipa_48632723149/PhotoCleaner_debug_unsigned.ipa
 - [ ] Người dùng cài thử trên iPhone và ghi lỗi (chờ: cài IPA 48632723149 theo 02_Bao_cao/Huong_dan_cai_iPhone_Sideloadly_20261207.md, gửi lại ảnh chụp lỗi và đời iPhone/iOS)
+
+## Kế hoạch: Làm nốt tính năng iOS (duyệt 11/12/2026)
+Phương án: [[PA_20261211_2000]] (làm cả 3 mốc theo gợi ý). Nút Đánh giá, Chia sẻ, Gửi phản hồi làm sẵn nhưng ẩn đến khi có mã app và email hỗ trợ.
+### Mục tiêu: M1 An toàn khi chọn xóa — đạt khi: phát video và chế độ vuốt chạy được trên máy ảo, có test cho phần chọn, CI xanh
+- [x] Phát video lớn ngay trong app — 11/12/2026, ảnh máy ảo đạt
+- [x] Chế độ vuốt: trái đánh dấu xóa, phải giữ, hoàn tác, vẫn qua màn xem lại; kèm test phần chọn — 11/12/2026, commit ed58763
+- [x] Đẩy ci/macos, CI build và test xanh, chụp máy ảo, sửa lỗi M1 — 11/12/2026, CI 48813061563 xanh, ảnh output/2026-12/shots_48814433184/
+### Mục tiêu: M2 Giữ chân người dùng — đạt khi: xóa thử thì số liệu lịch sử cộng đúng, nhắc dọn mặc định tắt, CI xanh
+- [ ] Màn Lịch sử dọn dẹp (tổng đã giải phóng, số ảnh, biểu đồ theo ngày), kèm test cộng số
+- [ ] Nhắc dọn cuối tuần, bật/tắt trong Cài đặt (mặc định tắt)
+- [ ] Đẩy ci/macos, CI build và test xanh, chụp máy ảo, sửa lỗi M2
+### Mục tiêu: M3 Hoàn thiện — đạt khi: ảnh soát tiếng Việt sáng và tối không cắt chữ, có IPA mới
+- [ ] Hướng dẫn nhanh lần đầu, mẹo khi đang quét, mục Giới thiệu trong Cài đặt (nút Đánh giá, Chia sẻ, Phản hồi ẩn)
+- [ ] CI chụp đủ màn (tiếng Việt, sáng, tối), soát theo chuẩn qa-lead, sửa lỗi
+- [ ] Xuất IPA mới vào output/2026-12/, cập nhật NOTES.md, gửi người dùng

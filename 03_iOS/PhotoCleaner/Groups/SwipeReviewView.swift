@@ -139,6 +139,8 @@ struct SwipeReviewView: View {
                 decide(.delete)
             } label: {
                 Label("Mark to delete", systemImage: "trash")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity, minHeight: 28)
             }
             .tint(.red)

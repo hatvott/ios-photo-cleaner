@@ -11,3 +11,4 @@
 - 11/12/2026 — Duyệt phương án đồng bộ giao diện iOS với Android: dựng ảnh mẫu 3 mức A/B/C cho chọn trước khi sửa mã; cài thử iPhone bằng Sideloadly theo gợi ý — người dùng duyệt phương án — Telegram ([[PA_20261211_0153]])
 - 11/12/2026 — App iOS dùng lại biểu tượng của bản Android — giữ nhận diện đồng nhất — người dùng nhắn Telegram
 - 11/12/2026 — Giao diện iOS đồng bộ với Android mức B — theo gợi ý trong [[PA_20261211_0153]] — người dùng nhắn "B nhed" — Telegram
+- 11/12/2026 — Duyệt làm nốt tính năng iOS đủ 3 mốc (video, vuốt chọn, lịch sử, nhắc dọn, hướng dẫn, giới thiệu) — theo phương án gợi ý — Telegram ([[PA_20261211_2000]])
