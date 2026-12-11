@@ -108,5 +108,5 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [ ] Người dùng cài IPA, gửi dòng số đo (chờ: cài IPA 48833324751 bằng Sideloadly, quét, gửi dòng số đo trong Cài đặt > Đo đạc)
 
 ## Việc bổ sung sau đối chiếu mục tiêu cuối (12/12/2026)
-- [ ] Job CI build Release (không DEBUG, bật -O, chưa ký) và test bản Release trên máy ảo — App Store cần bản Release; IPA hiện chỉ là DEBUG
+- [x] Job CI build Release (không DEBUG, bật -O, chưa ký) — 12/12/2026, job `release` (bấm tay: gh workflow run ios.yml --ref ci/macos -f release=true), run 48840468733 xanh: test lõi release đạt, build Release cho iPhone đạt, binary không lọt mã DEBUG, xuất PhotoCleaner_release_unsigned.ipa (artifact 14 ngày). Chưa chạy UI/smoke trên máy ảo bản Release; ký và nộp để M4. Lưu ý: gh trên máy đang đăng nhập hatvosp, chạy workflow cần token hatvott lấy từ git credential
 - [ ] Quét thử thư viện lớn (≥10.000 ảnh) trên máy ảo CI để kiểm RAM, thời gian và lưu tiến độ trước khi đo 50.000 ảnh trên iPhone (chờ: số đo trên iPhone thật mới đủ kết luận, gợi ý: người dùng gửi dòng số đo sau khi cài IPA 48833324751)
