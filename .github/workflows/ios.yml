@@ -214,7 +214,7 @@ jobs:
           SMOKE_TEST: testReleaseScan
           SMOKE_CONFIG: Release
         run: |
-          (cd 03_iOS && xcodebuild build-for-testing -project PhotoCleaner.xcodeproj -scheme PhotoCleaner             -configuration Release -destination 'platform=iOS Simulator,name=iPhone 16'             -derivedDataPath ../DerivedData ENABLE_PREVIEWS=NO CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-release-sim.log | tail -15)
+          (cd 03_iOS && xcodebuild build-for-testing -project PhotoCleaner.xcodeproj -scheme PhotoCleaner             -configuration Release -destination 'platform=iOS Simulator,name=iPhone 16'             -derivedDataPath ../DerivedData ENABLE_PREVIEWS=NO ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-release-sim.log | tail -15)
           bash ci/smoke_sim.sh
 
       - name: Lưu IPA
