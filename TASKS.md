@@ -86,10 +86,10 @@ Phương án: [[PA_20261211_2000]] (làm cả 3 mốc theo gợi ý). Nút Đán
 - [x] Chế độ vuốt: trái đánh dấu xóa, phải giữ, hoàn tác, vẫn qua màn xem lại; kèm test phần chọn — 11/12/2026, commit ed58763
 - [x] Đẩy ci/macos, CI build và test xanh, chụp máy ảo, sửa lỗi M1 — 11/12/2026, CI 48813061563 xanh, ảnh output/2026-12/shots_48814433184/
 ### Mục tiêu: M2 Giữ chân người dùng — đạt khi: xóa thử thì số liệu lịch sử cộng đúng, nhắc dọn mặc định tắt, CI xanh
-- [ ] Màn Lịch sử dọn dẹp (tổng đã giải phóng, số ảnh, biểu đồ theo ngày), kèm test cộng số
-- [ ] Nhắc dọn cuối tuần, bật/tắt trong Cài đặt (mặc định tắt)
-- [ ] Đẩy ci/macos, CI build và test xanh, chụp máy ảo, sửa lỗi M2
+- [x] Màn Lịch sử dọn dẹp (tổng đã giải phóng, số ảnh, biểu đồ theo ngày), kèm test cộng số — 11/12/2026, viết mã xong (340caac), CHƯA build, kiểm ở bước CI
+- [x] Nhắc dọn cuối tuần, bật/tắt trong Cài đặt (mặc định tắt) — 11/12/2026, viết mã xong (340caac), CHƯA build, kiểm ở bước CI
+- [ ] Đẩy ci/macos, CI build và test xanh, chụp máy ảo, sửa lỗi M2 (chờ: GitHub chặn CI do hạn mức/thanh toán, run 48817296570 — gợi ý: kiểm hạn mức ở github.com/settings/billing của hatvott, chờ sang kỳ mới hoặc nâng trần chi; cách khác: công khai repo (CI miễn phí, lộ mã) hoặc chạy trên Mac của bạn)
 ### Mục tiêu: M3 Hoàn thiện — đạt khi: ảnh soát tiếng Việt sáng và tối không cắt chữ, có IPA mới
-- [ ] Hướng dẫn nhanh lần đầu, mẹo khi đang quét, mục Giới thiệu trong Cài đặt (nút Đánh giá, Chia sẻ, Phản hồi ẩn)
-- [ ] CI chụp đủ màn (tiếng Việt, sáng, tối), soát theo chuẩn qa-lead, sửa lỗi
-- [ ] Xuất IPA mới vào output/2026-12/, cập nhật NOTES.md, gửi người dùng
+- [x] Hướng dẫn nhanh lần đầu, mẹo khi đang quét, mục Giới thiệu trong Cài đặt (nút Đánh giá, Chia sẻ, Phản hồi ẩn) — 11/12/2026, viết mã xong (dbabd8f), CHƯA build, kiểm ở bước CI
+- [ ] CI chụp đủ màn (tiếng Việt, sáng, tối), soát theo chuẩn qa-lead, sửa lỗi (chờ: GitHub chặn CI do hạn mức/thanh toán, run 48817296570 — gợi ý: kiểm hạn mức ở github.com/settings/billing của hatvott, chờ sang kỳ mới hoặc nâng trần chi; cách khác: công khai repo (CI miễn phí, lộ mã) hoặc chạy trên Mac của bạn)
+- [ ] Xuất IPA mới vào output/2026-12/, cập nhật NOTES.md, gửi người dùng (chờ: GitHub chặn CI do hạn mức/thanh toán, run 48817296570 — gợi ý: kiểm hạn mức ở github.com/settings/billing của hatvott, chờ sang kỳ mới hoặc nâng trần chi; cách khác: công khai repo (CI miễn phí, lộ mã) hoặc chạy trên Mac của bạn)

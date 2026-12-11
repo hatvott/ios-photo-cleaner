@@ -41,6 +41,8 @@ Cập nhật: 06/12/2026
 
 ## Bối cảnh gần nhất
 
+- 11/12/2026 tối, kế hoạch làm nốt tính năng ([[PA_20261211_2000]]): M1 (video trong app, vuốt chọn) ĐẠT, ảnh output/2026-12/shots_48814433184/. M2 (340caac) và M3 (dbabd8f) đã viết mã, CHƯA build/test vì GitHub chặn CI (hạn mức/thanh toán). Khi CI mở lại: gh workflow run ios.yml --ref ci/macos, rồi -f shots=true, soát ảnh, -f ipa=true.
+
 Cập nhật 11/12/2026 (Telegram).
 - Đồng bộ giao diện iOS với Android, mức B: ĐÃ XONG (icon, màu, linh vật, màn chính, màn chúc mừng). Phương án [[PA_20261211_0153]]. Không còn việc nào đang làm dở.
 - Đã soát trên máy ảo (tiếng Việt, sáng/tối, iPhone SE 3 và 16 Pro Max, xóa thật, màn chúc mừng), sửa 1 lỗi nội dung đè thanh trạng thái; run 48630665394 đạt 8/8: output/2026-12/shots_48630665394/.
