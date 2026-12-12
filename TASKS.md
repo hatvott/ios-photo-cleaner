@@ -161,5 +161,5 @@ Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạ
 - [ ] Khóa tính năng premium (chấm chất lượng, xóa hàng loạt, vuốt, lịch sử, nhắc dọn) với bản xem mờ — 12/12/2026 xong phần vuốt, lịch sử (PremiumGate xem mờ), nhắc dọn (mở Premium khi bật); CÒN chấm chất lượng và xóa hàng loạt một chạm (cần chốt 'xóa hàng loạt' là nút nào)
 ### Mục tiêu: M4 Hoàn thiện — đạt khi: CI xanh, ảnh soát đạt, có IPA mới
 - [ ] Bản dịch tiếng Việt, cập nhật chính sách quyền riêng tư, mô tả quy tắc ủng hộ
-- [ ] Đẩy ci/macos, CI xanh, sửa lỗi
+- [x] Đẩy ci/macos, CI xanh, sửa lỗi — 12/12/2026, run 48976301728 xanh (test 14m29s), gồm M2 ủng hộ và M3 Premium
 - [ ] Chụp màn hình soát, xuất IPA, cập nhật NOTES.md
