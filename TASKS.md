@@ -160,6 +160,6 @@ Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạ
 - [x] Đổi gói unlock thành Premium 20$ trọn đời (Products.storekit, PaywallView, chữ) — 12/12/2026, giá 19,99$ trong storekit (product id giữ nguyên); chưa build
 - [ ] Khóa tính năng premium (chấm chất lượng, xóa hàng loạt, vuốt, lịch sử, nhắc dọn) với bản xem mờ — 12/12/2026 xong phần vuốt, lịch sử (PremiumGate xem mờ), nhắc dọn (mở Premium khi bật); CÒN chấm chất lượng và xóa hàng loạt một chạm (cần chốt 'xóa hàng loạt' là nút nào)
 ### Mục tiêu: M4 Hoàn thiện — đạt khi: CI xanh, ảnh soát đạt, có IPA mới
-- [ ] Bản dịch tiếng Việt, cập nhật chính sách quyền riêng tư, mô tả quy tắc ủng hộ
+- [x] Bản dịch tiếng Việt, cập nhật chính sách quyền riêng tư, mô tả quy tắc ủng hộ — 12/12/2026, bản dịch vi cho chuỗi mới đã có; mục 6 chính sách v2 (vi+en) sửa theo Premium/ủng hộ; quy tắc ủng hộ: lần xóa 1 xin đánh giá, lần xóa 2 mời ủng hộ một lần (PromptState)
 - [x] Đẩy ci/macos, CI xanh, sửa lỗi — 12/12/2026, run 48976301728 xanh (test 14m29s), gồm M2 ủng hộ và M3 Premium
 - [ ] Chụp màn hình soát, xuất IPA, cập nhật NOTES.md

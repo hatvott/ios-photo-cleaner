@@ -54,7 +54,7 @@ Chỉ mục này không chứa bản sao ảnh gốc. Dữ liệu này không r�
 
 ### 6. Mua trong ứng dụng
 
-Bạn có thể mua một lần để bỏ giới hạn số ảnh xóa mỗi ngày. Việc mua và thanh toán do Apple xử lý theo chính sách của Apple. Chúng tôi không nhận số thẻ hay thông tin thanh toán của bạn. Ứng dụng chỉ kiểm tra trên máy xem bạn đã mua hay chưa.
+Xóa ảnh cơ bản trong ứng dụng miễn phí. Bạn có thể mua một lần gói Premium (mở các tính năng nâng cao) hoặc ủng hộ tự nguyện nhiều lần; gói ủng hộ không mở khóa gì thêm. Việc mua và thanh toán do Apple xử lý theo chính sách của Apple. Chúng tôi không nhận số thẻ hay thông tin thanh toán của bạn. Ứng dụng chỉ kiểm tra trên máy xem bạn đã mua hay chưa.
 
 ### 7. Dịch vụ của Apple
 
@@ -124,7 +124,7 @@ The app deletes only the photos you select and confirm. Deleted photos are moved
 
 ### 6. In-app purchase
 
-You can make a one-time purchase to remove the daily deletion limit. Purchase and payment are handled by Apple under Apple's policies. We do not receive your card number or payment details. The app only checks on your device whether you have purchased.
+Basic deletion in the app is free. You can make a one-time Premium purchase (unlocks advanced features) or optional repeatable support purchases; support purchases unlock nothing extra. Purchase and payment are handled by Apple under Apple's policies. We do not receive your card number or payment details. The app only checks on your device whether you have purchased.
 
 ### 7. Apple services
 
