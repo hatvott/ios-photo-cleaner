@@ -3,23 +3,23 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
-      "displayPrice": "4.99",
+      "displayPrice": "19.99",
       "familyShareable": false,
       "internalID": "6738200001",
       "localizations": [
         {
-          "description": "Remove the daily delete limit. One-time purchase, no ads.",
-          "displayName": "Unlock unlimited cleanup",
+          "description": "Premium features for life. One-time purchase, no ads.",
+          "displayName": "ECleanup Premium",
           "locale": "en_US"
         },
         {
-          "description": "Bỏ giới hạn xóa mỗi ngày. Mua một lần, không quảng cáo.",
-          "displayName": "Mở khóa dọn không giới hạn",
+          "description": "Tính năng Premium trọn đời. Mua một lần, không quảng cáo.",
+          "displayName": "ECleanup Premium",
           "locale": "vi"
         }
       ],
       "productID": "com.hatvott.photocleaner.unlock",
-      "referenceName": "Unlock unlimited cleanup",
+      "referenceName": "ECleanup Premium",
       "type": "NonConsumable"
     },
     {

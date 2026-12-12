@@ -7,6 +7,8 @@ struct ReminderSection: View {
     @AppStorage("prefs.weekendReminder") private var enabled = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var store: StoreService
+    @State private var showPaywall = false
     @State private var showDenied = false
     @State private var errorText: String?
 
@@ -14,10 +16,11 @@ struct ReminderSection: View {
 
     var body: some View {
         Section {
-            Toggle(isOn: Binding(get: { enabled }, set: { setEnabled($0) })) {
+            Toggle(isOn: Binding(get: { enabled }, set: { if store.isUnlocked || !$0 { setEnabled($0) } else { showPaywall = true } })) {
                 Text("Weekend cleanup reminder")
             }
             .accessibilityIdentifier("settings.reminder")
+            .sheet(isPresented: $showPaywall) { PaywallView() }
             .task { await syncWithSystem() }
             // Người dùng có thể tắt thông báo trong Cài đặt iOS rồi quay lại.
             .onChange(of: scenePhase) { phase in

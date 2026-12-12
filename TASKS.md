@@ -157,8 +157,8 @@ Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạ
 - [x] SupportView (2$/5$/10$/3$/20$, Để sau) và luồng hiện sau lần xóa 2, chỉ một lần — 12/12/2026, viết mã xong (StoreConfig/StoreService/SupportView/DeletePreviewView/DashboardView, PromptState vào environment); CHƯA build, kiểm ở CI M4
 - [x] requestReview sau lần xóa 1; mục Ủng hộ tác giả cuối trang chủ — 12/12/2026, viết mã xong (StoreConfig/StoreService/SupportView/DeletePreviewView/DashboardView, PromptState vào environment); CHƯA build, kiểm ở CI M4
 ### Mục tiêu: M3 Premium 20$ — đạt khi: tính năng premium xem mờ và khóa nút, mua và khôi phục chạy trên StoreKit test
-- [ ] Đổi gói unlock thành Premium 20$ trọn đời (Products.storekit, PaywallView, chữ)
-- [ ] Khóa tính năng premium (chấm chất lượng, xóa hàng loạt, vuốt, lịch sử, nhắc dọn) với bản xem mờ
+- [x] Đổi gói unlock thành Premium 20$ trọn đời (Products.storekit, PaywallView, chữ) — 12/12/2026, giá 19,99$ trong storekit (product id giữ nguyên); chưa build
+- [ ] Khóa tính năng premium (chấm chất lượng, xóa hàng loạt, vuốt, lịch sử, nhắc dọn) với bản xem mờ — 12/12/2026 xong phần vuốt, lịch sử (PremiumGate xem mờ), nhắc dọn (mở Premium khi bật); CÒN chấm chất lượng và xóa hàng loạt một chạm (cần chốt 'xóa hàng loạt' là nút nào)
 ### Mục tiêu: M4 Hoàn thiện — đạt khi: CI xanh, ảnh soát đạt, có IPA mới
 - [ ] Bản dịch tiếng Việt, cập nhật chính sách quyền riêng tư, mô tả quy tắc ủng hộ
 - [ ] Đẩy ci/macos, CI xanh, sửa lỗi

@@ -2878,6 +2878,76 @@
           }
         }
       }
+    },
+    "This is a Premium feature": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là tính năng Premium"
+          }
+        }
+      }
+    },
+    "See Premium": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem Premium"
+          }
+        }
+      }
+    },
+    "ECleanup Premium": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ECleanup Premium"
+          }
+        }
+      }
+    },
+    "Smart pick of the best photo to keep (open eyes, sharpness, faces)": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự chọn ảnh đẹp nhất để giữ (mắt mở, độ nét, khuôn mặt)"
+          }
+        }
+      }
+    },
+    "Swipe mode to review quickly": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ vuốt để duyệt nhanh"
+          }
+        }
+      }
+    },
+    "Cleanup history and weekend reminder": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch sử dọn dẹp và nhắc dọn cuối tuần"
+          }
+        }
+      }
+    },
+    "One-time purchase for life, no subscription": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mua một lần, dùng trọn đời, không thuê bao"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -57,9 +57,9 @@ struct DashboardView: View {
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
                 case .category(let kind): CategoryView(kind: kind)
-                case .swipe(let kind): SwipeReviewView(kind: kind)
+                case .swipe(let kind): PremiumGate { SwipeReviewView(kind: kind) }
                 case .preview: DeletePreviewView(onContinue: { path = [.category($0)] })
-                case .history: HistoryView()
+                case .history: PremiumGate { HistoryView() }
                 case .settings: SettingsView()
                 }
             }

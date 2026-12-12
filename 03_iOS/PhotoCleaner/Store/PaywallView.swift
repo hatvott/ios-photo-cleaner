@@ -74,23 +74,18 @@ struct PaywallView: View {
                 .font(.system(size: 44))
                 .foregroundStyle(Color.accentColor)
                 .accessibilityHidden(true)
-            Text("Unlock unlimited cleanup", comment: "Tiêu đề màn mở khóa")
+            Text("ECleanup Premium", comment: "Tiêu đề màn Premium")
                 .font(.largeTitle.bold())
-            if let remaining = quota.remainingToday {
-                Text("You can delete \(remaining) more photos today on the free plan.",
-                     comment: "Số ảnh còn được xóa miễn phí hôm nay")
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-            }
         }
         .padding(.top, 24)
     }
 
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 14) {
-            BenefitRow(text: Text("No daily limit on deleting photos",
-                                  comment: "Lợi ích: bỏ giới hạn 50 ảnh/ngày"))
-            BenefitRow(text: Text("One-time purchase, no subscription",
+            BenefitRow(text: Text("Smart pick of the best photo to keep (open eyes, sharpness, faces)", comment: "Lợi ích Premium: chấm chất lượng"))
+            BenefitRow(text: Text("Swipe mode to review quickly", comment: "Lợi ích Premium: chế độ vuốt"))
+            BenefitRow(text: Text("Cleanup history and weekend reminder", comment: "Lợi ích Premium: lịch sử và nhắc dọn"))
+            BenefitRow(text: Text("One-time purchase for life, no subscription",
                                   comment: "Lợi ích: mua một lần, không thuê bao"))
             BenefitRow(text: Text("No ads, ever",
                                   comment: "Lợi ích: không quảng cáo"))
