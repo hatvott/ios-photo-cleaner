@@ -11,7 +11,7 @@ final class SmokeUITests: XCTestCase {
     func testGrantPhotosAndScan() throws {
         continueAfterFailure = true
         let app = XCUIApplication()
-        app.launchArguments = ["-smokeAutoScan"]
+        app.launchArguments = ["-smokeAutoScan", "-smokePremium"]
         app.launch()
         shot("01_man_chao")
 
@@ -110,7 +110,7 @@ final class SmokeUITests: XCTestCase {
 
     private func launchVietnamese() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-smokeAutoScan", "-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN",
+        app.launchArguments = ["-smokeAutoScan", "-smokePremium", "-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN",
                                "-onboarding.introSeen", "YES", "-guide.seen", "YES"]
         app.launch()
         return app

@@ -226,6 +226,10 @@ final class StoreService: ObservableObject {
                 unlocked = true
             }
         }
+        #if DEBUG
+        // UI test trên Simulator: coi như đã mua Premium để chụp/thử tính năng bị khóa.
+        if ProcessInfo.processInfo.arguments.contains("-smokePremium") { unlockedThisSession = true }
+        #endif
         isUnlocked = unlocked || unlockedThisSession
         if isUnlocked { isPending = false }
         didCheckEntitlements = true
