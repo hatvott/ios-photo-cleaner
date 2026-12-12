@@ -138,8 +138,8 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 ### Mục tiêu: M-F Chọn ảnh giữ đẹp nhất — đạt khi: điểm chất lượng (mặt, mắt mở, nét, phơi sáng, thẩm mỹ iOS 18 ≤20%) xếp hạng trong nhóm, yêu thích luôn giữ, giải thích lý do; test mắt mở thắng mắt nhắm; CI xanh
 - [x] Mô hình điểm trong PhotoCleanerCore + test — 12/12/2026: QualityScore.swift (gộp tín hiệu, chooseKeeper, PhotoGroup.rekeyed; yêu thích luôn giữ, chênh ≥0,08 mới đổi) + 6 test; chưa chạy (Windows không có swift, chờ CI)
 - [x] Dịch vụ Vision chấm điểm trên thumbnail nhóm trùng/giống — 12/12/2026, Vision/QualityService.swift (mặt, mắt mở, nét; tối đa 600 ảnh/lần), gắn vào DetectionService rồi rekeyed; CI run 48972707420 xanh; ngưỡng mắt mở là giả định, cần kiểm trên iPhone/ảnh thật
-- [ ] Nhãn lý do giữ và đổi ảnh giữ bằng một chạm
-- [ ] CI xanh
+- [x] Nhãn lý do giữ và đổi ảnh giữ bằng một chạm — 12/12/2026, nhãn "Mắt mở"/"Ảnh đẹp nhất", nhấn giữ ảnh trong nhóm > "Giữ ảnh này thay vào" (AppViewModel.makeKeeper); CI run 48973891383 xanh; chưa có test cho makeKeeper, chưa chụp màn
+- [x] CI xanh — 12/12/2026, run 48973891383
 
 ### Mục tiêu: M-G Chú giải "Cần xem lại" — đạt khi: nhãn Check đổi thành "Cần xem lại", bấm hiện giải thích, có chú giải đầu danh sách
 - [x] Sửa nhãn, giải thích, chú giải, bản dịch tiếng Việt — 12/12/2026, nhãn "Review"/"Cần xem lại" + chú giải đầu danh sách (chờ CI, soát ảnh ở M-D)
