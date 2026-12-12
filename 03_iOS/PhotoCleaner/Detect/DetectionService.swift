@@ -147,6 +147,8 @@ final class DetectionService: @unchecked Sendable {
     private let featurePrints: FeaturePrintService
     private let thresholds: Thresholds
     private let quality: QualityService?
+    /// Premium: chấm chất lượng để chọn ảnh giữ. Tắt thì dùng luật cơ bản (yêu thích, dung lượng, ngày).
+    var qualityEnabled = true
 
     init(store: IndexStore, featurePrints: FeaturePrintService, thresholds: Thresholds, quality: QualityService? = nil) {
         self.store = store
@@ -283,7 +285,7 @@ final class DetectionService: @unchecked Sendable {
 
         var qualityReasons: [String: KeeperReason] = [:]
         // Chọn lại ảnh giữ theo chất lượng (mặt, mắt mở, nét); yêu thích luôn giữ, chênh nhỏ giữ luật cơ bản.
-        if let quality {
+        if qualityEnabled, let quality {
             let memberIds = (duplicateGroups + similarGroups).flatMap { $0.allIds }
             let sharp = Dictionary(items.map { ($0.id, $0.sharpness) }, uniquingKeysWith: { f, _ in f })
             let signals = await quality.signals(ids: memberIds, sharpness: sharp, blurLimit: t.blurCandidateBelow)

@@ -74,6 +74,10 @@ struct PhotoCleanerApp: App {
                 switch startup {
                 case .success(let environment):
                     RootView(env: environment)
+                        .onReceive(store.$isUnlocked.combineLatest(store.$didCheckEntitlements)) { unlocked, checked in
+                            // Premium: chấm chất lượng chọn ảnh giữ; chưa kiểm xong quyền thì không chặn nhầm người đã mua.
+                            environment.detection.qualityEnabled = unlocked || !checked
+                        }
                 case .failure(let error):
                     Text("Could not open the photo index: \(error.localizedDescription)")
                         .padding()

@@ -11,7 +11,9 @@ struct ViewerRequest: Identifiable {
 struct CategoryView: View {
     @EnvironmentObject private var model: AppViewModel
     let kind: CleanupKind
+    @EnvironmentObject private var store: StoreService
     @State private var viewer: ViewerRequest?
+    @State private var showPaywall = false
     @ScaledMetric(relativeTo: .body) private var minCell: CGFloat = 104
 
     private var columns: [GridItem] { [GridItem(.adaptive(minimum: minCell), spacing: 8, alignment: .top)] }
@@ -69,6 +71,7 @@ struct CategoryView: View {
             ToolbarItem(placement: .navigationBarTrailing) { selectionMenu }
         }
         .safeAreaInset(edge: .bottom) { SelectionBar(kind: kind) }
+        .sheet(isPresented: $showPaywall) { PaywallView() }
         .fullScreenCover(item: $viewer) { request in
             // Video mở thẳng trình phát; ảnh vào màn xem lớn vuốt qua lại.
             if model.item(id: request.start)?.isVideo == true {
@@ -85,6 +88,15 @@ struct CategoryView: View {
 
     // MARK: - Chọn
 
+    /// Chọn hàng loạt một chạm là tính năng Premium; chọn gợi ý và chọn tay vẫn miễn phí.
+    private func bulkSelect() {
+        if store.isUnlocked || !store.didCheckEntitlements {
+            model.select(.allExceptKeepers, in: kind)
+        } else {
+            showPaywall = true
+        }
+    }
+
     private var selectionMenu: some View {
         Menu {
             Button {
@@ -94,13 +106,13 @@ struct CategoryView: View {
             }
             if kind.isGrouped {
                 Button {
-                    model.select(.allExceptKeepers, in: kind)
+                    bulkSelect()
                 } label: {
                     Label("Select all except Keep", systemImage: "checkmark.circle.badge.xmark")
                 }
             } else {
                 Button {
-                    model.select(.allExceptKeepers, in: kind)
+                    bulkSelect()
                 } label: {
                     Label("Select all", systemImage: "checkmark.circle.fill")
                 }
