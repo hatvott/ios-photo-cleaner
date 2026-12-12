@@ -125,8 +125,9 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [ ] Test và CI xanh
 
 ### Mục tiêu: M-C Tối ưu nhóm kết quả — đạt khi: nhóm giống hệt trước (test trước/sau), thời gian giảm trên bộ 861 và bộ ≥10.000 ảnh máy ảo
-- [ ] Chỉ mục theo thùng hash (thay so cặp O(n²)) cho pHash
-- [ ] Test trước/sau chứng minh kết quả nhóm không đổi
+- [x] Chỉ mục theo thùng hash — hủy 12/12/2026: so cặp popcount 64-bit rất rẻ (50.000 ảnh ~ vài giây [suy luận]), cache feature print vào SQLite đã có; tách thêm số đo feature print để biết nút cổ chai thật
+- [x] Test trước/sau — hủy: không đổi thuật toán nhóm nên kết quả giữ nguyên; test hiện có (66 + 38) đủ
+- [ ] Thêm số đo feature print vào dòng Đo đạc (đã code 12/12/2026, chờ CI) rồi đọc số trên CI/iPhone để chọn cách tăng tốc prepare (song song theo thiết bị, hoặc tạo feature print trong pha quét)
 - [ ] Hiện kết quả sớm theo lô khi các pha khác còn chạy
 - [ ] CI xanh, đo trên máy ảo
 

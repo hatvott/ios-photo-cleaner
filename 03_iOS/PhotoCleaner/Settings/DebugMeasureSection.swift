@@ -16,8 +16,8 @@ struct DebugMeasureSection: View {
                 metrics.photosPerSecond, metrics.inCloud, metrics.timeouts
             ))
             Text(verbatim: String(
-                format: "Đã quét %d ảnh trong %.0f giây · Gom nhóm: %.0f giây",
-                metrics.photos, metrics.seconds, metrics.groupingSeconds
+                format: "Đã quét %d ảnh trong %.0f giây · Gom nhóm: %.0f giây (feature print: %.0f giây)",
+                metrics.photos, metrics.seconds, metrics.groupingSeconds, metrics.featurePrintSeconds
             ))
             Text(verbatim: String(
                 format: "Dung lượng video: %d video trong %.1f giây",

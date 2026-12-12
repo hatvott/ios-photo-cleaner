@@ -185,10 +185,12 @@ final class DetectionService: @unchecked Sendable {
         let candidates = DuplicateGrouper.candidates(
             items: items, maxHamming: t.phashCandidateMaxHamming, variantMaxHamming: variantMax
         )
+        let prepareStart = ProcessInfo.processInfo.systemUptime
         if useFeaturePrints {
             await featurePrints.prepare(ids: Array(candidates.ids))
             await featurePrints.prepareRotated(candidates.rotatedRequests)
         }
+        var prepareSeconds = ProcessInfo.processInfo.systemUptime - prepareStart
         try Task.checkCancellation()
         #if DEBUG
         let dupStats = DistanceStats()
@@ -220,9 +222,12 @@ final class DetectionService: @unchecked Sendable {
         let similarCandidates = SimilarGrouper.candidateIds(
             items: items, windowSeconds: t.similarWindowSeconds, excluding: inDuplicates
         )
+        let prepareStart2 = ProcessInfo.processInfo.systemUptime
         if useFeaturePrints {
             await featurePrints.prepare(ids: Array(similarCandidates))
         }
+        prepareSeconds += ProcessInfo.processInfo.systemUptime - prepareStart2
+        ScanMetrics.shared.setFeaturePrint(seconds: prepareSeconds)
         try Task.checkCancellation()
         let similarGroups = SimilarGrouper.group(
             items: items,
