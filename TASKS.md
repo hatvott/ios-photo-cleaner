@@ -175,5 +175,5 @@ Giả định: tích sẵn chỉ Giống (phương án a); kéo bắt đầu b�
 - [x] Hàm thuần chọn theo vùng (ô giao với đường kéo, bỏ ảnh giữ/yêu thích) + test trong Core — 13/12/2026, Core/DragSelection.swift + DragSelectionTests (4 test); chờ CI
 - [x] Cử chỉ nhấn giữ rồi kéo trên lưới CategoryView (PreferenceKey khung ô, tự cuộn, rung nhẹ) — 13/12/2026, CategoryView + AssetCell (khung ô qua PreferenceKey, rung nhẹ, khóa cuộn khi kéo); LỆCH PA: chưa tự cuộn mép, ghi nhận để thêm nếu cần; chưa build
 ### Mục tiêu: CI và IPA — đạt khi: CI xanh, có IPA mới
-- [ ] Đẩy ci/macos, CI xanh, sửa lỗi
-- [ ] Dựng IPA, cập nhật NOTES.md/TASKS.md
+- [x] Đẩy ci/macos, CI xanh, sửa lỗi — 13/12/2026, run 49010872508 xanh (lần 1 đỏ vì test cũ đòi Giống không tích, đã sửa)
+- [x] Dựng IPA, cập nhật NOTES.md/TASKS.md — 13/12/2026, output/2026-12/ipa_49012605964/PhotoCleaner_debug_unsigned_ipa/PhotoCleaner_debug_unsigned.ipa

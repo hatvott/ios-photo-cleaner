@@ -41,7 +41,7 @@ Cập nhật: 06/12/2026
 
 ## Bối cảnh gần nhất
 (cập nhật 13/12/2026)
-- Mã hiện hành: nhánh ci/macos (CI run 49002868941 xanh). IPA mới nhất: output/2026-12/ipa_49004342640/ (đã gửi người dùng). main vẫn ở 2981d10 (07/12), chậm ci/macos hơn 70 commit.
+- 13/12/2026 cuối: Giống tích sẵn + chọn kéo (nhấn giữ 0,25s rồi kéo, chưa tự cuộn mép); CI run 49010872508 xanh; IPA mới output/2026-12/ipa_49012605964/. Chưa thử trên iPhone. main vẫn chậm ci/macos.
 - Vừa xong: kế hoạch đổi mô hình kinh doanh (xóa cơ bản miễn phí, ủng hộ 2/3/5/10/20$, Premium 19,99$ trọn đời) đủ M1–M4; Premium khóa: vuốt, lịch sử, nhắc dọn, chấm chất lượng chọn ảnh giữ (DetectionService.qualityEnabled), "Chọn tất cả/trừ ảnh Giữ" (giả định đó là "xóa hàng loạt một chạm"). Shots run 48994556880 soát đạt.
 - Vừa sửa theo báo lỗi: "Select suggested" không chọn gì ở Giống/Chụp màn hình/Video lớn vì thresholds.json autoSelect=false (theo thiết kế an toàn) → nút mờ + dòng giải thích; "Scan again" chạy nhanh vì chỉ quét ảnh mới → hiện "Đã cập nhật". Chưa thử trên iPhone.
 - Việc chờ người dùng:
