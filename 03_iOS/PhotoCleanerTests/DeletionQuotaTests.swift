@@ -30,7 +30,7 @@ final class DeletionQuotaTests: XCTestCase {
     ) -> DeletionQuota {
         DeletionQuota(
             defaults: defaults ?? makeDefaults(), calendar: calendar,
-            now: { clock.current }, dailyLimit: limit, isUnlocked: unlocked
+            now: { clock.current }, dailyLimit: limit, isUnlocked: unlocked, enforcesLimit: true
         )
     }
 
@@ -168,5 +168,15 @@ final class DeletionQuotaTests: XCTestCase {
         let q = makeQuota(clock: FakeClock(date(2026, 12, 6)), limit: 3)
         XCTAssertTrue(q.canDelete(count: 3))
         XCTAssertFalse(q.canDelete(count: 4))
+    }
+}
+
+final class DeletionQuotaOffTests: XCTestCase {
+    @MainActor
+    func testLimitOffMeansUnlimited() {
+        let q = DeletionQuota(defaults: UserDefaults(suiteName: "q.off.\(UUID().uuidString)")!, dailyLimit: 50, enforcesLimit: false)
+        q.recordDeletion(count: 500)
+        XCTAssertNil(q.remainingToday)
+        XCTAssertTrue(q.canDelete(count: 1000))
     }
 }

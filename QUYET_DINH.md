@@ -14,3 +14,4 @@
 - 11/12/2026 — Duyệt làm nốt tính năng iOS đủ 3 mốc (video, vuốt chọn, lịch sử, nhắc dọn, hướng dẫn, giới thiệu) — theo phương án gợi ý — Telegram ([[PA_20261211_2000]])
 11/12/2026 — Duyệt phương án sửa lag/quét chậm (tiến độ, nạp trước, ảnh iCloud, build tối ưu, số đo) — app lag và quét chậm trên iPhone thật — Telegram ([[PA_20261211_2337]])
 - 12/12/2026 — Chuyển repo hatvott/ios-photo-cleaner sang công khai (người dùng tự chuyển) — để GitHub Actions chạy lại miễn phí — Telegram
+12/12/2026 — Đổi mô hình: xóa cơ bản miễn phí, xin 5 sao sau lần xóa 1, ủng hộ cà phê sau lần xóa 2 (hỏi một lần), Premium 20$ trọn đời — người dùng muốn thế và đã duyệt — PA_20261212_1941

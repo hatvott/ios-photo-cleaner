@@ -36,7 +36,7 @@ struct DashboardView: View {
                     if model.coverage.totalImages > 0 {
                         CoverageCard()
                     }
-                    if !quota.isUnlocked {
+                    if quota.enforcesLimit && !quota.isUnlocked {
                         quotaCard
                     }
                 }

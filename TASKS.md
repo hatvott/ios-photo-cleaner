@@ -146,3 +146,20 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 
 ### Mục tiêu: M-E Xuất IPA và gửi đo — đạt khi: IPA mới trong output/2026-12/, NOTES.md cập nhật, gửi người dùng
 - [ ] Xuất IPA, cập nhật NOTES.md, gửi người dùng
+
+## Kế hoạch: Đổi mô hình kinh doanh — miễn phí xóa cơ bản, ủng hộ, Premium 20$ (duyệt 12/12/2026)
+Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạng xem mờ + khóa nút thực hiện; ủng hộ 2$/5$/10$ + thêm 3$/20$; không thuê bao; premium = chấm chất lượng chọn ảnh giữ, xóa hàng loạt một chạm, chế độ vuốt, lịch sử và nhắc dọn.
+### Mục tiêu: M1 Lõi và bộ đếm — đạt khi: xóa cơ bản không bị chặn, có bộ đếm lần xóa và cờ đã hỏi, test đạt
+- [x] Bỏ chặn hạn mức 50 ảnh/ngày — 12/12/2026, StoreConfig.enforceDailyLimit=false, DeletionQuota.enforcesLimit, ẩn thẻ hạn mức/dòng đếm; test cũ truyền enforcesLimit:true + 1 test mới; chờ CI
+- [x] PromptState (đếm lần xóa, cờ đã hỏi đánh giá/ủng hộ) + 2 test — 12/12/2026, Store/PromptState.swift; chờ CI
+### Mục tiêu: M2 Đánh giá và ủng hộ — đạt khi: lần xóa 1 gọi requestReview, lần xóa 2 hiện màn ủng hộ đúng một lần, có mục Ủng hộ cuối trang chủ
+- [ ] Thêm 5 sản phẩm ủng hộ (tiêu thụ được) vào StoreConfig, StoreService, Products.storekit
+- [ ] SupportView (2$/5$/10$/3$/20$, Để sau) và luồng hiện sau lần xóa 2, chỉ một lần
+- [ ] requestReview sau lần xóa 1; mục Ủng hộ tác giả cuối trang chủ
+### Mục tiêu: M3 Premium 20$ — đạt khi: tính năng premium xem mờ và khóa nút, mua và khôi phục chạy trên StoreKit test
+- [ ] Đổi gói unlock thành Premium 20$ trọn đời (Products.storekit, PaywallView, chữ)
+- [ ] Khóa tính năng premium (chấm chất lượng, xóa hàng loạt, vuốt, lịch sử, nhắc dọn) với bản xem mờ
+### Mục tiêu: M4 Hoàn thiện — đạt khi: CI xanh, ảnh soát đạt, có IPA mới
+- [ ] Bản dịch tiếng Việt, cập nhật chính sách quyền riêng tư, mô tả quy tắc ủng hộ
+- [ ] Đẩy ci/macos, CI xanh, sửa lỗi
+- [ ] Chụp màn hình soát, xuất IPA, cập nhật NOTES.md

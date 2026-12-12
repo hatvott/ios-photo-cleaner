@@ -27,6 +27,8 @@ final class DeletionQuota: ObservableObject {
     static let maxClockSkew: TimeInterval = 48 * 3600
 
     let dailyLimit: Int
+    /// Tắt thì `remainingToday` luôn nil (không giới hạn).
+    let enforcesLimit: Bool
 
     /// Đồng bộ từ `StoreService.isUnlocked` (xem TICH_HOP.md). Mở khóa thì không giới hạn.
     @Published var isUnlocked: Bool
@@ -44,8 +46,10 @@ final class DeletionQuota: ObservableObject {
         calendar: Calendar = .autoupdatingCurrent,
         now: @escaping () -> Date = Date.init,
         dailyLimit: Int = StoreConfig.freeDailyDeleteLimit,
-        isUnlocked: Bool = false
+        isUnlocked: Bool = false,
+        enforcesLimit: Bool = StoreConfig.enforceDailyLimit
     ) {
+        self.enforcesLimit = enforcesLimit
         self.defaults = defaults
         self.calendar = calendar
         self.now = now
@@ -63,7 +67,7 @@ final class DeletionQuota: ObservableObject {
 
     /// Số ảnh còn được xóa hôm nay; `nil` nghĩa là không giới hạn (đã mở khóa).
     var remainingToday: Int? {
-        isUnlocked ? nil : max(dailyLimit - usedToday, 0)
+        (isUnlocked || !enforcesLimit) ? nil : max(dailyLimit - usedToday, 0)
     }
 
     /// Còn xóa được `count` ảnh nữa không. `count <= 0` luôn đúng (không có gì để xóa).

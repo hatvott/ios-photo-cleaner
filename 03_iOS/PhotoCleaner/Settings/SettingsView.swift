@@ -63,10 +63,12 @@ struct SettingsView: View {
                     Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
                 }
             } else {
+                if quota.enforcesLimit {
                 LabeledContent {
                     Text("\(quota.usedToday) / \(quota.dailyLimit)")
                 } label: {
                     Text("Deleted today (free plan)")
+                }
                 }
                 Button {
                     showPaywall = true

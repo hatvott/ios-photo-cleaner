@@ -5,7 +5,11 @@ enum StoreConfig {
     /// Product id của gói mở khóa (non-consumable). Phải trùng App Store Connect và Products.storekit.
     static let unlockProductId = "com.hatvott.photocleaner.unlock"
 
-    /// Số ảnh được xóa miễn phí mỗi ngày (quyết định chủ máy 06/12/2026).
+    /// Có áp hạn mức xóa theo ngày không. TẮT từ 12/12/2026: xóa cơ bản miễn phí không giới hạn (mô hình mới: ủng hộ + Premium
+    /// 20$ cho tính năng nâng cao). Mã hạn mức giữ lại để bật lại nếu cần.
+    static let enforceDailyLimit = false
+
+    /// Số ảnh được xóa miễn phí mỗi ngày khi bật hạn mức (quyết định cũ 06/12/2026, đang tắt).
     static let freeDailyDeleteLimit = 50
 
     // TODO: thay bằng URL thật trước khi nộp App Store (chính sách quyền riêng tư là bắt buộc).
