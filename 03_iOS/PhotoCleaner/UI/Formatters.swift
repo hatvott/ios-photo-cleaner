@@ -100,6 +100,8 @@ extension KeeperReason {
         case .sharpness: return String(localized: "Sharpest", comment: "Lý do giữ: nét nhất")
         case .newer: return String(localized: "Newer", comment: "Lý do giữ: mới hơn")
         case .fileSize: return String(localized: "Larger file", comment: "Lý do giữ: dung lượng lớn hơn")
+        case .eyesOpen: return String(localized: "Eyes open", comment: "Lý do giữ: mắt mở")
+        case .betterShot: return String(localized: "Best shot", comment: "Lý do giữ: ảnh đẹp hơn theo chất lượng")
         case .tieBreak: return String(localized: "Best match", comment: "Lý do giữ: không có tiêu chí nổi bật")
         }
     }

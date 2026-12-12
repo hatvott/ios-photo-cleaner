@@ -172,7 +172,7 @@ private struct GroupCard: View {
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: minCell), spacing: 8, alignment: .top)], spacing: 8) {
                 ForEach(group.items) { item in
-                    AssetCell(item: item) { onZoom(item.id) }
+                    AssetCell(item: item, groupId: group.id) { onZoom(item.id) }
                 }
             }
         }

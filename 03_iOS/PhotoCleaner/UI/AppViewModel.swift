@@ -469,6 +469,29 @@ final class AppViewModel: ObservableObject {
 
     func item(id: String) -> CleanupItem? { itemIndex[id] }
 
+    /// Đổi ảnh giữ của một nhóm trùng/giống bằng một chạm: ảnh được chọn thành ảnh giữ (bỏ chọn xóa), ảnh giữ cũ
+    /// thành ảnh thường nhưng không tự tick (người dùng tự quyết).
+    func makeKeeper(_ itemId: String, inGroup groupId: String) {
+        guard let current = result else { return }
+        var changed = false
+        let sections = current.sections.map { section -> CleanupSection in
+            guard section.kind.isGrouped else { return section }
+            let groups = section.groups.map { group -> CleanupGroup in
+                guard group.id == groupId,
+                      let new = group.items.first(where: { $0.id == itemId }), !new.isKeeper else { return group }
+                changed = true
+                return CleanupGroup(id: group.id, kind: group.kind, items: group.items.map {
+                    $0.id == itemId ? $0.settingKeeper(true) : ($0.isKeeper ? $0.settingKeeper(false) : $0)
+                })
+            }
+            return CleanupSection(kind: section.kind, groups: groups)
+        }
+        guard changed else { return }
+        result = DetectionResult(sections: sections, generatedAt: current.generatedAt)
+        rebuildIndex()
+        selected.remove(itemId)
+    }
+
     // MARK: - Dung lượng
 
     /// Dung lượng mới nhất của một mục: số đúng nếu đã tinh chỉnh, không thì ước tính.

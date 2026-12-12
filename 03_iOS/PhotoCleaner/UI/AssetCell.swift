@@ -7,6 +7,8 @@ struct AssetCell: View {
     let item: CleanupItem
     /// Hiện dòng chú thích dưới ảnh (dung lượng, lý do giữ).
     var showCaption = true
+    /// Id nhóm chứa ô này; có thì ảnh không phải ảnh giữ cho phép "Giữ ảnh này" (nhấn giữ hoặc VoiceOver).
+    var groupId: String? = nil
     let onZoom: () -> Void
 
     var body: some View {
@@ -31,6 +33,13 @@ struct AssetCell: View {
                 .accessibilityValue(isOn ? Text("Selected for deletion") : Text("Not selected"))
                 .accessibilityHint(Text("Double-tap to select or deselect."))
                 .accessibilityAction(named: item.isVideo ? Text("Play video") : Text("View full size")) { onZoom() }
+                .contextMenu {
+                    if let groupId, item.kind.isGrouped, !item.isKeeper {
+                        Button { model.makeKeeper(item.id, inGroup: groupId) } label: {
+                            Label("Keep this one instead", systemImage: "checkmark.shield")
+                        }
+                    }
+                }
 
                 // Video có nút phát ở giữa thay cho nút phóng to.
                 if !item.isVideo {

@@ -49,6 +49,18 @@ struct CleanupItem: Identifiable, Sendable, Hashable {
     let isFavorite: Bool
 }
 
+extension CleanupItem {
+    /// Bản sao đổi vai trò giữ/không giữ (người dùng chọn lại ảnh giữ). Ảnh bị hạ vai không tự tick.
+    func settingKeeper(_ keeper: Bool) -> CleanupItem {
+        CleanupItem(
+            id: id, kind: kind, isKeeper: keeper, keeperReason: nil, isBorderline: isBorderline,
+            reason: keeper ? .keeper : .autoSelectOff, score: score, preselected: false,
+            byteSize: byteSize, sizeIsEstimated: sizeIsEstimated, creationDate: creationDate,
+            pixelWidth: pixelWidth, pixelHeight: pixelHeight, duration: duration, isFavorite: isFavorite
+        )
+    }
+}
+
 struct CleanupGroup: Identifiable, Sendable, Hashable {
     let id: String
     let kind: CleanupKind
@@ -269,13 +281,28 @@ final class DetectionService: @unchecked Sendable {
         }
         #endif
 
+        var qualityReasons: [String: KeeperReason] = [:]
         // Chọn lại ảnh giữ theo chất lượng (mặt, mắt mở, nét); yêu thích luôn giữ, chênh nhỏ giữ luật cơ bản.
         if let quality {
             let memberIds = (duplicateGroups + similarGroups).flatMap { $0.allIds }
             let sharp = Dictionary(items.map { ($0.id, $0.sharpness) }, uniquingKeysWith: { f, _ in f })
-            let scores = await quality.scores(ids: memberIds, sharpness: sharp, blurLimit: t.blurCandidateBelow)
-            duplicateGroups = duplicateGroups.map { $0.rekeyed(favorites: favorites, scores: scores) }
-            similarGroups = similarGroups.map { $0.rekeyed(favorites: favorites, scores: scores) }
+            let signals = await quality.signals(ids: memberIds, sharpness: sharp, blurLimit: t.blurCandidateBelow)
+            let scores = signals.compactMapValues { QualityScore.combined($0) }
+            func rekey(_ groups: [PhotoGroup]) -> [PhotoGroup] {
+                groups.map { g in
+                    let r = g.rekeyed(favorites: favorites, scores: scores)
+                    if r.keeperId != g.keeperId, let new = signals[r.keeperId], let old = signals[g.keeperId] {
+                        switch QualityScore.reason(new, over: old) {
+                        case .eyesOpen: qualityReasons[r.keeperId] = .eyesOpen
+                        case .sharpness: qualityReasons[r.keeperId] = .sharpness
+                        default: qualityReasons[r.keeperId] = .betterShot
+                        }
+                    } else if r.keeperId != g.keeperId { qualityReasons[r.keeperId] = .betterShot }
+                    return r
+                }
+            }
+            duplicateGroups = rekey(duplicateGroups)
+            similarGroups = rekey(similarGroups)
         }
 
         let keeperIds = Set(duplicateGroups.map { $0.keeperId } + similarGroups.map { $0.keeperId })
@@ -290,7 +317,7 @@ final class DetectionService: @unchecked Sendable {
                 )
                 let keeperItem = itemById[group.keeperId]
                 let others = group.allIds.filter { $0 != group.keeperId }.compactMap { itemById[$0] }
-                let keeperWhy = keeperItem?.keeperReason(against: others)
+                let keeperWhy = qualityReasons[group.keeperId] ?? keeperItem?.keeperReason(against: others)
                 let cleanup = decisions.compactMap { d -> CleanupItem? in
                     guard let row = byId[d.id] else { return nil }
                     return Self.makeItem(row, kind: kind, decision: d, keeperReason: d.isKeeper ? keeperWhy : nil, now: now)

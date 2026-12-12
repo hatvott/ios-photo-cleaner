@@ -297,6 +297,39 @@
         }
       }
     },
+    "Eyes open": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mắt mở"
+          }
+        }
+      }
+    },
+    "Best shot": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh đẹp nhất"
+          }
+        }
+      }
+    },
+    "Keep this one instead": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ ảnh này thay vào"
+          }
+        }
+      }
+    },
     "Best match": {
       "extractionState": "manual",
       "localizations": {

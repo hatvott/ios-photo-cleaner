@@ -71,6 +71,8 @@ public struct GroupItem: Sendable, Equatable {
 /// Vì sao một ảnh được chọn giữ lại: tiêu chí đầu tiên (theo thứ tự của `isBetterKeeper`) mà nó hơn ảnh đứng nhì.
 public enum KeeperReason: String, Sendable, Equatable {
     case favorite, resolution, sharpness, newer, fileSize, tieBreak
+    /// Chọn theo chất lượng (Vision): mắt mở / ảnh đẹp hơn.
+    case eyesOpen, betterShot
 }
 
 extension GroupItem {

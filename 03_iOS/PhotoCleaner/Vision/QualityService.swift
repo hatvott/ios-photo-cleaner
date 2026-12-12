@@ -13,9 +13,9 @@ final class QualityService: @unchecked Sendable {
 
     init(library: PhotoLibraryService) { self.library = library }
 
-    /// Điểm gộp cho từng ảnh (chỉ ảnh có tín hiệu). `sharpness` lấy từ chỉ mục (thang Laplacian, chuẩn hóa ở đây).
-    func scores(ids: [String], sharpness: [String: Double], blurLimit: Double) async -> [String: Double] {
-        var out: [String: Double] = [:]
+    /// Tín hiệu cho từng ảnh (chỉ ảnh có tín hiệu). `sharpness` lấy từ chỉ mục (thang Laplacian, chuẩn hóa ở đây).
+    func signals(ids: [String], sharpness: [String: Double], blurLimit: Double) async -> [String: QualitySignals] {
+        var out: [String: QualitySignals] = [:]
         for id in ids.prefix(Self.maxPhotosPerRun) {
             if Task.isCancelled { break }
             var s = QualitySignals()
@@ -25,7 +25,7 @@ final class QualityService: @unchecked Sendable {
                 s.face = f.face
                 s.eyesOpen = f.eyes
             }
-            if let c = QualityScore.combined(s) { out[id] = c }
+            if QualityScore.combined(s) != nil { out[id] = s }
         }
         return out
     }
