@@ -26,6 +26,12 @@ struct CategoryView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal)
+                if section?.groups.isEmpty == false, !model.hasSuggestions(in: kind) {
+                    Text("Nothing is suggested automatically here. Use Select all to pick items yourself.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal)
+                }
                 if section?.groups.contains(where: { $0.items.contains(where: { $0.isBorderline }) }) == true {
                     Label("Review means a close call: the app is not sure, so it did not tick it. Take a look before deleting.", systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote)
@@ -104,6 +110,7 @@ struct CategoryView: View {
             } label: {
                 Label("Select suggested", systemImage: "checkmark.circle")
             }
+            .disabled(!model.hasSuggestions(in: kind))
             if kind.isGrouped {
                 Button {
                     bulkSelect()

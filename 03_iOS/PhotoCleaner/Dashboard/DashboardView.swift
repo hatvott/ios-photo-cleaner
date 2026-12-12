@@ -406,6 +406,8 @@ private struct ScanControls: View {
             return model.progress.message ?? String(localized: "The scan could not finish.")
         case .skipped:
             return nil
+        case .finished where !model.progress.indexChanged && model.lastFullScanDate != nil:
+            return String(localized: "Already up to date: no new or changed photos since the last scan.")
         default:
             if let date = model.lastFullScanDate {
                 return String(localized: "Last full scan: \(Fmt.dateTime(date))")

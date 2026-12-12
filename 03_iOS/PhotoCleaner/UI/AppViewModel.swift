@@ -598,6 +598,11 @@ final class AppViewModel: ObservableObject {
         }
     }
 
+    /// Loại này có mục nào được app tự gợi ý (đủ chắc chắn) không; không có thì "Chọn gợi ý" không làm gì.
+    func hasSuggestions(in kind: CleanupKind) -> Bool {
+        (section(kind)?.groups ?? []).contains { $0.items.contains { $0.preselected } }
+    }
+
     /// Id đưa vào chế độ vuốt: cùng luật với "chọn tất cả" (không ảnh giữ ở bất kỳ nhóm nào, không ảnh yêu thích).
     func swipeCandidates(for kind: CleanupKind) -> [String] {
         (section(kind)?.groups ?? []).flatMap(\.items)
