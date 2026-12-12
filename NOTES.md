@@ -41,11 +41,11 @@ Cập nhật: 06/12/2026
 
 ## Bối cảnh gần nhất
 (cập nhật 12/12/2026)
-- Nhánh làm việc ci/macos (hatvott/ios-photo-cleaner, công khai); push tự làm; chạy CI: gh workflow run ios.yml --ref ci/macos, token hatvott lấy từ git credential (gh mặc định là hatvosp).
-- Đã xong và CI xanh (run 48973891383): tăng tốc quét (đo từng khâu, video song song), màn chờ có mẹo, chú giải "Cần xem lại", M-F chọn ảnh giữ theo chất lượng (QualityScore lõi, Vision/QualityService, nhãn "Mắt mở"/"Ảnh đẹp nhất", nhấn giữ > "Giữ ảnh này thay vào").
-- Còn mở của kế hoạch tăng tốc: hiện kết quả sớm theo lô; số đo feature print đọc từ CI/iPhone; chụp màn soát màn chờ và M-F; M-E xuất IPA (output/2026-12/) + gửi người dùng. IPA gần nhất ipa_48833324751 (chưa có M-F).
-- Chờ người dùng: cài IPA bằng Sideloadly, gửi dòng số đo (Cài đặt > Đo đạc); tài khoản Apple Developer, email hỗ trợ, URL chính sách quyền riêng tư.
-- QUYẾT ĐỊNH MỚI 12/12/2026 (PA_20261212_1941, đã duyệt): bỏ hạn mức 50 ảnh/ngày, xóa cơ bản miễn phí; xin 5 sao sau lần xóa 1; sau lần xóa 2 mời ủng hộ cà phê 2/5/10$ + 3/20$, chỉ hỏi một lần; mục Ủng hộ cuối trang chủ; Premium 20$ trọn đời (không thuê bao). Premium = chấm chất lượng chọn ảnh giữ, xóa hàng loạt một chạm, chế độ vuốt, lịch sử, nhắc dọn; người dùng free xem mờ + khóa nút.
-- Kế hoạch này nằm cuối TASKS.md (4 mốc M1–M4). M1 đã viết mã (commit cục bộ, CHƯA push, CHƯA qua CI): StoreConfig.enforceDailyLimit=false, DeletionQuota.enforcesLimit, Store/PromptState.swift + test. Việc kế: M2 (5 sản phẩm ủng hộ trong StoreConfig/StoreService/Products.storekit, SupportView, requestReview, mục Ủng hộ), rồi M3 Premium, M4 dịch/chính sách/CI/IPA.
-- Lưu ý: tiền ủng hộ trong app phải qua IAP, không đổi lấy tính năng; ghi rõ khi nộp App Store.
-- Quy ước sửa file: giữ CRLF/định dạng; Localizable.xcstrings chỉ chèn text (không dump lại JSON). Máy Windows không build được: mọi thay đổi Swift phải qua CI trước khi báo xong.
+- Đang làm: kế hoạch "Đổi mô hình kinh doanh" (PA_20261212_1941) trong TASKS.md. M1 (bỏ hạn mức 50 ảnh/ngày, PromptState), M2 (5 gói ủng hộ 2/3/5/10/20$, SupportView, đánh giá sau lần xóa 1, mời ủng hộ sau lần xóa 2) và phần lớn M3 (Premium 19,99$ trọn đời) đã viết mã; CI test run 48976301728 xanh.
+- Đang chờ: job `shots` run 48994556880 (bấm tay: gh workflow run ios.yml --ref ci/macos -f shots=true, ~40 phút). Hai lần trước đỏ: 48986657589 (ca vuốt bị khóa Premium, đã thêm cờ DEBUG -smokePremium) và 48990242714 (video thử 720p bị bỏ qua vì M-B ước tính video <10 MB, đã đổi ci/shots.sh sang video 4K). Xong thì soát ảnh output/2026-12/shots_<run>/, rồi chạy job `ipa`, xuất IPA vào output/2026-12/, cập nhật NOTES, gửi người dùng.
+- Còn mở M3: khóa Premium cho chấm chất lượng (QualityService/chooseKeeper) và "xóa hàng loạt một chạm" (chưa rõ là nút nào; vuốt, lịch sử, nhắc dọn đã khóa bằng PremiumGate xem mờ).
+- Còn mở khác: M-C đo feature print, hiện kết quả sớm; M-D chụp soát màn chờ; M-E xuất IPA gửi đo.
+- Quyết định: xóa cơ bản miễn phí không giới hạn; không thuê bao; ủng hộ tự nguyện (consumable); product id Premium giữ com.hatvott.photocleaner.unlock, ủng hộ com.hatvott.photocleaner.support{2,3,5,10,20}. Không dùng khóa KVC "fileSize" của PHAssetResource (rủi ro App Review).
+- Quy ước: git hatvott, push ci/macos tự làm; lấy token gh từ git credential (gh mặc định đăng nhập hatvosp); main chỉ fast-forward khi CI đạt và người dùng /duyet; Windows không build được, mọi khẳng định build ghi "cần CI".
+- Mã hiện hành: ci/macos (commit mới nhất sau 794d103 + sửa shots), 03_iOS/PhotoCleaner/Store/ (StoreConfig, StoreService, SupportView, PremiumGate, PaywallView). Chính sách quyền riêng tư hiện hành: 02_Bao_cao/Chinh_sach_quyen_rieng_tu_v2.md (dự thảo, còn [[LIEN_HE]]).
+- Chờ người dùng: cài IPA 48833324751 bằng Sideloadly và gửi dòng số đo; Apple Developer, email hỗ trợ, URL chính sách; ảnh mẫu ngưỡng feature print trên iPhone thật; gán nhãn bộ ảnh thật.
