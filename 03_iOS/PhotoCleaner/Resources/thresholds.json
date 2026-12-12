@@ -18,7 +18,7 @@
   "oldScreenshotDays": 30,
   "autoSelect": {
     "duplicate": true,
-    "similar": false,
+    "similar": true,
     "blurry": true,
     "screenshot": false,
     "oldScreenshot": true,

@@ -60,6 +60,14 @@ struct AssetCell: View {
             }
             if showCaption { caption(size: size) }
         }
+        .background(
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: CellFramesKey.self,
+                    value: [item.id: proxy.frame(in: .named("categoryDragSpace"))]
+                )
+            }
+        )
     }
 
     private func selectionMark(_ isOn: Bool) -> some View {

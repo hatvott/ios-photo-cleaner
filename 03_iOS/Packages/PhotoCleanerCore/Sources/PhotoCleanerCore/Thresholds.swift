@@ -113,7 +113,7 @@ public struct Thresholds: Codable, Equatable, Sendable {
         largeVideoMinBytes: 52_428_800,
         oldScreenshotDays: 30,
         autoSelect: AutoSelect(
-            duplicate: true, similar: false, blurry: true,
+            duplicate: true, similar: true, blurry: true,
             screenshot: false, oldScreenshot: true, largeVideo: false
         )
     )

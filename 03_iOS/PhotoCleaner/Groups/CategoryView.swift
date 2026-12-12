@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit
+import PhotoCleanerCore
 
 /// Một yêu cầu mở ảnh lớn: danh sách id để vuốt qua lại và ảnh bắt đầu.
 struct ViewerRequest: Identifiable {
@@ -15,6 +17,12 @@ struct CategoryView: View {
     @State private var viewer: ViewerRequest?
     @State private var showPaywall = false
     @ScaledMetric(relativeTo: .body) private var minCell: CGFloat = 104
+    /// Chọn kéo: khung các ô đang hiện (tọa độ nội dung cuộn), trạng thái đích và điểm trước đó.
+    @State private var frameBox = CellFrameBox()
+    @State private var dragActive = false
+    @State private var dragTarget: Bool?
+    @State private var dragLast: CGPoint?
+    @State private var dragSeen = Set<String>()
 
     private var columns: [GridItem] { [GridItem(.adaptive(minimum: minCell), spacing: 8, alignment: .top)] }
 
@@ -68,7 +76,12 @@ struct CategoryView: View {
                 }
             }
             .padding(.vertical)
+            .coordinateSpace(name: Self.dragSpace)
+            .onPreferenceChange(CellFramesKey.self) { frameBox.frames = $0 }
+            .simultaneousGesture(dragSelectGesture)
         }
+        // Khi đang kéo chọn thì khóa cuộn để ngón tay không kéo cả trang.
+        .scrollDisabled(dragActive)
         // Nền nhóm để thẻ secondarySystemGroupedBackground nổi lên ở giao diện sáng.
         .background(Color(.systemGroupedBackground))
         .navigationTitle(kind.title)
@@ -85,6 +98,46 @@ struct CategoryView: View {
             } else {
                 PhotoViewerView(request: request)
             }
+        }
+    }
+
+    // MARK: - Chọn kéo (nhấn giữ 0,25 giây rồi kéo qua các ô, như app Ảnh)
+
+    private static let dragSpace = "categoryDragSpace"
+
+    private var dragSelectGesture: some Gesture {
+        LongPressGesture(minimumDuration: 0.25)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.dragSpace)))
+            .onChanged { value in
+                guard case .second(true, let drag?) = value else { return }
+                dragStep(to: drag.location)
+            }
+            .onEnded { _ in
+                dragActive = false
+                dragTarget = nil
+                dragLast = nil
+                dragSeen = []
+            }
+    }
+
+    private func dragStep(to point: CGPoint) {
+        dragActive = true
+        let frames = frameBox.frames.map { (id: $0.key, frame: $0.value) }
+        let path = [dragLast ?? point, point]
+        dragLast = point
+        let touched = DragSelection.touchedIds(frames: frames, path: path)
+        // Ảnh giữ và ảnh yêu thích không bị kéo trúng (vẫn chọn được bằng chạm).
+        let blocked = Set(touched.filter { id in
+            guard let item = model.item(id: id) else { return true }
+            return item.isKeeper || item.isFavorite
+        })
+        let ids = DragSelection.eligible(ids: touched, blocked: blocked)
+        guard !ids.isEmpty else { return }
+        if dragTarget == nil, let first = ids.first { dragTarget = !model.isSelected(first) }
+        guard let target = dragTarget else { return }
+        for id in ids where dragSeen.insert(id).inserted {
+            model.setSelected(id, target)
+            UISelectionFeedbackGenerator().selectionChanged()
         }
     }
 
@@ -199,4 +252,18 @@ private struct GroupCard: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
         .padding(.horizontal)
     }
+}
+
+
+/// Khung các ô ảnh đang hiện, báo lên CategoryView cho chọn kéo.
+struct CellFramesKey: PreferenceKey {
+    static var defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+/// Hộp giữ khung ô, không phát sinh vẽ lại khi cập nhật.
+final class CellFrameBox {
+    var frames: [String: CGRect] = [:]
 }

@@ -166,3 +166,14 @@ Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạ
 
 ## Sửa lỗi người dùng báo 13/12/2026
 - [x] "Scan again" chạy nhanh không kết quả; "Select suggested" không chọn gì ở Giống, Mờ, Chụp màn hình — 13/12/2026, nguyên nhân [đã kiểm: thresholds.json autoSelect]: Giống, Chụp màn hình mới, Video lớn đặt không tự gợi ý (an toàn) nên "Chọn gợi ý" không chọn gì; quét lại chỉ quét ảnh mới nên xong ngay. Sửa: nút Chọn gợi ý mờ đi + dòng giải thích khi loại không có gợi ý, báo "Đã cập nhật" khi quét lại không có ảnh mới; CI run 49002868941 xanh. Chưa thử trên iPhone. Nếu muốn Giống/Chụp màn hình tự gợi ý thì đổi thresholds.json (chờ người dùng quyết)
+
+## Kế hoạch: Tích sẵn Giống và chọn kéo (duyệt 13/12/2026)
+Giả định: tích sẵn chỉ Giống (phương án a); kéo bắt đầu bằng nhấn giữ 0,25 giây (phương án a).
+### Mục tiêu: Đổi mặc định tích sẵn — đạt khi: Giống tự tick (trừ ảnh giữ/yêu thích/vùng biên), test xanh
+- [x] Đặt similar=true trong thresholds.json và Thresholds.swift, sửa test liên quan, bỏ chú thích cũ — 13/12/2026, thresholds.json + Thresholds.fallback (test khớp nhau có sẵn); chờ CI
+### Mục tiêu: Chọn kéo — đạt khi: logic chọn theo vùng có test, cử chỉ nhấn giữ rồi kéo chạy trong lưới
+- [x] Hàm thuần chọn theo vùng (ô giao với đường kéo, bỏ ảnh giữ/yêu thích) + test trong Core — 13/12/2026, Core/DragSelection.swift + DragSelectionTests (4 test); chờ CI
+- [x] Cử chỉ nhấn giữ rồi kéo trên lưới CategoryView (PreferenceKey khung ô, tự cuộn, rung nhẹ) — 13/12/2026, CategoryView + AssetCell (khung ô qua PreferenceKey, rung nhẹ, khóa cuộn khi kéo); LỆCH PA: chưa tự cuộn mép, ghi nhận để thêm nếu cần; chưa build
+### Mục tiêu: CI và IPA — đạt khi: CI xanh, có IPA mới
+- [ ] Đẩy ci/macos, CI xanh, sửa lỗi
+- [ ] Dựng IPA, cập nhật NOTES.md/TASKS.md
