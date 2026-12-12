@@ -40,12 +40,15 @@ Cập nhật: 06/12/2026
 - Đo trên bộ tổng hợp (không đại diện ảnh thật): pHash ngưỡng 15 đạt P 0,98 / R 0,61; thêm hash xoay + vùng giữa (ngưỡng biến thể 12) lên R 0,98, không thêm cặp âm ([[ket_qua_bien_the_20261206]]). Ngưỡng mờ 250 chỉ đúng thang 128x128.
 
 ## Bối cảnh gần nhất
-(cập nhật 12/12/2026)
-- Đang làm: kế hoạch "Đổi mô hình kinh doanh" (PA_20261212_1941) trong TASKS.md. M1 (bỏ hạn mức 50 ảnh/ngày, PromptState), M2 (5 gói ủng hộ 2/3/5/10/20$, SupportView, đánh giá sau lần xóa 1, mời ủng hộ sau lần xóa 2) và phần lớn M3 (Premium 19,99$ trọn đời) đã viết mã; CI test run 48976301728 xanh.
-- Đang chờ: job `shots` run 48994556880 (bấm tay: gh workflow run ios.yml --ref ci/macos -f shots=true, ~40 phút). Hai lần trước đỏ: 48986657589 (ca vuốt bị khóa Premium, đã thêm cờ DEBUG -smokePremium) và 48990242714 (video thử 720p bị bỏ qua vì M-B ước tính video <10 MB, đã đổi ci/shots.sh sang video 4K). Xong thì soát ảnh output/2026-12/shots_<run>/, rồi chạy job `ipa`, xuất IPA vào output/2026-12/, cập nhật NOTES, gửi người dùng.
-- Còn mở M3: khóa Premium cho chấm chất lượng (QualityService/chooseKeeper) và "xóa hàng loạt một chạm" (chưa rõ là nút nào; vuốt, lịch sử, nhắc dọn đã khóa bằng PremiumGate xem mờ).
-- Còn mở khác: M-C đo feature print, hiện kết quả sớm; M-D chụp soát màn chờ; M-E xuất IPA gửi đo.
-- Quyết định: xóa cơ bản miễn phí không giới hạn; không thuê bao; ủng hộ tự nguyện (consumable); product id Premium giữ com.hatvott.photocleaner.unlock, ủng hộ com.hatvott.photocleaner.support{2,3,5,10,20}. Không dùng khóa KVC "fileSize" của PHAssetResource (rủi ro App Review).
-- Quy ước: git hatvott, push ci/macos tự làm; lấy token gh từ git credential (gh mặc định đăng nhập hatvosp); main chỉ fast-forward khi CI đạt và người dùng /duyet; Windows không build được, mọi khẳng định build ghi "cần CI".
-- Mã hiện hành: ci/macos (commit mới nhất sau 794d103 + sửa shots), 03_iOS/PhotoCleaner/Store/ (StoreConfig, StoreService, SupportView, PremiumGate, PaywallView). Chính sách quyền riêng tư hiện hành: 02_Bao_cao/Chinh_sach_quyen_rieng_tu_v2.md (dự thảo, còn [[LIEN_HE]]).
-- Chờ người dùng: cài IPA 48833324751 bằng Sideloadly và gửi dòng số đo; Apple Developer, email hỗ trợ, URL chính sách; ảnh mẫu ngưỡng feature print trên iPhone thật; gán nhãn bộ ảnh thật.
+(cập nhật 13/12/2026)
+- Mã hiện hành: nhánh ci/macos (CI run 49002868941 xanh). IPA mới nhất: output/2026-12/ipa_49004342640/ (đã gửi người dùng). main vẫn ở 2981d10 (07/12), chậm ci/macos hơn 70 commit.
+- Vừa xong: kế hoạch đổi mô hình kinh doanh (xóa cơ bản miễn phí, ủng hộ 2/3/5/10/20$, Premium 19,99$ trọn đời) đủ M1–M4; Premium khóa: vuốt, lịch sử, nhắc dọn, chấm chất lượng chọn ảnh giữ (DetectionService.qualityEnabled), "Chọn tất cả/trừ ảnh Giữ" (giả định đó là "xóa hàng loạt một chạm"). Shots run 48994556880 soát đạt.
+- Vừa sửa theo báo lỗi: "Select suggested" không chọn gì ở Giống/Chụp màn hình/Video lớn vì thresholds.json autoSelect=false (theo thiết kế an toàn) → nút mờ + dòng giải thích; "Scan again" chạy nhanh vì chỉ quét ảnh mới → hiện "Đã cập nhật". Chưa thử trên iPhone.
+- Việc chờ người dùng:
+  1. Duyệt merge main: hook chặn `git push origin ci/macos:main` dù đã /duyet; cần duyệt lại hoặc nhờ Claude Code trên máy chạy lệnh đó (CAN_DUYET đã ghi).
+  2. Giống/Chụp màn hình có muốn tự tick sẵn không (đề xuất: Giống không, Chụp màn hình có thể). Cần quyết rồi đổi thresholds.json.
+  3. Cài IPA 49004342640 bằng Sideloadly, gửi dòng số đo (Cài đặt > Đo đạc), ảnh màn quét, xác nhận lỗi Mờ có còn không.
+  4. Khác: Apple Developer, email hỗ trợ + URL chính sách, gán nhãn bộ ảnh thật, ảnh mẫu ngưỡng feature print trên iPhone thật.
+- Việc mở chờ số đo iPhone: M-C hiện kết quả sớm theo lô, đo feature print; M-D soát màn chờ (mẹo xoay) bằng ảnh thật.
+- Quy ước: git hatvott, push ci/macos tự làm, lấy token từ git credential (gh mặc định hatvosp; dùng GH_TOKEN); main chỉ fast-forward khi CI đạt và người dùng duyệt; chạy job: gh workflow run ios.yml --ref ci/macos -f ipa=true|shots=true|release=true; Windows không build được, khẳng định build ghi "cần CI".
+- Quyết định: không thuê bao; không dùng khóa KVC "fileSize" của PHAssetResource; product id Premium com.hatvott.photocleaner.unlock, ủng hộ ...support{2,3,5,10,20}. Chính sách quyền riêng tư hiện hành: 02_Bao_cao/Chinh_sach_quyen_rieng_tu_v2.md (dự thảo, còn [[LIEN_HE]]).
