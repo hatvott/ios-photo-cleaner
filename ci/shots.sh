@@ -14,7 +14,7 @@ find "$RUNNER_TEMP/anh" -type f \( -name 'dup_00[0-7]*' -o -name 'mo_00[0-7]*' -
 echo "So file anh nap: $(wc -l < "$OUT/bo_con.txt" | tr -d ' ')"
 # 1 video tổng hợp ~75 MB (trên ngưỡng "video lớn" 50 MB): khung nhiễu để bộ mã hóa không nén nhỏ được.
 FFMPEG=$("$PY" -I -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
-"$FFMPEG" -loglevel error -y -f lavfi -i testsrc2=size=1280x720:rate=30 -vf noise=alls=60:allf=t -t 10 \
+"$FFMPEG" -loglevel error -y -f lavfi -i testsrc2=size=3840x2160:rate=30 -vf noise=alls=60:allf=t -t 10 \
   -c:v libx264 -preset ultrafast -pix_fmt yuv420p -b:v 60M -minrate 60M -maxrate 60M -bufsize 20M \
   -movflags +faststart "$RUNNER_TEMP/video_lon.mp4" || { echo "Khong tao duoc video"; exit 1; }
 ls -l "$RUNNER_TEMP/video_lon.mp4"
