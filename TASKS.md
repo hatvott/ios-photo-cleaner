@@ -145,7 +145,7 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [x] Sửa nhãn, giải thích, chú giải, bản dịch tiếng Việt — 12/12/2026, nhãn "Review"/"Cần xem lại" + chú giải đầu danh sách (chờ CI, soát ảnh ở M-D)
 
 ### Mục tiêu: M-E Xuất IPA và gửi đo — đạt khi: IPA mới trong output/2026-12/, NOTES.md cập nhật, gửi người dùng
-- [ ] Xuất IPA, cập nhật NOTES.md, gửi người dùng
+- [x] Xuất IPA, cập nhật NOTES.md, gửi người dùng — 13/12/2026, run 49001284289 (gồm khóa Premium, ảnh giữ theo chất lượng, đo từng khâu), output/2026-12/ipa_49001284289/; chờ người dùng cài và gửi dòng số đo (xem M3 kế hoạch sửa lag)
 
 ## Kế hoạch: Đổi mô hình kinh doanh — miễn phí xóa cơ bản, ủng hộ, Premium 20$ (duyệt 12/12/2026)
 Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạng xem mờ + khóa nút thực hiện; ủng hộ 2$/5$/10$ + thêm 3$/20$; không thuê bao; premium = chấm chất lượng chọn ảnh giữ, xóa hàng loạt một chạm, chế độ vuốt, lịch sử và nhắc dọn.
