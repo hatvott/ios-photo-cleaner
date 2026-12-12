@@ -17,6 +17,7 @@ struct DashboardView: View {
     @EnvironmentObject private var quota: DeletionQuota
     @State private var path: [AppRoute] = []
     @State private var showPaywall = false
+    @State private var showSupport = false
     @AppStorage(GuideView.seenKey) private var guideSeen = false
     @State private var showGuide = false
 
@@ -39,6 +40,7 @@ struct DashboardView: View {
                     if quota.enforcesLimit && !quota.isUnlocked {
                         quotaCard
                     }
+                    supportRow
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)
@@ -63,6 +65,7 @@ struct DashboardView: View {
             }
         }
         .sheet(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showSupport) { SupportView() }
         .sheet(isPresented: $showGuide) { GuideView() }
         .task {
             // Đánh dấu ngay khi hiện: vuốt đóng hay tắt app giữa chừng cũng không hiện lại.
@@ -154,6 +157,24 @@ struct DashboardView: View {
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - Ủng hộ tác giả
+
+    private var supportRow: some View {
+        Button {
+            showSupport = true
+        } label: {
+            Label {
+                Text("Support the developer", comment: "Mục cuối trang chủ: mở màn ủng hộ")
+            } icon: {
+                Image(systemName: "heart.fill").foregroundStyle(.pink)
+            }
+            .font(.subheadline)
+            .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("dash.support")
     }
 
     // MARK: - Hạn mức miễn phí

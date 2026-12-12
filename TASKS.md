@@ -153,9 +153,9 @@ Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạ
 - [x] Bỏ chặn hạn mức 50 ảnh/ngày — 12/12/2026, StoreConfig.enforceDailyLimit=false, DeletionQuota.enforcesLimit, ẩn thẻ hạn mức/dòng đếm; test cũ truyền enforcesLimit:true + 1 test mới; chờ CI
 - [x] PromptState (đếm lần xóa, cờ đã hỏi đánh giá/ủng hộ) + 2 test — 12/12/2026, Store/PromptState.swift; chờ CI
 ### Mục tiêu: M2 Đánh giá và ủng hộ — đạt khi: lần xóa 1 gọi requestReview, lần xóa 2 hiện màn ủng hộ đúng một lần, có mục Ủng hộ cuối trang chủ
-- [ ] Thêm 5 sản phẩm ủng hộ (tiêu thụ được) vào StoreConfig, StoreService, Products.storekit
-- [ ] SupportView (2$/5$/10$/3$/20$, Để sau) và luồng hiện sau lần xóa 2, chỉ một lần
-- [ ] requestReview sau lần xóa 1; mục Ủng hộ tác giả cuối trang chủ
+- [x] Thêm 5 sản phẩm ủng hộ (tiêu thụ được) vào StoreConfig, StoreService, Products.storekit — 12/12/2026, viết mã xong (StoreConfig/StoreService/SupportView/DeletePreviewView/DashboardView, PromptState vào environment); CHƯA build, kiểm ở CI M4
+- [x] SupportView (2$/5$/10$/3$/20$, Để sau) và luồng hiện sau lần xóa 2, chỉ một lần — 12/12/2026, viết mã xong (StoreConfig/StoreService/SupportView/DeletePreviewView/DashboardView, PromptState vào environment); CHƯA build, kiểm ở CI M4
+- [x] requestReview sau lần xóa 1; mục Ủng hộ tác giả cuối trang chủ — 12/12/2026, viết mã xong (StoreConfig/StoreService/SupportView/DeletePreviewView/DashboardView, PromptState vào environment); CHƯA build, kiểm ở CI M4
 ### Mục tiêu: M3 Premium 20$ — đạt khi: tính năng premium xem mờ và khóa nút, mua và khôi phục chạy trên StoreKit test
 - [ ] Đổi gói unlock thành Premium 20$ trọn đời (Products.storekit, PaywallView, chữ)
 - [ ] Khóa tính năng premium (chấm chất lượng, xóa hàng loạt, vuốt, lịch sử, nhắc dọn) với bản xem mờ

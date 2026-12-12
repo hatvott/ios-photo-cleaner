@@ -58,6 +58,7 @@ struct PhotoCleanerApp: App {
     // TODO(Mac): kiểm @StateObject với lớp @MainActor biên dịch sạch ở Swift 5.9 (strict concurrency targeted).
     @StateObject private var store = StoreService()
     @StateObject private var quota = DeletionQuota()
+    @StateObject private var prompts = PromptState()
 
     init() {
         let result = Result { try AppEnvironment.make() }
@@ -80,6 +81,7 @@ struct PhotoCleanerApp: App {
             }
             .environmentObject(store)
             .environmentObject(quota)
+            .environmentObject(prompts)
             // Phát ngay giá trị hiện tại, rồi mỗi lần đổi: mở khóa thì DeletionQuota thôi giới hạn.
             .onReceive(store.$isUnlocked) { quota.isUnlocked = $0 }
         }

@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 /// Xem trước toàn bộ mục sẽ xóa. Chạm ảnh để bỏ chọn. Kiểm hạn mức ngày (DeletionQuota) trước khi gọi PhotoKit.
 ///
@@ -14,12 +15,15 @@ struct DeletePreviewView: View {
     @EnvironmentObject private var model: AppViewModel
     @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var quota: DeletionQuota
+    @EnvironmentObject private var prompts: PromptState
+    @Environment(\.requestReview) private var requestReview
     @Environment(\.dismiss) private var dismiss
 
     @State private var viewer: ViewerRequest?
     @State private var showConfirm = false
     @State private var showQuotaChoice = false
     @State private var showPaywall = false
+    @State private var showSupport = false
     @State private var isDeleting = false
     @State private var report: DeletionOutcome?
     /// Số mục bị bỏ khỏi lần xóa vì nay là ảnh yêu thích (AppViewModel.delete lọc lại ngay trước khi xóa).
@@ -54,6 +58,7 @@ struct DeletePreviewView: View {
         .safeAreaInset(edge: .bottom) { deleteBar(count: selection.count) }
         .fullScreenCover(item: $viewer) { PhotoViewerView(request: $0) }
         .sheet(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showSupport) { SupportView() }
         .confirmationDialog(
             Text("Delete \(selection.count) items?"),
             isPresented: $showConfirm,
@@ -213,6 +218,12 @@ struct DeletePreviewView: View {
             isDeleting = false
             if outcome.deletedCount > 0 {
                 quota.recordDeletion(count: outcome.deletedCount)
+                // Lần xóa 1: xin đánh giá; lần xóa 2: mời ủng hộ (mỗi lời nhắc đúng một lần).
+                switch prompts.recordSuccessfulDeletion() {
+                case .review: requestReview()
+                case .support: showSupport = true
+                case nil: break
+                }
             }
             // Hủy ở hộp thoại hệ thống: không ghi hạn mức, không báo. Lỗi: alert chung của RootView.
             // Mục bị lọc vì nay là ảnh yêu thích: phải nói cho người dùng biết, không thì nút xóa như không làm gì.

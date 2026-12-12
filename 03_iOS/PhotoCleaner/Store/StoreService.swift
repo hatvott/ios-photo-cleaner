@@ -104,6 +104,48 @@ final class StoreService: ObservableObject {
         if !loaded && reportError { lastError = StoreError.productUnavailable.localizedDescription }
     }
 
+    // MARK: - Ủng hộ (tiêu thụ được, không mở khóa gì)
+
+    @Published private(set) var supportProducts: [Product] = []
+    @Published private(set) var isSupporting = false
+    /// Tăng mỗi lần ủng hộ thành công để màn Ủng hộ hiện lời cảm ơn.
+    @Published private(set) var supportThanksCount = 0
+
+    func loadSupportProducts() async {
+        guard supportProducts.isEmpty else { return }
+        do {
+            let products = try await Product.products(for: StoreConfig.supportProductIds)
+            let order = StoreConfig.supportProductIds
+            supportProducts = products.sorted { (order.firstIndex(of: $0.id) ?? 0) < (order.firstIndex(of: $1.id) ?? 0) }
+        } catch {
+            supportProducts = []
+        }
+    }
+
+    @discardableResult
+    func purchaseSupport(_ product: Product) async -> PurchaseOutcome {
+        guard !isSupporting, !isPurchasing else { return .failed }
+        isSupporting = true
+        defer { isSupporting = false }
+        do {
+            switch try await product.purchase() {
+            case .success(.verified(let transaction)):
+                await transaction.finish()
+                supportThanksCount += 1
+                return .success
+            case .success(.unverified):
+                lastError = StoreError.unverified.localizedDescription
+                return .failed
+            case .userCancelled: return .cancelled
+            case .pending: return .pending
+            @unknown default: return .failed
+            }
+        } catch {
+            lastError = error.localizedDescription
+            return .failed
+        }
+    }
+
     // MARK: - Mua
 
     @discardableResult
@@ -203,6 +245,10 @@ final class StoreService: ObservableObject {
     private func handleUpdate(_ result: VerificationResult<Transaction>) async {
         switch result {
         case .verified(let transaction):
+            if StoreConfig.supportProductIds.contains(transaction.productID) {
+                await transaction.finish()   // gói ủng hộ không mở khóa gì
+                return
+            }
             if transaction.productID == productId {
                 // Hoàn tiền/thu hồi: khóa lại; giao dịch hợp lệ (vd. "chờ duyệt" vừa được duyệt): mở khóa ngay.
                 unlockedThisSession = transaction.revocationDate == nil

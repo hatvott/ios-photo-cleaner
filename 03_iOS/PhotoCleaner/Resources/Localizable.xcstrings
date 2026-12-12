@@ -376,13 +376,12 @@
       }
     },
     "Review": {
-      "comment": "Nhãn trên ảnh sát ngưỡng",
       "extractionState": "manual",
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cần xem lại"
+            "value": "Xem lại"
           }
         }
       }
@@ -1307,17 +1306,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thử tải lại giá"
-          }
-        }
-      }
-    },
-    "Review": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xem lại"
           }
         }
       }
@@ -2837,6 +2825,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thư viện ảnh không trả về mục nào nên chỉ mục được giữ nguyên."
+          }
+        }
+      }
+    },
+    "Thank you for using ECleanup AI": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảm ơn bạn đã dùng ECleanup AI"
+          }
+        }
+      }
+    },
+    "The app is free to clean up. If it saved you space, you can support the developer. Optional, one-time, nothing is locked.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn dẹp trong app là miễn phí. Nếu app giúp bạn có thêm dung lượng, bạn có thể ủng hộ tác giả. Tự nguyện, không khóa tính năng nào."
+          }
+        }
+      }
+    },
+    "Thank you for your support!": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảm ơn bạn đã ủng hộ!"
+          }
+        }
+      }
+    },
+    "Maybe later": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        }
+      }
+    },
+    "Support the developer": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ủng hộ tác giả"
           }
         }
       }

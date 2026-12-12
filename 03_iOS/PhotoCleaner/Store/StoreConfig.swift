@@ -5,6 +5,15 @@ enum StoreConfig {
     /// Product id của gói mở khóa (non-consumable). Phải trùng App Store Connect và Products.storekit.
     static let unlockProductId = "com.hatvott.photocleaner.unlock"
 
+    /// Gói ủng hộ (tiêu thụ được, mua nhiều lần, không mở khóa gì). Thứ tự = thứ tự hiện trên màn Ủng hộ.
+    static let supportProductIds = [
+        "com.hatvott.photocleaner.support2",
+        "com.hatvott.photocleaner.support3",
+        "com.hatvott.photocleaner.support5",
+        "com.hatvott.photocleaner.support10",
+        "com.hatvott.photocleaner.support20",
+    ]
+
     /// Có áp hạn mức xóa theo ngày không. TẮT từ 12/12/2026: xóa cơ bản miễn phí không giới hạn (mô hình mới: ủng hộ + Premium
     /// 20$ cho tính năng nâng cao). Mã hạn mức giữ lại để bật lại nếu cần.
     static let enforceDailyLimit = false

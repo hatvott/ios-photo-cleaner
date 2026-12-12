@@ -1,38 +1,132 @@
 {
-  "identifier" : "A1B2C3D4",
-  "nonRenewingSubscriptions" : [
-
-  ],
-  "products" : [
+  "identifier": "A1B2C3D4",
+  "nonRenewingSubscriptions": [],
+  "products": [
     {
-      "displayPrice" : "4.99",
-      "familyShareable" : false,
-      "internalID" : "6738200001",
-      "localizations" : [
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6738200001",
+      "localizations": [
         {
-          "description" : "Remove the daily delete limit. One-time purchase, no ads.",
-          "displayName" : "Unlock unlimited cleanup",
-          "locale" : "en_US"
+          "description": "Remove the daily delete limit. One-time purchase, no ads.",
+          "displayName": "Unlock unlimited cleanup",
+          "locale": "en_US"
         },
         {
-          "description" : "Bỏ giới hạn xóa mỗi ngày. Mua một lần, không quảng cáo.",
-          "displayName" : "Mở khóa dọn không giới hạn",
-          "locale" : "vi"
+          "description": "Bỏ giới hạn xóa mỗi ngày. Mua một lần, không quảng cáo.",
+          "displayName": "Mở khóa dọn không giới hạn",
+          "locale": "vi"
         }
       ],
-      "productID" : "com.hatvott.photocleaner.unlock",
-      "referenceName" : "Unlock unlimited cleanup",
-      "type" : "NonConsumable"
+      "productID": "com.hatvott.photocleaner.unlock",
+      "referenceName": "Unlock unlimited cleanup",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "6738200101",
+      "localizations": [
+        {
+          "description": "Support the developer. Thank you!",
+          "displayName": "Support $2",
+          "locale": "en_US"
+        },
+        {
+          "description": "Ủng hộ tác giả. Cảm ơn bạn!",
+          "displayName": "Ủng hộ $2",
+          "locale": "vi"
+        }
+      ],
+      "productID": "com.hatvott.photocleaner.support2",
+      "referenceName": "Support 2 USD",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "6738200102",
+      "localizations": [
+        {
+          "description": "Support the developer. Thank you!",
+          "displayName": "Support $3",
+          "locale": "en_US"
+        },
+        {
+          "description": "Ủng hộ tác giả. Cảm ơn bạn!",
+          "displayName": "Ủng hộ $3",
+          "locale": "vi"
+        }
+      ],
+      "productID": "com.hatvott.photocleaner.support3",
+      "referenceName": "Support 3 USD",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6738200103",
+      "localizations": [
+        {
+          "description": "Support the developer. Thank you!",
+          "displayName": "Support $5",
+          "locale": "en_US"
+        },
+        {
+          "description": "Ủng hộ tác giả. Cảm ơn bạn!",
+          "displayName": "Ủng hộ $5",
+          "locale": "vi"
+        }
+      ],
+      "productID": "com.hatvott.photocleaner.support5",
+      "referenceName": "Support 5 USD",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6738200104",
+      "localizations": [
+        {
+          "description": "Support the developer. Thank you!",
+          "displayName": "Support $10",
+          "locale": "en_US"
+        },
+        {
+          "description": "Ủng hộ tác giả. Cảm ơn bạn!",
+          "displayName": "Ủng hộ $10",
+          "locale": "vi"
+        }
+      ],
+      "productID": "com.hatvott.photocleaner.support10",
+      "referenceName": "Support 10 USD",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "6738200105",
+      "localizations": [
+        {
+          "description": "Support the developer. Thank you!",
+          "displayName": "Support $20",
+          "locale": "en_US"
+        },
+        {
+          "description": "Ủng hộ tác giả. Cảm ơn bạn!",
+          "displayName": "Ủng hộ $20",
+          "locale": "vi"
+        }
+      ],
+      "productID": "com.hatvott.photocleaner.support20",
+      "referenceName": "Support 20 USD",
+      "type": "Consumable"
     }
   ],
-  "settings" : {
-
-  },
-  "subscriptionGroups" : [
-
-  ],
-  "version" : {
-    "major" : 3,
-    "minor" : 0
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
   }
 }
