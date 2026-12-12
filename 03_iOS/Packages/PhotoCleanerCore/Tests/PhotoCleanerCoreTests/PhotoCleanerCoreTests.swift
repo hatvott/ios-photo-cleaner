@@ -626,11 +626,11 @@ final class ThresholdsFileTests: XCTestCase {
         XCTAssertEqual(decoded, Thresholds.fallback)
     }
 
-    func testAutoSelectDefaultsAreConservative() {
+    func testAutoSelectDefaults() {
         let a = Thresholds.fallback.autoSelect
         XCTAssertFalse(a.largeVideo)   // video là nội dung riêng, không tự chọn
         XCTAssertFalse(a.screenshot)   // ảnh chụp màn hình còn mới có thể còn dùng
-        XCTAssertFalse(a.similar)
+        XCTAssertTrue(a.similar)       // người dùng duyệt 13/12/2026: Giống tích sẵn (ảnh giữ/yêu thích/vùng biên vẫn không tích)
     }
 }
 
