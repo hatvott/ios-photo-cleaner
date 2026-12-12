@@ -162,4 +162,4 @@ Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạ
 ### Mục tiêu: M4 Hoàn thiện — đạt khi: CI xanh, ảnh soát đạt, có IPA mới
 - [x] Bản dịch tiếng Việt, cập nhật chính sách quyền riêng tư, mô tả quy tắc ủng hộ — 12/12/2026, bản dịch vi cho chuỗi mới đã có; mục 6 chính sách v2 (vi+en) sửa theo Premium/ủng hộ; quy tắc ủng hộ: lần xóa 1 xin đánh giá, lần xóa 2 mời ủng hộ một lần (PromptState)
 - [x] Đẩy ci/macos, CI xanh, sửa lỗi — 12/12/2026, run 48976301728 xanh (test 14m29s), gồm M2 ủng hộ và M3 Premium
-- [ ] Chụp màn hình soát, xuất IPA, cập nhật NOTES.md — 12/12/2026: shots run 48986657589 đỏ vì testSwipeAndVideo bị khóa Premium (xem mờ); đã thêm cờ DEBUG -smokePremium; run 48990242714 vuốt đạt nhưng video thử 720p bị bỏ qua do M-B ước tính (<10 MB không đo) → đổi video thử sang 4K, chạy lại shots
+- [x] Chụp màn hình soát, xuất IPA, cập nhật NOTES.md — 12/12/2026, shots run 48994556880 xanh (66 ảnh, soát màn chúc mừng/lịch sử không cắt chữ; output/2026-12/shots_48994556880/), IPA run 48998919159 tại output/2026-12/ipa_48998919159/
