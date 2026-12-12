@@ -134,10 +134,12 @@ final class DetectionService: @unchecked Sendable {
     private let store: IndexStore
     private let featurePrints: FeaturePrintService
     private let thresholds: Thresholds
+    private let quality: QualityService?
 
-    init(store: IndexStore, featurePrints: FeaturePrintService, thresholds: Thresholds) {
+    init(store: IndexStore, featurePrints: FeaturePrintService, thresholds: Thresholds, quality: QualityService? = nil) {
         self.store = store
         self.featurePrints = featurePrints
+        self.quality = quality
         self.thresholds = thresholds
     }
 
@@ -196,7 +198,7 @@ final class DetectionService: @unchecked Sendable {
         let dupStats = DistanceStats()
         let similarStats = DistanceStats()
         #endif
-        let duplicateGroups = DuplicateGrouper.group(
+        var duplicateGroups = DuplicateGrouper.group(
             items: items,
             maxHamming: t.phashCandidateMaxHamming,
             variantMaxHamming: variantMax,
@@ -229,7 +231,7 @@ final class DetectionService: @unchecked Sendable {
         prepareSeconds += ProcessInfo.processInfo.systemUptime - prepareStart2
         ScanMetrics.shared.setFeaturePrint(seconds: prepareSeconds)
         try Task.checkCancellation()
-        let similarGroups = SimilarGrouper.group(
+        var similarGroups = SimilarGrouper.group(
             items: items,
             windowSeconds: t.similarWindowSeconds,
             maxDistance: t.similarMaxDistance,
@@ -266,6 +268,15 @@ final class DetectionService: @unchecked Sendable {
             SmokePairDump.logGroups(duplicate: duplicateGroups, similar: similarGroups)
         }
         #endif
+
+        // Chọn lại ảnh giữ theo chất lượng (mặt, mắt mở, nét); yêu thích luôn giữ, chênh nhỏ giữ luật cơ bản.
+        if let quality {
+            let memberIds = (duplicateGroups + similarGroups).flatMap { $0.allIds }
+            let sharp = Dictionary(items.map { ($0.id, $0.sharpness) }, uniquingKeysWith: { f, _ in f })
+            let scores = await quality.scores(ids: memberIds, sharpness: sharp, blurLimit: t.blurCandidateBelow)
+            duplicateGroups = duplicateGroups.map { $0.rekeyed(favorites: favorites, scores: scores) }
+            similarGroups = similarGroups.map { $0.rekeyed(favorites: favorites, scores: scores) }
+        }
 
         let keeperIds = Set(duplicateGroups.map { $0.keeperId } + similarGroups.map { $0.keeperId })
 

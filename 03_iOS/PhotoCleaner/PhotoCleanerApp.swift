@@ -27,7 +27,7 @@ final class AppEnvironment {
                 blurSide: thresholds.blurNormalizedSide
             )
         )
-        self.detection = DetectionService(store: store, featurePrints: featurePrints, thresholds: thresholds)
+        self.detection = DetectionService(store: store, featurePrints: featurePrints, thresholds: thresholds, quality: QualityService(library: library))
         self.sizeRefiner = SizeRefiner(library: library, store: store)
     }
 
