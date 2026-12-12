@@ -128,12 +128,12 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [x] Chỉ mục theo thùng hash — hủy 12/12/2026: so cặp popcount 64-bit rất rẻ (50.000 ảnh ~ vài giây [suy luận]), cache feature print vào SQLite đã có; tách thêm số đo feature print để biết nút cổ chai thật
 - [x] Test trước/sau — hủy: không đổi thuật toán nhóm nên kết quả giữ nguyên; test hiện có (66 + 38) đủ
 - [ ] Thêm số đo feature print vào dòng Đo đạc (đã code 12/12/2026, chờ CI) rồi đọc số trên CI/iPhone để chọn cách tăng tốc prepare (song song theo thiết bị, hoặc tạo feature print trong pha quét)
-- [ ] Hiện kết quả sớm theo lô khi các pha khác còn chạy
-- [ ] CI xanh, đo trên máy ảo
+- [ ] Hiện kết quả sớm theo lô khi các pha khác còn chạy (chờ: số đo từng khâu trên iPhone thật để biết pha nào chậm, rồi mới đổi luồng quét; gợi ý: cài IPA 49001284289, gửi dòng số đo)
+- [ ] CI xanh, đo trên máy ảo (chờ: phụ thuộc việc hiện kết quả sớm ở trên)
 
 ### Mục tiêu: M-D Màn chờ có nội dung — đạt khi: thẻ kết quả đến dần, mẹo xoay vòng, cam kết riêng tư; ảnh chụp sáng/tối/tiếng Việt không cắt chữ
 - [x] Dựng màn chờ (không quảng cáo) — 12/12/2026: màn quét đã có mẹo xoay 6 giây, thêm 3 mẹo (riêng tư trên máy, dọn ảnh chụp màn hình/video, ảnh Giữ) và dòng "Đã thấy N video" tăng theo quét; chờ CI soát ảnh
-- [ ] Chụp màn hình CI và soát
+- [ ] Chụp màn hình CI và soát màn chờ (13/12/2026: ảnh shots 48994556880 chỉ có pha "Grouping results" sau 10 giây trên máy ảo, quét nhanh nên chưa thấy mẹo xoay; cần ca chụp chậm quét hoặc ảnh từ iPhone thật) (chờ: ảnh màn quét trên iPhone thật khi cài IPA 49001284289)
 
 ### Mục tiêu: M-F Chọn ảnh giữ đẹp nhất — đạt khi: điểm chất lượng (mặt, mắt mở, nét, phơi sáng, thẩm mỹ iOS 18 ≤20%) xếp hạng trong nhóm, yêu thích luôn giữ, giải thích lý do; test mắt mở thắng mắt nhắm; CI xanh
 - [x] Mô hình điểm trong PhotoCleanerCore + test — 12/12/2026: QualityScore.swift (gộp tín hiệu, chooseKeeper, PhotoGroup.rekeyed; yêu thích luôn giữ, chênh ≥0,08 mới đổi) + 6 test; chưa chạy (Windows không có swift, chờ CI)
