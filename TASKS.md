@@ -117,12 +117,12 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 
 ### Mục tiêu: M-A Đo từng khâu — đạt khi: dòng số đo trong Cài đặt > Đo đạc có thời gian liệt kê, phân tích ảnh, dung lượng video, nhóm; CI xanh
 - [x] Thêm bộ đếm thời gian từng khâu vào ScanCoordinator và dòng số đo — 12/12/2026, thêm videoSeconds/videoCount (chưa build, chờ CI)
-- [ ] CI test xanh sau thay đổi
+- [x] CI test xanh sau thay đổi — 12/12/2026, run 48971451156 xanh (sửa lỗi QualityScore: ảnh yêu thích luôn thắng, commit 9faae76); gồm cả M-A/M-B/M-C/M-D/M-G code mới
 
 ### Mục tiêu: M-B Tối ưu dung lượng video — đạt khi: đọc bằng PHAssetResource chạy song song 4–8 video, kết quả khớp đường cũ, CI xanh
 - [x] Giảm việc đo video — 12/12/2026, HỦY phần PHAssetResource KVC "fileSize" (khóa không công bố, rủi ro App Review, mã đã chủ ý tránh); thay bằng ước tính cho video <10 MB (xa ngưỡng 50 MB) và đo phần còn lại bằng API có tài liệu
 - [x] Chạy song song tối đa 4 video, giữ hủy/timeout — 12/12/2026 (chờ CI build)
-- [ ] Test và CI xanh
+- [x] Test và CI xanh — 12/12/2026, run 48971451156 xanh (sửa lỗi QualityScore: ảnh yêu thích luôn thắng, commit 9faae76); gồm cả M-A/M-B/M-C/M-D/M-G code mới
 
 ### Mục tiêu: M-C Tối ưu nhóm kết quả — đạt khi: nhóm giống hệt trước (test trước/sau), thời gian giảm trên bộ 861 và bộ ≥10.000 ảnh máy ảo
 - [x] Chỉ mục theo thùng hash — hủy 12/12/2026: so cặp popcount 64-bit rất rẻ (50.000 ảnh ~ vài giây [suy luận]), cache feature print vào SQLite đã có; tách thêm số đo feature print để biết nút cổ chai thật
