@@ -719,3 +719,48 @@ final class ReviewRegressionTests: XCTestCase {
         XCTAssertEqual(d.filter { $0.preselected }.count, 1)
     }
 }
+
+final class QualityScoreTests: XCTestCase {
+    func testEyesOpenBeatsEyesClosed() {
+        let open = QualitySignals(face: 0.8, eyesOpen: 1.0, sharpness: 0.7, exposure: 0.8)
+        let closed = QualitySignals(face: 0.8, eyesOpen: 0.1, sharpness: 0.7, exposure: 0.8)
+        let so = QualityScore.combined(open)!, sc = QualityScore.combined(closed)!
+        XCTAssertGreaterThan(so, sc)
+        // base = ảnh mắt nhắm (do luật độ phân giải) -> đổi sang ảnh mắt mở.
+        XCTAssertEqual(QualityScore.chooseKeeper(base: "closed", ids: ["closed", "open"], favorites: [],
+                                                 scores: ["closed": sc, "open": so]), "open")
+        XCTAssertEqual(QualityScore.reason(open, over: closed), .eyesOpen)
+    }
+
+    func testFavoriteAlwaysKept() {
+        XCTAssertEqual(QualityScore.chooseKeeper(base: "fav", ids: ["fav", "x"], favorites: ["fav"],
+                                                 scores: ["fav": 0.2, "x": 0.9]), "fav")
+        XCTAssertEqual(QualityScore.chooseKeeper(base: "a", ids: ["a", "fav"], favorites: ["fav"],
+                                                 scores: ["a": 0.2, "fav": 0.9]), "fav")
+    }
+
+    func testSmallDifferenceKeepsBase() {
+        XCTAssertEqual(QualityScore.chooseKeeper(base: "a", ids: ["a", "b"], favorites: [],
+                                                 scores: ["a": 0.60, "b": 0.65]), "a")
+    }
+
+    func testMissingScoreKeepsBase() {
+        XCTAssertEqual(QualityScore.chooseKeeper(base: "a", ids: ["a", "b"], favorites: [], scores: ["b": 0.9]), "a")
+        XCTAssertNil(QualityScore.combined(QualitySignals()))
+    }
+
+    func testNoFaceUsesRemainingSignals() {
+        let a = QualitySignals(sharpness: 0.9, exposure: 0.9)
+        let b = QualitySignals(sharpness: 0.3, exposure: 0.5)
+        XCTAssertGreaterThan(QualityScore.combined(a)!, QualityScore.combined(b)!)
+    }
+
+    func testRekeyedKeepsGroupMembers() {
+        let g = PhotoGroup(representativeId: "a", keeperId: "a",
+                           members: [GroupMember(id: "b", hamming: 2, distance: 0.1)])
+        let r = g.rekeyed(favorites: [], scores: ["a": 0.2, "b": 0.8])
+        XCTAssertEqual(r.keeperId, "b")
+        XCTAssertEqual(r.representativeId, "a")
+        XCTAssertEqual(r.allIds, g.allIds)
+    }
+}
