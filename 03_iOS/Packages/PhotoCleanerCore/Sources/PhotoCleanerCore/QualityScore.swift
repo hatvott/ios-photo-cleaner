@@ -60,13 +60,15 @@ public enum QualityScore {
     }
 
     /// Chọn ảnh giữ của nhóm. `base` là ảnh luật cơ bản đã chọn (`PhotoGroup.keeperId`).
-    /// - Ảnh yêu thích luôn thắng (nếu base không phải yêu thích mà có ảnh yêu thích khác thì giữ base: luật cơ bản đã xử lý).
+    /// - Ảnh yêu thích luôn thắng (base không phải yêu thích mà nhóm có ảnh yêu thích thì lấy ảnh yêu thích đầu tiên theo `ids`).
     /// - Ảnh khác chỉ thay base khi điểm cao hơn ít nhất `switchMargin`; cả hai phải có điểm.
     /// - Cùng điểm: ưu tiên thứ tự `ids` (đã sắp theo luật cơ bản).
     public static func chooseKeeper(
         base: String, ids: [String], favorites: Set<String>, scores: [String: Double]
     ) -> String {
         if favorites.contains(base) { return base }
+        // Ảnh yêu thích luôn được giữ: nếu base không phải yêu thích mà nhóm có ảnh yêu thích thì lấy ảnh đó (theo thứ tự ids).
+        if let fav = ids.first(where: { favorites.contains($0) }) { return fav }
         guard let baseScore = scores[base] else { return base }
         var best = base
         var bestScore = baseScore
