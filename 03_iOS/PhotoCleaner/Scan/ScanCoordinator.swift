@@ -35,6 +35,8 @@ final class ScanMetrics: @unchecked Sendable {
         var inCloud = 0
         var timeouts = 0
         var groupingSeconds: Double = 0
+        var videoSeconds: Double = 0
+        var videoCount = 0
 
         var photosPerSecond: Double { seconds > 0 ? Double(photos) / seconds : 0 }
     }
@@ -69,6 +71,8 @@ final class ScanMetrics: @unchecked Sendable {
     func addTimeout() { update { $0.timeouts += 1 } }
 
     func setGrouping(seconds: Double) { update { $0.groupingSeconds = seconds } }
+
+    func addVideos(count: Int, seconds: Double) { update { $0.videoCount += count; $0.videoSeconds += seconds } }
 
     private func update(_ change: (inout Values) -> Void) {
         lock.lock()
@@ -332,6 +336,10 @@ actor ScanCoordinator {
     // MARK: - Dung lượng video
 
     /// Trả false nếu bị hủy giữa chừng. Video không đọc được dung lượng thì ước tính (đánh dấu không chính xác).
+    private struct VideoToSize: Sendable { let id: String; let estimate: Int64 }
+    private static let skipMeasureBelowBytes: Int64 = 10 * 1_048_576
+    private static let videoConcurrency = 4
+
     private func sizeVideos(_ onProgress: @Sendable (ScanProgress) -> Void) async throws -> Bool {
         while true {
             if Task.isCancelled { return false }
@@ -339,18 +347,40 @@ actor ScanCoordinator {
             if pending.isEmpty { return true }
             emit(.sizingVideos, nil, onProgress)
             var records: [SizeRecord] = []
+            let videoStart = ProcessInfo.processInfo.systemUptime
+            defer { ScanMetrics.shared.addVideos(count: pending.count, seconds: ProcessInfo.processInfo.systemUptime - videoStart) }
+            // Video ước tính dưới 10 MB (xa ngưỡng "video lớn" 50 MB) không cần mở từng tệp: ghi ước tính.
+            // Còn lại đo song song tối đa 4 video (requestAVAsset chủ yếu chờ I/O, không tốn CPU).
+            var toMeasure: [VideoToSize] = []
             for video in pending {
-                if Task.isCancelled { break }
-                let measured = await library.videoFileSize(localIdentifier: video.id)
-                // nil do bị hủy không phải "không đọc được": không ghi ước tính (ước tính được lưu vĩnh viễn).
-                if Task.isCancelled { break }
-                if let bytes = measured {
-                    records.append(SizeRecord(id: video.id, bytes: bytes, isExact: true))
-                } else {
-                    let estimate = SizeEstimator.videoBytes(
-                        duration: video.duration ?? 0, pixelWidth: video.width, pixelHeight: video.height
-                    )
+                let estimate = SizeEstimator.videoBytes(duration: video.duration ?? 0, pixelWidth: video.width, pixelHeight: video.height)
+                if estimate < Self.skipMeasureBelowBytes {
                     records.append(SizeRecord(id: video.id, bytes: estimate, isExact: false))
+                } else {
+                    toMeasure.append(VideoToSize(id: video.id, estimate: estimate))
+                }
+            }
+            let library = self.library
+            let measuredAll = await withTaskGroup(of: (String, Int64?, Int64).self) { group -> [(String, Int64?, Int64)] in
+                var out: [(String, Int64?, Int64)] = []
+                var iterator = toMeasure.makeIterator()
+                func addNext() {
+                    guard let v = iterator.next() else { return }
+                    group.addTask { (v.id, await library.videoFileSize(localIdentifier: v.id), v.estimate) }
+                }
+                for _ in 0..<Self.videoConcurrency { addNext() }
+                while let r = await group.next() {
+                    out.append(r)
+                    if !Task.isCancelled { addNext() }
+                }
+                return out
+            }
+            // nil do bị hủy không phải "không đọc được": không ghi ước tính (ước tính được lưu vĩnh viễn).
+            for (id, measured, estimate) in measuredAll {
+                if let bytes = measured {
+                    records.append(SizeRecord(id: id, bytes: bytes, isExact: true))
+                } else if !Task.isCancelled {
+                    records.append(SizeRecord(id: id, bytes: estimate, isExact: false))
                 }
             }
             try store.saveSizes(records)

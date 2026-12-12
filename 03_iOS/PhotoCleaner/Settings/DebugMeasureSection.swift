@@ -19,6 +19,10 @@ struct DebugMeasureSection: View {
                 format: "Đã quét %d ảnh trong %.0f giây · Gom nhóm: %.0f giây",
                 metrics.photos, metrics.seconds, metrics.groupingSeconds
             ))
+            Text(verbatim: String(
+                format: "Dung lượng video: %d video trong %.1f giây",
+                metrics.videoCount, metrics.videoSeconds
+            ))
             LabeledContent {
                 Text(verbatim: "\(FeaturePrintService.revision)")
             } label: {

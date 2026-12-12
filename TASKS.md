@@ -112,3 +112,36 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [ ] Quét thử thư viện lớn (≥10.000 ảnh) trên máy ảo CI để kiểm RAM, thời gian và lưu tiến độ trước khi đo 50.000 ảnh trên iPhone (chờ: số đo trên iPhone thật mới đủ kết luận, gợi ý: người dùng gửi dòng số đo sau khi cài IPA 48833324751)
 - [x] Chạy smoke trên máy ảo với bản Release — 12/12/2026, run 48843505652 xanh: UI test testReleaseScan (không cờ DEBUG, bấm nút quét như người dùng) quét xong 861 ảnh, có kết quả; job `release` gồm cả smoke (thêm id dash.scan, ci/smoke_sim.sh nhận SMOKE_TEST/SMOKE_CONFIG)
 - [x] Soạn chính sách quyền riêng tư v2 — 12/12/2026, 02_Bao_cao/Chinh_sach_quyen_rieng_tu_v2.md (dự thảo, thêm lịch sử dọn dẹp, nhắc dọn cục bộ, đọc dung lượng trống; còn [[LIEN_HE]]); đăng thật chờ duyệt và email hỗ trợ (dòng chờ ở M4)
+
+## Kế hoạch: Tăng tốc quét, màn chờ, chọn ảnh giữ đẹp nhất (duyệt 12/12/2026)
+
+### Mục tiêu: M-A Đo từng khâu — đạt khi: dòng số đo trong Cài đặt > Đo đạc có thời gian liệt kê, phân tích ảnh, dung lượng video, nhóm; CI xanh
+- [x] Thêm bộ đếm thời gian từng khâu vào ScanCoordinator và dòng số đo — 12/12/2026, thêm videoSeconds/videoCount (chưa build, chờ CI)
+- [ ] CI test xanh sau thay đổi
+
+### Mục tiêu: M-B Tối ưu dung lượng video — đạt khi: đọc bằng PHAssetResource chạy song song 4–8 video, kết quả khớp đường cũ, CI xanh
+- [x] Giảm việc đo video — 12/12/2026, HỦY phần PHAssetResource KVC "fileSize" (khóa không công bố, rủi ro App Review, mã đã chủ ý tránh); thay bằng ước tính cho video <10 MB (xa ngưỡng 50 MB) và đo phần còn lại bằng API có tài liệu
+- [x] Chạy song song tối đa 4 video, giữ hủy/timeout — 12/12/2026 (chờ CI build)
+- [ ] Test và CI xanh
+
+### Mục tiêu: M-C Tối ưu nhóm kết quả — đạt khi: nhóm giống hệt trước (test trước/sau), thời gian giảm trên bộ 861 và bộ ≥10.000 ảnh máy ảo
+- [ ] Chỉ mục theo thùng hash (thay so cặp O(n²)) cho pHash
+- [ ] Test trước/sau chứng minh kết quả nhóm không đổi
+- [ ] Hiện kết quả sớm theo lô khi các pha khác còn chạy
+- [ ] CI xanh, đo trên máy ảo
+
+### Mục tiêu: M-D Màn chờ có nội dung — đạt khi: thẻ kết quả đến dần, mẹo xoay vòng, cam kết riêng tư; ảnh chụp sáng/tối/tiếng Việt không cắt chữ
+- [ ] Dựng màn chờ (không quảng cáo)
+- [ ] Chụp màn hình CI và soát
+
+### Mục tiêu: M-F Chọn ảnh giữ đẹp nhất — đạt khi: điểm chất lượng (mặt, mắt mở, nét, phơi sáng, thẩm mỹ iOS 18 ≤20%) xếp hạng trong nhóm, yêu thích luôn giữ, giải thích lý do; test mắt mở thắng mắt nhắm; CI xanh
+- [ ] Mô hình điểm trong PhotoCleanerCore + test
+- [ ] Dịch vụ Vision chấm điểm lười trên thumbnail nhóm trùng/giống
+- [ ] Nhãn lý do giữ và đổi ảnh giữ bằng một chạm
+- [ ] CI xanh
+
+### Mục tiêu: M-G Chú giải "Cần xem lại" — đạt khi: nhãn Check đổi thành "Cần xem lại", bấm hiện giải thích, có chú giải đầu danh sách
+- [ ] Sửa nhãn, giải thích, chú giải, bản dịch tiếng Việt
+
+### Mục tiêu: M-E Xuất IPA và gửi đo — đạt khi: IPA mới trong output/2026-12/, NOTES.md cập nhật, gửi người dùng
+- [ ] Xuất IPA, cập nhật NOTES.md, gửi người dùng
