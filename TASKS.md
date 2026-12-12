@@ -137,7 +137,7 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 
 ### Mục tiêu: M-F Chọn ảnh giữ đẹp nhất — đạt khi: điểm chất lượng (mặt, mắt mở, nét, phơi sáng, thẩm mỹ iOS 18 ≤20%) xếp hạng trong nhóm, yêu thích luôn giữ, giải thích lý do; test mắt mở thắng mắt nhắm; CI xanh
 - [x] Mô hình điểm trong PhotoCleanerCore + test — 12/12/2026: QualityScore.swift (gộp tín hiệu, chooseKeeper, PhotoGroup.rekeyed; yêu thích luôn giữ, chênh ≥0,08 mới đổi) + 6 test; chưa chạy (Windows không có swift, chờ CI)
-- [ ] Dịch vụ Vision chấm điểm lười trên thumbnail nhóm trùng/giống
+- [x] Dịch vụ Vision chấm điểm trên thumbnail nhóm trùng/giống — 12/12/2026, Vision/QualityService.swift (mặt, mắt mở, nét; tối đa 600 ảnh/lần), gắn vào DetectionService rồi rekeyed; CI run 48972707420 xanh; ngưỡng mắt mở là giả định, cần kiểm trên iPhone/ảnh thật
 - [ ] Nhãn lý do giữ và đổi ảnh giữ bằng một chạm
 - [ ] CI xanh
 
