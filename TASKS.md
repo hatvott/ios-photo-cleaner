@@ -158,7 +158,7 @@ Phương án: [[PA_20261212_1941]]. Chọn theo gợi ý: xem thử premium dạ
 - [x] requestReview sau lần xóa 1; mục Ủng hộ tác giả cuối trang chủ — 12/12/2026, viết mã xong (StoreConfig/StoreService/SupportView/DeletePreviewView/DashboardView, PromptState vào environment); CHƯA build, kiểm ở CI M4
 ### Mục tiêu: M3 Premium 20$ — đạt khi: tính năng premium xem mờ và khóa nút, mua và khôi phục chạy trên StoreKit test
 - [x] Đổi gói unlock thành Premium 20$ trọn đời (Products.storekit, PaywallView, chữ) — 12/12/2026, giá 19,99$ trong storekit (product id giữ nguyên); chưa build
-- [ ] Khóa tính năng premium (chấm chất lượng, xóa hàng loạt, vuốt, lịch sử, nhắc dọn) với bản xem mờ — 12/12/2026 xong phần vuốt, lịch sử (PremiumGate xem mờ), nhắc dọn (mở Premium khi bật); CÒN chấm chất lượng và xóa hàng loạt một chạm (cần chốt 'xóa hàng loạt' là nút nào)
+- [x] Khóa tính năng premium (chấm chất lượng, xóa hàng loạt, vuốt, lịch sử, nhắc dọn) với bản xem mờ — 13/12/2026, chấm chất lượng tắt khi chưa mua (DetectionService.qualityEnabled), "Chọn tất cả/tất cả trừ ảnh Giữ" mở màn Premium (chọn gợi ý và chọn tay vẫn miễn phí; giả định "xóa hàng loạt" = 2 nút này); commit fbc9eec, CI run 48999425610 xanh; chưa có ảnh chụp màn khóa
 ### Mục tiêu: M4 Hoàn thiện — đạt khi: CI xanh, ảnh soát đạt, có IPA mới
 - [x] Bản dịch tiếng Việt, cập nhật chính sách quyền riêng tư, mô tả quy tắc ủng hộ — 12/12/2026, bản dịch vi cho chuỗi mới đã có; mục 6 chính sách v2 (vi+en) sửa theo Premium/ủng hộ; quy tắc ủng hộ: lần xóa 1 xin đánh giá, lần xóa 2 mời ủng hộ một lần (PromptState)
 - [x] Đẩy ci/macos, CI xanh, sửa lỗi — 12/12/2026, run 48976301728 xanh (test 14m29s), gồm M2 ủng hộ và M3 Premium
