@@ -132,7 +132,7 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [ ] CI xanh, đo trên máy ảo
 
 ### Mục tiêu: M-D Màn chờ có nội dung — đạt khi: thẻ kết quả đến dần, mẹo xoay vòng, cam kết riêng tư; ảnh chụp sáng/tối/tiếng Việt không cắt chữ
-- [ ] Dựng màn chờ (không quảng cáo)
+- [x] Dựng màn chờ (không quảng cáo) — 12/12/2026: màn quét đã có mẹo xoay 6 giây, thêm 3 mẹo (riêng tư trên máy, dọn ảnh chụp màn hình/video, ảnh Giữ) và dòng "Đã thấy N video" tăng theo quét; chờ CI soát ảnh
 - [ ] Chụp màn hình CI và soát
 
 ### Mục tiêu: M-F Chọn ảnh giữ đẹp nhất — đạt khi: điểm chất lượng (mặt, mắt mở, nét, phơi sáng, thẩm mỹ iOS 18 ≤20%) xếp hạng trong nhóm, yêu thích luôn giữ, giải thích lý do; test mắt mở thắng mắt nhắm; CI xanh

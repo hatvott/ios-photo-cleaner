@@ -305,6 +305,11 @@ private struct ScanControls: View {
                 Text("Photos scanned: \(model.coverage.scannedImages) of \(model.coverage.totalImages)")
                     .font(.footnote)
                     .opacity(0.85)
+                if model.progress.videos > 0 {
+                    Text("Videos found: \(model.progress.videos)")
+                        .font(.footnote)
+                        .opacity(0.85)
+                }
                 ScanTip()
                 Button(role: .cancel) {
                     model.cancelScan()
@@ -395,7 +400,10 @@ private struct ScanTip: View {
         "Tip: nothing is deleted until you confirm.",
         "Tip: favorite photos are never selected for you.",
         "Tip: deleted items stay in Recently Deleted for 30 days.",
-        "Tip: swipe mode lets you review items one at a time."
+        "Tip: swipe mode lets you review items one at a time.",
+        "Tip: your photos never leave this iPhone. Everything is analyzed on the device.",
+        "Tip: old screenshots and large videos are often the quickest way to free space.",
+        "Tip: when photos look alike, Keep marks the best one: sharper, higher resolution or a favorite."
     ]
     private static let interval: TimeInterval = 6
 

@@ -2676,6 +2676,50 @@
         }
       }
     },
+    "Tip: your photos never leave this iPhone. Everything is analyzed on the device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo: ảnh của bạn không rời khỏi iPhone. Mọi phân tích đều chạy ngay trên máy."
+          }
+        }
+      }
+    },
+    "Tip: old screenshots and large videos are often the quickest way to free space.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo: ảnh chụp màn hình cũ và video lớn thường là cách nhanh nhất để giải phóng dung lượng."
+          }
+        }
+      }
+    },
+    "Tip: when photos look alike, Keep marks the best one: sharper, higher resolution or a favorite.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo: khi ảnh giống nhau, nhãn Giữ đánh dấu ảnh tốt nhất: nét hơn, độ phân giải cao hơn hoặc ảnh yêu thích."
+          }
+        }
+      }
+    },
+    "Videos found: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thấy %lld video"
+          }
+        }
+      }
+    },
     "Tip: swipe mode lets you review items one at a time.": {
       "extractionState": "manual",
       "localizations": {
