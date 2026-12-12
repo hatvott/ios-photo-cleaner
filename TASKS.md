@@ -142,7 +142,7 @@ Phương án: [[PA_20261211_2337]]. Build theo gợi ý (a): chủ máy mở l�
 - [ ] CI xanh
 
 ### Mục tiêu: M-G Chú giải "Cần xem lại" — đạt khi: nhãn Check đổi thành "Cần xem lại", bấm hiện giải thích, có chú giải đầu danh sách
-- [ ] Sửa nhãn, giải thích, chú giải, bản dịch tiếng Việt
+- [x] Sửa nhãn, giải thích, chú giải, bản dịch tiếng Việt — 12/12/2026, nhãn "Review"/"Cần xem lại" + chú giải đầu danh sách (chờ CI, soát ảnh ở M-D)
 
 ### Mục tiêu: M-E Xuất IPA và gửi đo — đạt khi: IPA mới trong output/2026-12/, NOTES.md cập nhật, gửi người dùng
 - [ ] Xuất IPA, cập nhật NOTES.md, gửi người dùng

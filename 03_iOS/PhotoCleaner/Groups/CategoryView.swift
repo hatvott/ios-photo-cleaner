@@ -24,6 +24,12 @@ struct CategoryView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal)
+                if section?.groups.contains(where: { $0.items.contains(where: { $0.isBorderline }) }) == true {
+                    Label("Review means a close call: the app is not sure, so it did not tick it. Take a look before deleting.", systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal)
+                }
                 if !model.swipeCandidates(for: kind).isEmpty {
                     NavigationLink(value: AppRoute.swipe(kind)) {
                         Label("Swipe to review", systemImage: "hand.draw")

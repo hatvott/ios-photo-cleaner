@@ -342,6 +342,30 @@
         }
       }
     },
+    "Review": {
+      "comment": "Nhãn trên ảnh sát ngưỡng",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần xem lại"
+          }
+        }
+      }
+    },
+    "Review means a close call: the app is not sure, so it did not tick it. Take a look before deleting.": {
+      "comment": "Chú giải nhãn Cần xem lại đầu danh sách",
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"Cần xem lại\" nghĩa là ảnh sát ngưỡng: app chưa chắc nên không tự chọn. Hãy xem trước khi xóa."
+          }
+        }
+      }
+    },
     "Check": {
       "comment": "Nhãn trên ảnh",
       "extractionState": "manual",

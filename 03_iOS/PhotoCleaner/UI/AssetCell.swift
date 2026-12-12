@@ -68,7 +68,7 @@ struct AssetCell: View {
                 Badge(symbol: "checkmark.shield.fill", color: .green, text: Text("Keep"))
             }
             if item.isBorderline {
-                Badge(symbol: "exclamationmark.triangle.fill", color: .orange, text: Text("Check"))
+                Badge(symbol: "exclamationmark.triangle.fill", color: .orange, text: Text("Review"))
             }
         }
         .padding(6)
