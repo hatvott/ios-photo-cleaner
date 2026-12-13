@@ -187,4 +187,4 @@ Giả định: tích sẵn chỉ Giống (phương án a); kéo bắt đầu b�
 - [x] Chấm chất lượng song song — 13/12/2026: 2 luồng (4 luồng làm UI test CI quá giờ)
 ### Mục tiêu: Đo và phát hành — đạt khi: Cài đặt > Đo đạc có thời gian từng khâu, CI xanh, IPA mới
 - [x] Thêm số đo từng khâu của bước nhóm — 13/12/2026: dòng "chất lượng: N giây" trong Cài đặt > Đo đạc
-- [x] Đẩy ci/macos, CI xanh, cập nhật TASKS/NOTES — 13/12/2026, CI xanh; IPA mới chưa xuất (chờ: workflow_dispatch ipa cần quyền admin repo)
+- [x] Đẩy ci/macos, CI xanh, cập nhật TASKS/NOTES — 13/12/2026, CI xanh; IPA run 49069082200 xuất xong (output/2026-12/ipa_49069082200)

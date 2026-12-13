@@ -52,3 +52,4 @@ Cập nhật: 06/12/2026
 - Việc mở chờ số đo iPhone: M-C hiện kết quả sớm theo lô, đo feature print; M-D soát màn chờ (mẹo xoay) bằng ảnh thật.
 - Quy ước: git hatvott, push ci/macos tự làm, lấy token từ git credential (gh mặc định hatvosp; dùng GH_TOKEN); main chỉ fast-forward khi CI đạt và người dùng duyệt; chạy job: gh workflow run ios.yml --ref ci/macos -f ipa=true|shots=true|release=true; Windows không build được, khẳng định build ghi "cần CI".
 - Quyết định: không thuê bao; không dùng khóa KVC "fileSize" của PHAssetResource; product id Premium com.hatvott.photocleaner.unlock, ủng hộ ...support{2,3,5,10,20}. Chính sách quyền riêng tư hiện hành: 02_Bao_cao/Chinh_sach_quyen_rieng_tu_v2.md (dự thảo, còn [[LIEN_HE]]).
+- 13/12/2026: cache điểm chất lượng (migration v4) cho bước nhóm; CI run 49067004471 xanh; IPA mới output/2026-12/ipa_49069082200/ (chưa thử trên iPhone). gh trên máy đang đăng nhập hatvosp: chạy workflow bằng GH_TOKEN lấy từ git credential của hatvott.
