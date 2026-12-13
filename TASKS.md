@@ -177,3 +177,14 @@ Giả định: tích sẵn chỉ Giống (phương án a); kéo bắt đầu b�
 ### Mục tiêu: CI và IPA — đạt khi: CI xanh, có IPA mới
 - [x] Đẩy ci/macos, CI xanh, sửa lỗi — 13/12/2026, run 49010872508 xanh (lần 1 đỏ vì test cũ đòi Giống không tích, đã sửa)
 - [x] Dựng IPA, cập nhật NOTES.md/TASKS.md — 13/12/2026, output/2026-12/ipa_49012605964/PhotoCleaner_debug_unsigned_ipa/PhotoCleaner_debug_unsigned.ipa
+
+## Kế hoạch: Nhóm kết quả nhanh khi mở lại app (duyệt 13/12/2026)
+### Mục tiêu: Cache điểm chất lượng và feature print xoay — đạt khi: lần mở sau không chấm lại ảnh đã chấm, không tính lại feature print xoay
+- [ ] Lưu điểm chất lượng từng ảnh vào chỉ mục (IndexStore), QualityService chỉ chấm ảnh chưa có
+- [ ] Lưu feature print ảnh xoay vào SQLite, prepareRotated đọc cache trước
+### Mục tiêu: Bỏ việc làm lại khi không đổi — đạt khi: chỉ mục không đổi thì dùng lại kết quả nhóm
+- [ ] Dấu vân chỉ mục (số dòng, thời điểm sửa, cài đặt ngưỡng) và cache kết quả detect
+- [ ] Chấm chất lượng song song 3–4 luồng
+### Mục tiêu: Đo và phát hành — đạt khi: Cài đặt > Đo đạc có thời gian từng khâu, CI xanh, IPA mới
+- [ ] Thêm số đo từng khâu của bước nhóm
+- [ ] Đẩy ci/macos, CI xanh, cập nhật TASKS/NOTES

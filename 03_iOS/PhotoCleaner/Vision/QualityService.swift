@@ -8,23 +8,53 @@ import PhotoCleanerCore
 /// đã có trong chỉ mục). Phơi sáng và thẩm mỹ chưa đo (nil) nên không ảnh hưởng điểm. Chưa đo trên ảnh thật: cần kiểm trên iPhone.
 final class QualityService: @unchecked Sendable {
     private let library: PhotoLibraryService
-    /// Giới hạn số ảnh chấm mỗi lần phát hiện để không kéo dài bước nhóm.
+    private let store: IndexStore?
+    /// Giới hạn số ảnh chấm MỚI mỗi lần phát hiện (ảnh đã có trong cache không tính) để không kéo dài bước nhóm.
     static let maxPhotosPerRun = 600
+    /// Tăng khi đổi cách chấm mặt/mắt để bỏ cache cũ.
+    static let cacheVersion = 1
+    static let concurrency = 4
 
-    init(library: PhotoLibraryService) { self.library = library }
+    init(library: PhotoLibraryService, store: IndexStore? = nil) {
+        self.library = library
+        self.store = store
+    }
 
     /// Tín hiệu cho từng ảnh (chỉ ảnh có tín hiệu). `sharpness` lấy từ chỉ mục (thang Laplacian, chuẩn hóa ở đây).
+    /// Mặt/mắt lấy từ cache SQLite nếu có; ảnh chưa chấm thì chấm song song rồi lưu lại.
     func signals(ids: [String], sharpness: [String: Double], blurLimit: Double) async -> [String: QualitySignals] {
+        let cached = (try? store?.cachedQuality(ids: ids, version: Self.cacheVersion)) ?? [:]
+        let todo = Array(ids.filter { cached[$0] == nil }.prefix(Self.maxPhotosPerRun))
+        var faces: [String: (face: Double?, eyes: Double?)] = cached
+        if !todo.isEmpty {
+            var fresh: [(id: String, face: Double?, eyes: Double?)] = []
+            await withTaskGroup(of: (String, Double?, Double?, Bool).self) { group in
+                var it = todo.makeIterator()
+                func addNext() -> Bool {
+                    guard let id = it.next() else { return false }
+                    group.addTask {
+                        guard !Task.isCancelled, let image = await self.library.loadThumbnail(localIdentifier: id) else {
+                            return (id, nil, nil, false)
+                        }
+                        let f = Self.faceSignals(image)
+                        return (id, f.face, f.eyes, true)
+                    }
+                    return true
+                }
+                for _ in 0..<Self.concurrency { if !addNext() { break } }
+                while let r = await group.next() {
+                    // Chỉ lưu ảnh thật sự đã chấm (tải được thumbnail), để lần sau chấm lại phần còn thiếu.
+                    if r.3 { fresh.append((r.0, r.1, r.2)); faces[r.0] = (r.1, r.2) }
+                    if !Task.isCancelled { _ = addNext() }
+                }
+            }
+            try? store?.saveQuality(fresh, version: Self.cacheVersion)
+        }
         var out: [String: QualitySignals] = [:]
-        for id in ids.prefix(Self.maxPhotosPerRun) {
-            if Task.isCancelled { break }
+        for id in ids {
             var s = QualitySignals()
             if let sh = sharpness[id], blurLimit > 0 { s.sharpness = min(1, sh / (blurLimit * 4)) }
-            if let image = await library.loadThumbnail(localIdentifier: id) {
-                let f = Self.faceSignals(image)
-                s.face = f.face
-                s.eyesOpen = f.eyes
-            }
+            if let f = faces[id] { s.face = f.face; s.eyesOpen = f.eyes }
             if QualityScore.combined(s) != nil { out[id] = s }
         }
         return out

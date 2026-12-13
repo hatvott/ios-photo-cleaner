@@ -288,7 +288,9 @@ final class DetectionService: @unchecked Sendable {
         if qualityEnabled, let quality {
             let memberIds = (duplicateGroups + similarGroups).flatMap { $0.allIds }
             let sharp = Dictionary(items.map { ($0.id, $0.sharpness) }, uniquingKeysWith: { f, _ in f })
+            let qualityStart = ProcessInfo.processInfo.systemUptime
             let signals = await quality.signals(ids: memberIds, sharpness: sharp, blurLimit: t.blurCandidateBelow)
+            ScanMetrics.shared.setQuality(seconds: ProcessInfo.processInfo.systemUptime - qualityStart)
             let scores = signals.compactMapValues { QualityScore.combined($0) }
             func rekey(_ groups: [PhotoGroup]) -> [PhotoGroup] {
                 groups.map { g in

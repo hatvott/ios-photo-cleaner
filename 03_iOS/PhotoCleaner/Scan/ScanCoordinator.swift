@@ -38,6 +38,8 @@ final class ScanMetrics: @unchecked Sendable {
         var videoSeconds: Double = 0
         /// Phần của groupingSeconds dùng để tạo feature print (còn lại: lọc hash, so nhóm, đọc chỉ mục).
         var featurePrintSeconds: Double = 0
+        /// Phần của groupingSeconds dùng chấm chất lượng (mặt, mắt); ảnh đã có cache không tốn thời gian.
+        var qualitySeconds: Double = 0
         var videoCount = 0
 
         var photosPerSecond: Double { seconds > 0 ? Double(photos) / seconds : 0 }
@@ -73,6 +75,8 @@ final class ScanMetrics: @unchecked Sendable {
     func addTimeout() { update { $0.timeouts += 1 } }
 
     func setGrouping(seconds: Double) { update { $0.groupingSeconds = seconds } }
+
+    func setQuality(seconds: Double) { update { $0.qualitySeconds = seconds } }
 
     func setFeaturePrint(seconds: Double) { update { $0.featurePrintSeconds = seconds } }
 

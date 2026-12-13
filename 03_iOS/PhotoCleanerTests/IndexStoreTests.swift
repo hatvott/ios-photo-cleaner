@@ -133,6 +133,23 @@ final class IndexStoreTests: XCTestCase {
         XCTAssertTrue(try store.fetchIndexedImages(algoVersion: 1).isEmpty)
     }
 
+    func testQualityCacheValidUntilAssetModifiedOrVersionChanges() throws {
+        let store = try IndexStore(path: path)
+        try store.syncMetadata([meta("a"), meta("b")], removeMissing: true)
+        try store.saveQuality([(id: "a", face: 0.8, eyes: 0.2), (id: "b", face: nil, eyes: nil)], version: 1)
+        let hit = try store.cachedQuality(ids: ["a", "b", "c"], version: 1)
+        XCTAssertEqual(hit["a"]?.face, 0.8)
+        XCTAssertEqual(hit["a"]?.eyes, 0.2)
+        XCTAssertNotNil(hit["b"], "đã chấm, không có mặt vẫn là cache hợp lệ")
+        XCTAssertNil(hit["c"])
+        XCTAssertTrue(try store.cachedQuality(ids: ["a"], version: 2).isEmpty)
+        // a bị sửa thì cache của a hết hiệu lực, b giữ.
+        try store.syncMetadata([meta("a", modified: 999), meta("b")], removeMissing: false)
+        let after = try store.cachedQuality(ids: ["a", "b"], version: 1)
+        XCTAssertNil(after["a"])
+        XCTAssertNotNil(after["b"])
+    }
+
     func testAlgoVersionChangeMakesAssetsPending() throws {
         let store = try IndexStore(path: path)
         try store.syncMetadata([meta("a")], removeMissing: true)

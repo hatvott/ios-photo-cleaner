@@ -150,6 +150,7 @@ final class IndexStore: @unchecked Sendable {
     static let migrationV1 = "v1_create_tables"
     static let migrationV2 = "v2_video_rotation_progress"
     static let migrationV3 = "v3_listed_auth"
+    static let migrationV4 = "v4_quality_cache"
 
     /// Internal để test chạy riêng từng migration (migrate(upTo:)).
     static func makeMigrator() -> DatabaseMigrator {
@@ -209,6 +210,16 @@ final class IndexStore: @unchecked Sendable {
         migrator.registerMigration(migrationV3) { db in
             try db.alter(table: "scan_state") { t in
                 t.add(column: "listedAuth", .integer)
+            }
+        }
+        // v4: cache tín hiệu mặt/mắt (Vision) theo ảnh; hợp lệ khi modificationDate khớp lúc chấm.
+        migrator.registerMigration(migrationV4) { db in
+            try db.create(table: "quality") { t in
+                t.column("localIdentifier", .text).primaryKey()
+                t.column("modificationDate", .double)
+                t.column("face", .double)
+                t.column("eyes", .double)
+                t.column("version", .integer).notNull().defaults(to: 0)
             }
         }
         return migrator
@@ -325,6 +336,7 @@ final class IndexStore: @unchecked Sendable {
     func resetAll() throws {
         try dbPool.write { db in
             try db.execute(sql: "DELETE FROM assets")
+            try db.execute(sql: "DELETE FROM quality")
             try db.execute(
                 sql: """
                     UPDATE scan_state SET changeToken = NULL, fullListingAt = NULL, lastRunAt = NULL,
@@ -339,7 +351,8 @@ final class IndexStore: @unchecked Sendable {
         guard !ids.isEmpty else { return }
         try dbPool.write { db in
             let st = try db.makeStatement(sql: "DELETE FROM assets WHERE localIdentifier = ?")
-            for id in ids { try st.execute(arguments: [id]) }
+            let stQ = try db.makeStatement(sql: "DELETE FROM quality WHERE localIdentifier = ?")
+            for id in ids { try st.execute(arguments: [id]); try stQ.execute(arguments: [id]) }
         }
     }
 
@@ -556,6 +569,37 @@ final class IndexStore: @unchecked Sendable {
             for (id, fp) in items {
                 try st.execute(arguments: [fp.data, fp.revision, fp.elementType, fp.elementCount, id])
             }
+        }
+    }
+
+    // MARK: - Cache chất lượng (mặt, mắt)
+
+    /// Tín hiệu đã chấm còn hợp lệ (cùng version, ảnh chưa sửa). Có dòng nhưng face/eyes nil = đã chấm, không có mặt.
+    func cachedQuality(ids: [String], version: Int) throws -> [String: (face: Double?, eyes: Double?)] {
+        guard !ids.isEmpty else { return [:] }
+        return try dbPool.read { db in
+            var out: [String: (face: Double?, eyes: Double?)] = [:]
+            let st = try db.makeStatement(sql: """
+                SELECT q.face, q.eyes FROM quality q JOIN assets a ON a.localIdentifier = q.localIdentifier
+                WHERE q.localIdentifier = ? AND q.version = ? AND q.modificationDate IS a.modificationDate
+                """)
+            for id in ids {
+                if let row = try Row.fetchOne(st, arguments: [id, version]) {
+                    out[id] = (row["face"], row["eyes"])
+                }
+            }
+            return out
+        }
+    }
+
+    func saveQuality(_ items: [(id: String, face: Double?, eyes: Double?)], version: Int) throws {
+        guard !items.isEmpty else { return }
+        try dbPool.write { db in
+            let st = try db.makeStatement(sql: """
+                INSERT OR REPLACE INTO quality (localIdentifier, modificationDate, face, eyes, version)
+                SELECT localIdentifier, modificationDate, ?, ?, ? FROM assets WHERE localIdentifier = ?
+                """)
+            for i in items { try st.execute(arguments: [i.face, i.eyes, version, i.id]) }
         }
     }
 
