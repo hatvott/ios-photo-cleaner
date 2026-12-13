@@ -215,7 +215,16 @@ final class AppViewModel: ObservableObject {
         let before = PhotoLibraryService.currentAuthState()
         authState = await PhotoLibraryService.requestAuthorization()
         coverage.authState = authState
-        authDiagnostic = "auth: \(before) -> \(authState)"
+        if authState == .notDetermined {
+            // iOS không hiện hộp thoại: thử kích bằng một lệnh đọc nhẹ (cách cũ), rồi đọc lại trạng thái.
+            let o = PHFetchOptions()
+            o.fetchLimit = 1
+            _ = PHAsset.fetchAssets(with: .image, options: o)
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            refreshAuthState()
+        }
+        let hasKey = Bundle.main.object(forInfoDictionaryKey: "NSPhotoLibraryUsageDescription") != nil
+        authDiagnostic = "auth: \(before) -> \(authState) | \(Bundle.main.bundleIdentifier ?? "?") | key=\(hasKey)"
         // Hệ thống không hiện hộp thoại: trạng thái vẫn chưa quyết định.
         return (before == .notDetermined && authState != .notDetermined) || hasAccess
     }
