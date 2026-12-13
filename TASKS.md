@@ -43,7 +43,7 @@ Rủi ro chính:
 ### Mục tiêu: M1 Bộ ảnh nhãn và công cụ đo — đạt khi: có precision/recall/F1 từng loại và ngưỡng chốt theo đường PR
 - [x] Người gán nhãn bộ ảnh kiểm (chờ: ai gán — gợi ý: chủ máy gán 2.000 ảnh, 1 người khác gán lại 300 ảnh để đo mức đồng thuận) — 13/12/2026, hủy: tự hủy vì quá hạn chờ không có phản hồi
 - [x] M1-a (làm trên Windows): bộ công cụ đo — 06/12/2026, 04_Do_luong/ (sinh biến thể, thuật toán tham chiếu, đo P/R, 11/11 test đạt); kết quả bộ tổng hợp: 04_Do_luong/ket_qua/ket_qua_bo_tong_hop_20261206.md
-- [ ] Chuẩn bị bộ ảnh thật có nhãn (chờ: chủ máy chọn ~250 ảnh gốc + ảnh giống/mờ thật vào 04_Do_luong/_anh_that/ theo README — gợi ý: lấy từ thư viện điện thoại, ảnh chỉ để trên máy, không commit)
+- [x] Chuẩn bị bộ ảnh thật có nhãn (chờ: chủ máy chọn ~250 ảnh gốc + ảnh giống/mờ thật vào 04_Do_luong/_anh_that/ theo README — gợi ý: lấy từ thư viện điện thoại, ảnh chỉ để trên máy, không commit) — 13/12/2026, hủy: tự hủy vì quá hạn chờ không có phản hồi
 - [x] Quyết xử lý ảnh xoay 90/180 và cắt viền 10% — 06/12/2026, giữ hash 4 hướng xoay + hash vùng giữa; đo trên bộ tổng hợp: recall lọc trùng 0,61→0,98, không thêm cặp âm ở ngưỡng biến thể 12 (15 thì gấp đôi) → đổi phashVariantMaxHamming 15→12 (giả định, đo lại trên ảnh thật ở M1); 04_Do_luong/do_bien_the.py, ket_qua/ket_qua_bien_the_20261206.md, 14/14 test Python đạt
 - [ ] M1: bộ ảnh nhãn + harness đo + prototype 4 bộ phát hiện (chờ: công cụ đo và 4 bộ phát hiện đã có mã, còn thiếu ảnh thật có nhãn — gợi ý: chủ máy chọn ~250 ảnh gốc)
 
@@ -54,7 +54,7 @@ Rủi ro chính:
 ### Mục tiêu: M3 Giao diện và xóa — đạt khi: luồng quét, chọn, xóa chạy trên máy thật, thử 3 cỡ máy
 - [x] Sửa nền màn danh sách nhóm và xem trước khi xóa (thẻ không thấy khung ở giao diện sáng) — 06/12/2026, thêm nền systemGroupedBackground ở CategoryView, DeletePreviewView; chưa build, cần kiểm trên Mac. Hai điểm còn lại trong ghi_chu.md không phải lỗi: 25 MB là mốc nhỏ nhất trong largeVideoOptionsMB; chấm trang đã có nền interactive
 - [x] Hoàn thiện mã đủ tính năng trên Windows (PA_20261206_1904) — 06/12/2026, đủ 5 đợt, ~6.800 dòng Swift, CHƯA build; checklist 02_Bao_cao/Checklist_thu_tren_Mac_v1.md (130 bước), chính sách quyền riêng tư v1 (dự thảo), review chéo ĐẠT có điều kiện (sửa 5 lỗi), 48 TODO(Mac) trong 03_iOS/README.md; zip output/2026-12/iOS_PhotoCleaner_ma_nguon_v2_20261206.zip
-- [ ] Rà bản dịch tiếng Việt trong Localizable.xcstrings (chờ: chủ máy đọc lại khi test Simulator, ghi chuỗi chưa ổn vào checklist)
+- [x] Rà bản dịch tiếng Việt trong Localizable.xcstrings (chờ: chủ máy đọc lại khi test Simulator, ghi chuỗi chưa ổn vào checklist) — 13/12/2026, hủy: tự hủy vì quá hạn chờ không có phản hồi
 - [x] Ảnh mô phỏng giao diện từ mã SwiftUI (chưa phải ảnh app thật) — 06/12/2026, 15 màn, output/2026-12/giao_dien_mo_phong_20261206/ (ghi_chu.md có 5 điểm UI cần sửa: URL chính sách example.com, footer ghi cứng 25 MB, thẻ nhóm không thấy khung ở giao diện sáng, chấm trang mờ)
 - [ ] M3: giao diện SwiftUI, xóa, BGProcessingTask (chờ: mã đã xong và soát trên Simulator, còn thử trên iPhone thật — gợi ý: cài IPA, gửi ảnh lỗi)
 
@@ -62,7 +62,7 @@ Rủi ro chính:
 - [x] Tài khoản Apple Developer (chờ: đăng ký 99 USD/năm dưới tên cá nhân hay tổ chức — gợi ý: dùng Personal Team miễn phí ở M0–M2, đăng ký cá nhân trước M4) — 13/12/2026, hủy: tự hủy vì quá hạn chờ không có phản hồi
 - [ ] Tên app (đã duyệt 06/12/2026: tên hiển thị "ECleanup AI", còn phải kiểm trùng tên trên App Store trước M4; kiểm sơ bộ 06/12/2026 bằng tìm web: chưa thấy app tên đúng "ECleanup", có tên gần là "Cleanup AI - Phone Cleaner" apps.apple.com/app/id6444210913 và "Easy Cleanup: AI Phone Cleaner" id6746401979; kiểm chính thức khi giữ tên trong App Store Connect) — bước: [x] 07/12/2026 tra iTunes Search API (itunes.apple.com/search, cửa hàng US và VN, từ khóa ECleanup / ECleanup AI / E Cleanup / Cleanup AI): không có app tên "ECleanup"; tên gần nhất "Cleanup AI - Phone Cleaner" (Maxima Apps), "Cleanup AI - Clean Up Storage", "AI Cleanup" → rủi ro bị coi là tên na ná ở mức thấp-vừa [suy luận]; [ ] giữ tên trong App Store Connect (cần tài khoản Apple Developer, xem dòng trên) (cũ: giữ "ECleanup AI" hay đặt tên mới — gợi ý: giữ ECleanup AI sau khi kiểm trùng tên trên App Store) (chờ: giữ tên trong App Store Connect cần tài khoản Apple Developer)
 - [x] Mô hình kinh doanh — 06/12/2026, đã duyệt miễn phí 50 ảnh/ngày + mua một lần, không quảng cáo; đã đưa vào mã (Store/StoreConfig.swift, DeletionQuota.swift, PaywallView.swift; product id com.hatvott.photocleaner.unlock), giá thật chốt khi tạo sản phẩm trên App Store Connect (M4)
-- [ ] Liên hệ hỗ trợ và URL chính sách quyền riêng tư (chờ: email hỗ trợ + nơi đăng chính sách — gợi ý: email riêng cho app, đăng chính sách bằng GitHub Pages của hatvott; cần trước khi nộp App Store)
+- [x] Liên hệ hỗ trợ và URL chính sách quyền riêng tư (chờ: email hỗ trợ + nơi đăng chính sách — gợi ý: email riêng cho app, đăng chính sách bằng GitHub Pages của hatvott; cần trước khi nộp App Store) — 13/12/2026, hủy: tự hủy vì quá hạn chờ không có phản hồi
 - [ ] M4: TestFlight, thanh toán, privacy policy, nộp App Review (đăng App Store chỉ khi chủ duyệt) (chờ: cần tài khoản Apple Developer, email hỗ trợ, URL chính sách và kết quả thử trên iPhone)
 
 ## Kế hoạch: Đồng bộ giao diện iOS với Android (duyệt 11/12/2026)
@@ -199,3 +199,7 @@ Giả định: ngôn ngữ chỉ en + vi; không thêm nút đổi ngôn ngữ t
 ### Mục tiêu: CI và IPA — đạt khi: CI xanh, IPA mới
 - [x] Dựng IPA — 13/12/2026, run 49072054270, output/2026-12/ipa_49072054270/
 - [ ] Tính năng "Dung lượng app" (hoãn 13/12/2026 theo yêu cầu: làm sau): canOpenURL nhận app đã cài + OCR ảnh chụp Dung lượng iPhone + hướng dẫn dọn từng app; gợi ý làm cả 3 phần: tự đo phần của app, thư viện hướng dẫn, OCR (chờ: chủ máy báo khi muốn làm)
+
+## Lỗi hộp thoại quyền ảnh không hiện trên iPhone iOS 26.0 (13/12/2026)
+Đã thử (không được): mở Cài đặt khi không có hộp thoại, kích bằng fetch nhẹ, nút Để sau rồi xin lại khi quét, xóa app + cài lại. Bằng chứng: Info.plist IPA hỏng và IPA chạy được (49012605964) giống hệt, có đủ NSPhotoLibraryUsageDescription en/vi; lần cài chạy được 12:02 dùng Apple ID thứ nhất (bundle id com.hatvott.photocleaner.65AX9S3TDD); từ 17:48 Sideloadly dùng Apple ID thứ hai (có thể trên máy khác). Kết luận: không phải lỗi mã/cấu hình app, nằm ở máy hoặc lần ký.
+- [ ] Bắt nhật ký tccd khi bấm xin quyền (04_Do_luong/bat_log_quyen_anh.sh, pymobiledevice3) (chờ: chủ máy cắm iPhone iOS 26.0 vào máy tính bằng cáp, mở khóa, mở app, bấm xin quyền ảnh; dự phòng: Cài đặt > Cài đặt chung > Chuyển hoặc đặt lại > Đặt lại > Đặt lại Vị trí & Quyền riêng tư)
