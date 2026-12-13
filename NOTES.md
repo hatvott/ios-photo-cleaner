@@ -40,16 +40,13 @@ Cập nhật: 06/12/2026
 - Đo trên bộ tổng hợp (không đại diện ảnh thật): pHash ngưỡng 15 đạt P 0,98 / R 0,61; thêm hash xoay + vùng giữa (ngưỡng biến thể 12) lên R 0,98, không thêm cặp âm ([[ket_qua_bien_the_20261206]]). Ngưỡng mờ 250 chỉ đúng thang 128x128.
 
 ## Bối cảnh gần nhất
-(cập nhật 13/12/2026)
-- 13/12/2026 cuối: Giống tích sẵn + chọn kéo (nhấn giữ 0,25s rồi kéo, chưa tự cuộn mép); CI run 49010872508 xanh; IPA mới output/2026-12/ipa_49012605964/. Chưa thử trên iPhone. main vẫn chậm ci/macos.
-- Vừa xong: kế hoạch đổi mô hình kinh doanh (xóa cơ bản miễn phí, ủng hộ 2/3/5/10/20$, Premium 19,99$ trọn đời) đủ M1–M4; Premium khóa: vuốt, lịch sử, nhắc dọn, chấm chất lượng chọn ảnh giữ (DetectionService.qualityEnabled), "Chọn tất cả/trừ ảnh Giữ" (giả định đó là "xóa hàng loạt một chạm"). Shots run 48994556880 soát đạt.
-- Vừa sửa theo báo lỗi: "Select suggested" không chọn gì ở Giống/Chụp màn hình/Video lớn vì thresholds.json autoSelect=false (theo thiết kế an toàn) → nút mờ + dòng giải thích; "Scan again" chạy nhanh vì chỉ quét ảnh mới → hiện "Đã cập nhật". Chưa thử trên iPhone.
-- Việc chờ người dùng:
-  1. Duyệt merge main: hook chặn `git push origin ci/macos:main` dù đã /duyet; cần duyệt lại hoặc nhờ Claude Code trên máy chạy lệnh đó (CAN_DUYET đã ghi).
-  2. Giống/Chụp màn hình có muốn tự tick sẵn không (đề xuất: Giống không, Chụp màn hình có thể). Cần quyết rồi đổi thresholds.json.
-  3. Cài IPA 49004342640 bằng Sideloadly, gửi dòng số đo (Cài đặt > Đo đạc), ảnh màn quét, xác nhận lỗi Mờ có còn không.
-  4. Khác: Apple Developer, email hỗ trợ + URL chính sách, gán nhãn bộ ảnh thật, ảnh mẫu ngưỡng feature print trên iPhone thật.
-- Việc mở chờ số đo iPhone: M-C hiện kết quả sớm theo lô, đo feature print; M-D soát màn chờ (mẹo xoay) bằng ảnh thật.
-- Quy ước: git hatvott, push ci/macos tự làm, lấy token từ git credential (gh mặc định hatvosp; dùng GH_TOKEN); main chỉ fast-forward khi CI đạt và người dùng duyệt; chạy job: gh workflow run ios.yml --ref ci/macos -f ipa=true|shots=true|release=true; Windows không build được, khẳng định build ghi "cần CI".
-- Quyết định: không thuê bao; không dùng khóa KVC "fileSize" của PHAssetResource; product id Premium com.hatvott.photocleaner.unlock, ủng hộ ...support{2,3,5,10,20}. Chính sách quyền riêng tư hiện hành: 02_Bao_cao/Chinh_sach_quyen_rieng_tu_v2.md (dự thảo, còn [[LIEN_HE]]).
-- 13/12/2026: cache điểm chất lượng (migration v4) cho bước nhóm; CI run 49067004471 xanh; IPA mới output/2026-12/ipa_49069082200/ (chưa thử trên iPhone). gh trên máy đang đăng nhập hatvosp: chạy workflow bằng GH_TOKEN lấy từ git credential của hatvott.
+(cập nhật 13/12/2026, cuối ngày)
+- Vừa xong: cache điểm chất lượng mặt/mắt (bảng quality, migration v4, IndexStore.cachedQuality/saveQuality, QualityService song song 2 luồng; 4 luồng làm UI test CI quá giờ). Dòng "chất lượng: N giây" trong Cài đặt > Đo đạc. Bỏ 2 bước: cache feature print ảnh xoay, lưu sẵn kết quả nhóm (chờ số đo iPhone). CI run 49067004471 xanh; IPA mới output/2026-12/ipa_49069082200/PhotoCleaner_debug_unsigned_ipa/ (đã gửi, chưa thử trên iPhone). Trước đó: Giống tích sẵn, chọn kéo (chưa tự cuộn mép), IPA 49012605964.
+- Số đo iPhone thật (ảnh 13/12 12:03, bản có cache nhưng có thể là lần đầu): Gom nhóm 24 giây, trong đó chất lượng 23 giây, feature print 1 giây. Chưa biết lần mở thứ hai nhanh hơn không.
+- Đang chờ người dùng chọn (PA vừa trình, chưa duyệt, ghi ở docs/phuong_an/):
+  1. Gom nhóm chậm: đề xuất hiện nhóm ngay bằng luật giữ ảnh cơ bản, chấm mặt/mắt nền rồi đổi ảnh giữ sau (mục tiêu 1–2 giây, chưa đo).
+  2. Đa ngôn ngữ: Localizable.xcstrings đã có đủ 247 chuỗi en+vi; iPhone người dùng đặt tiếng Anh nên giao diện hiện Anh, riêng mục Đo đạc là chữ Việt cố định (DebugMeasureSection.swift) nên lệch. Đề xuất đưa vào bảng chuỗi, rà chuỗi cứng trong mã. Hỏi: chỉ en+vi hay thêm ngôn ngữ nào; có cần nút đổi ngôn ngữ trong app không (đề xuất không, iOS có sẵn).
+- Việc chờ khác: duyệt merge main (hook chặn `git push origin ci/macos:main`, cần duyệt lại hoặc nhờ Claude Code trên máy); cài IPA, gửi dòng số đo và ảnh màn quét; Apple Developer, email hỗ trợ + URL chính sách, gán nhãn bộ ảnh thật, ảnh mẫu ngưỡng feature print.
+- Việc mở chờ số đo iPhone: hiện kết quả sớm theo lô, tăng tốc prepare, tự cuộn khi kéo sát mép, tối ưu tải thumbnail (PA_20261213_0127 chưa làm), soát màn chờ (mẹo xoay).
+- Quy ước: git hatvott, push ci/macos tự làm. gh mặc định đăng nhập hatvosp: chạy workflow bằng GH_TOKEN lấy từ git credential của hatvott (không đổi đăng nhập gh); gh workflow run ios --ref ci/macos -f ipa=true|shots=true|release=true. main chỉ fast-forward khi CI đạt và người dùng duyệt. Windows không build được, khẳng định build ghi "cần CI". Bối cảnh VHS (cá nhân).
+- Quyết định: không thuê bao; không dùng khóa KVC "fileSize" của PHAssetResource; product id Premium com.hatvott.photocleaner.unlock, ủng hộ ...support{2,3,5,10,20}; Giống tích sẵn (13/12). Chính sách quyền riêng tư hiện hành: 02_Bao_cao/Chinh_sach_quyen_rieng_tu_v2.md (dự thảo, còn [[LIEN_HE]]).
