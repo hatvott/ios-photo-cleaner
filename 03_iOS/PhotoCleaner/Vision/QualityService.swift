@@ -13,7 +13,7 @@ final class QualityService: @unchecked Sendable {
     static let maxPhotosPerRun = 600
     /// Tăng khi đổi cách chấm mặt/mắt để bỏ cache cũ.
     static let cacheVersion = 1
-    static let concurrency = 4
+    static let concurrency = 2
 
     init(library: PhotoLibraryService, store: IndexStore? = nil) {
         self.library = library

@@ -1,5 +1,7 @@
 # CLAUDE.md — 22.iOS_Photo_Cleaner (nguyên tắc riêng)
 
+Bối cảnh: VHS (= cá nhân của chủ máy, xác nhận 13/12/2026): app/sản phẩm thuộc VHS, không phải OSP; git/GitHub dùng tài khoản hatvott; bên kiểm soát dữ liệu ghi VHS, tên pháp nhân đầy đủ chờ xác nhận; không dùng thương hiệu, số liệu OSP. Xem `D:\1.OSP\00_Boi_canh_phap_nhan.md`.
+
 Project cá nhân của chủ máy: làm app iOS dọn ảnh (trùng, giống, mờ, chụp màn hình...) từ bản Android ECleanup đã phát hành.
 
 ## Nguyên tắc & đầu ra
