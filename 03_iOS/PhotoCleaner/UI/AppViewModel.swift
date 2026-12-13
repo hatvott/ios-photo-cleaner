@@ -206,9 +206,14 @@ final class AppViewModel: ObservableObject {
 
     // MARK: - Quyền
 
-    func requestPermission() async {
+    /// Trả true khi đã xin quyền (hoặc đã có kết quả); false khi hệ thống không hiện hộp thoại nữa
+    /// (đã trả lời trước đó, hoặc iOS không hiện) và người dùng phải vào Cài đặt.
+    @discardableResult
+    func requestPermission() async -> Bool {
+        let before = PhotoLibraryService.currentAuthState()
         authState = await PhotoLibraryService.requestAuthorization()
         coverage.authState = authState
+        return before == .notDetermined || hasAccess
     }
 
     func refreshAuthState() {

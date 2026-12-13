@@ -75,12 +75,22 @@ struct OnboardingView: View {
                     restrictedContent
                 default:
                     Button {
-                        Task { await model.requestPermission() }
+                        Task {
+                            // Không có phản hồi nào từ hộp thoại hệ thống (trạng thái không đổi) thì mở Cài đặt, tránh nút "câm".
+                            let ok = await model.requestPermission()
+                            if !ok { openSystemSettings() }
+                        }
                     } label: {
                         Text("Allow photo access").frame(maxWidth: .infinity, minHeight: 28)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
+                    Button {
+                        openSystemSettings()
+                    } label: {
+                        Text("Open Settings")
+                    }
+                    .buttonStyle(.borderless)
                     Text("If you choose Select Photos, the app only sees those photos and results will be incomplete. You can add more photos later.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
