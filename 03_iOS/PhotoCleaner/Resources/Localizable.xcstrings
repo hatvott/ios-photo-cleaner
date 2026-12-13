@@ -2970,6 +2970,144 @@
           }
         }
       }
+    },
+    "Measurement (test build)": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đo đạc (bản thử)"
+          }
+        }
+      }
+    },
+    "Speed: %.1f photos/s · iCloud: %d · Timeouts: %d": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tốc độ: %.1f ảnh/giây · iCloud: %d · Quá giờ: %d"
+          }
+        }
+      }
+    },
+    "Scanned %d photos in %.0f s · Grouping: %.0f s (feature print: %.0f s, quality: %.0f s)": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã quét %d ảnh trong %.0f giây · Gom nhóm: %.0f giây (feature print: %.0f giây, chất lượng: %.0f giây)"
+          }
+        }
+      }
+    },
+    "Video size: %d videos in %.1f s": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng video: %d video trong %.1f giây"
+          }
+        }
+      }
+    },
+    "Feature print revision": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feature print revision"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feature print revision"
+          }
+        }
+      }
+    },
+    "Photo comparison": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phân biệt ảnh"
+          }
+        }
+      }
+    },
+    "Usable": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng được"
+          }
+        }
+      }
+    },
+    "Not usable (pHash only)": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không dùng được (chỉ pHash)"
+          }
+        }
+      }
+    },
+    "Record distance of every photo pair": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi khoảng cách mọi cặp ảnh"
+          }
+        }
+      }
+    },
+    "No measurement files yet. Turn the switch on, clear the index, then scan again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có tệp đo. Bật công tắc, xóa chỉ mục rồi quét lại."
+          }
+        }
+      }
+    },
+    "Share measurement files (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chia sẻ tệp đo (%@)"
+          }
+        }
+      }
+    },
+    "DEBUG build only. Libraries over %lld photos do not record pairs. Files stay on the device until you share them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ có ở bản DEBUG. Thư viện trên %lld ảnh thì không ghi cặp. Tệp nằm trong máy cho tới khi bạn tự chia sẻ."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -188,3 +188,13 @@ Giả định: tích sẵn chỉ Giống (phương án a); kéo bắt đầu b�
 ### Mục tiêu: Đo và phát hành — đạt khi: Cài đặt > Đo đạc có thời gian từng khâu, CI xanh, IPA mới
 - [x] Thêm số đo từng khâu của bước nhóm — 13/12/2026: dòng "chất lượng: N giây" trong Cài đặt > Đo đạc
 - [x] Đẩy ci/macos, CI xanh, cập nhật TASKS/NOTES — 13/12/2026, CI xanh; IPA run 49069082200 xuất xong (output/2026-12/ipa_49069082200)
+
+## Kế hoạch: Gom nhóm không chờ chấm chất lượng + đa ngôn ngữ (duyệt 13/12/2026)
+Giả định: ngôn ngữ chỉ en + vi; không thêm nút đổi ngôn ngữ trong app (dùng cài đặt ngôn ngữ từng app của iOS).
+### Mục tiêu: Gom nhóm nhanh — đạt khi: nhóm hiện ngay bằng luật giữ ảnh cơ bản, chấm chất lượng chạy nền rồi đổi ảnh giữ, CI xanh
+- [ ] Gom nhóm ngay không chờ chấm chất lượng; chấm nền rồi cập nhật ảnh giữ + cache
+### Mục tiêu: Ngôn ngữ đồng bộ — đạt khi: không còn chữ cố định ngoài bảng chuỗi, mục Đo đạc đi theo ngôn ngữ máy
+- [ ] Đưa mục Đo đạc vào Localizable.xcstrings (en, vi)
+- [ ] Rà chuỗi cố định trong mã và chuỗi hệ thống (quyền ảnh, thông báo), đưa vào bảng chuỗi
+### Mục tiêu: CI và IPA — đạt khi: CI xanh, IPA mới
+- [ ] Đẩy ci/macos, CI xanh, IPA, cập nhật NOTES/TASKS

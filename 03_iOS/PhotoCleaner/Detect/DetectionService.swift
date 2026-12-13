@@ -157,7 +157,8 @@ final class DetectionService: @unchecked Sendable {
         self.thresholds = thresholds
     }
 
-    func detect(now: Date = Date(), overrides: DetectionOverrides = DetectionOverrides()) async throws -> DetectionResult {
+    /// `applyQuality: false` bỏ bước chấm mặt/mắt để nhóm hiện ngay bằng luật giữ ảnh cơ bản; chấm sau ở luồng nền (`detect` lần 2 với true).
+    func detect(now: Date = Date(), overrides: DetectionOverrides = DetectionOverrides(), applyQuality: Bool = true) async throws -> DetectionResult {
         let t = overrides.applied(to: thresholds)
         let policy = t.selectionPolicy
         let rows = try store.fetchIndexedImages(algoVersion: t.algorithmVersion)
@@ -285,7 +286,7 @@ final class DetectionService: @unchecked Sendable {
 
         var qualityReasons: [String: KeeperReason] = [:]
         // Chọn lại ảnh giữ theo chất lượng (mặt, mắt mở, nét); yêu thích luôn giữ, chênh nhỏ giữ luật cơ bản.
-        if qualityEnabled, let quality {
+        if applyQuality, qualityEnabled, let quality {
             let memberIds = (duplicateGroups + similarGroups).flatMap { $0.allIds }
             let sharp = Dictionary(items.map { ($0.id, $0.sharpness) }, uniquingKeysWith: { f, _ in f })
             let qualityStart = ProcessInfo.processInfo.systemUptime

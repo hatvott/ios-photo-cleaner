@@ -360,6 +360,46 @@ final class AppViewModel: ObservableObject {
         result?.sections.first { $0.kind == kind }
     }
 
+
+    private var qualityTask: Task<Void, Never>?
+
+    /// Đặt kết quả mới; giữ lựa chọn của người dùng cho ảnh đã biết nếu `keepSelection`.
+    private func apply(_ detected: DetectionResult, keepSelection: Bool) {
+        let previouslyKnown = Set(itemIndex.keys)
+        let previousSelection = selected
+        result = detected
+        rebuildIndex()
+        if keepSelection {
+            var kept = Set<String>()
+            for (id, item) in itemIndex {
+                if item.isKeeper || item.reason == .keeperElsewhere || item.isFavorite { continue }
+                if previouslyKnown.contains(id) {
+                    if previousSelection.contains(id) { kept.insert(id) }
+                } else if item.preselected {
+                    kept.insert(id)
+                }
+            }
+            selected = kept
+        } else {
+            selected = detected.preselectedIds
+        }
+    }
+
+    /// Premium: chấm mặt/mắt ở luồng nền (có cache), xong thì đổi ảnh giữ mà không chặn người dùng.
+    private func startQualityRefinement() {
+        qualityTask?.cancel()
+        guard env.detection.qualityEnabled else { return }
+        let overrides = preferences.overrides
+        qualityTask = Task { [weak self] in
+            guard let self else { return }
+            let start = ProcessInfo.processInfo.systemUptime
+            guard let refined = try? await env.detection.detect(overrides: overrides, applyQuality: true),
+                  !Task.isCancelled, !self.isDetecting else { return }
+            ScanMetrics.shared.setGrouping(seconds: ProcessInfo.processInfo.systemUptime - start)
+            self.apply(refined, keepSelection: true)
+        }
+    }
+
     /// Dựng nhóm từ chỉ mục (không quét lại ảnh). Gọi tự động sau khi quét xong.
     /// `keepSelection`: giữ lựa chọn của người dùng cho ảnh đã có ở kết quả cũ (không tick lại ảnh vừa bỏ chọn);
     /// chỉ ảnh mới mới theo gợi ý tự tick. Ảnh nay là ảnh giữ hoặc yêu thích thì không bao giờ còn được chọn.
@@ -374,28 +414,12 @@ final class AppViewModel: ObservableObject {
         defer { isDetecting = false }
         do {
             let groupingStart = ProcessInfo.processInfo.systemUptime
-            let detected = try await env.detection.detect(overrides: preferences.overrides)
+            let detected = try await env.detection.detect(overrides: preferences.overrides, applyQuality: false)
             ScanMetrics.shared.setGrouping(seconds: ProcessInfo.processInfo.systemUptime - groupingStart)
-            let previouslyKnown = Set(itemIndex.keys)
-            let previousSelection = selected
-            result = detected
-            rebuildIndex()
-            if keepSelection && !reloadWantsFreshSelection {
-                var kept = Set<String>()
-                for (id, item) in itemIndex {
-                    if item.isKeeper || item.reason == .keeperElsewhere || item.isFavorite { continue }
-                    if previouslyKnown.contains(id) {
-                        if previousSelection.contains(id) { kept.insert(id) }
-                    } else if item.preselected {
-                        kept.insert(id)
-                    }
-                }
-                selected = kept
-            } else {
-                selected = detected.preselectedIds
-            }
+            apply(detected, keepSelection: keepSelection && !reloadWantsFreshSelection)
             exactSizes = [:]
             startRefiningSizes()
+            startQualityRefinement()
         } catch is CancellationError {
             // Bị hủy khi vào nền: giữ kết quả cũ.
         } catch {

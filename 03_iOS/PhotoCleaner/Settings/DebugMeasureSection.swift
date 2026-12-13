@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Chỉ bản DEBUG: đo feature print trên iPhone cài bằng IPA chưa ký (Sideloadly), nơi không truyền được
 /// cờ `-smokeAutoScan`. Bật ghi cặp, quét lại bộ ảnh tổng hợp, rồi chia sẻ smoke_pairs.csv ra máy tính để chấm
-/// bằng 04_Do_luong/cham_cap_featureprint.py. Chuỗi để nguyên văn (không đưa vào Localizable) vì không có trên bản phát hành.
+/// bằng 04_Do_luong/cham_cap_featureprint.py. Chuỗi đã đưa vào Localizable (en, vi) để đi theo ngôn ngữ máy.
 struct DebugMeasureSection: View {
     @AppStorage(SmokePairDump.defaultsKey) private var recordPairs = false
     @State private var files: [URL] = []
@@ -11,43 +11,43 @@ struct DebugMeasureSection: View {
 
     var body: some View {
         Section {
-            Text(verbatim: String(
-                format: "Tốc độ: %.1f ảnh/giây · iCloud: %d · Quá giờ: %d",
+            Text(String(
+                format: String(localized: "Speed: %.1f photos/s · iCloud: %d · Timeouts: %d"),
                 metrics.photosPerSecond, metrics.inCloud, metrics.timeouts
             ))
-            Text(verbatim: String(
-                format: "Đã quét %d ảnh trong %.0f giây · Gom nhóm: %.0f giây (feature print: %.0f giây, chất lượng: %.0f giây)",
+            Text(String(
+                format: String(localized: "Scanned %d photos in %.0f s · Grouping: %.0f s (feature print: %.0f s, quality: %.0f s)"),
                 metrics.photos, metrics.seconds, metrics.groupingSeconds, metrics.featurePrintSeconds, metrics.qualitySeconds
             ))
-            Text(verbatim: String(
-                format: "Dung lượng video: %d video trong %.1f giây",
+            Text(String(
+                format: String(localized: "Video size: %d videos in %.1f s"),
                 metrics.videoCount, metrics.videoSeconds
             ))
             LabeledContent {
                 Text(verbatim: "\(FeaturePrintService.revision)")
             } label: {
-                Text(verbatim: "Feature print revision")
+                Text("Feature print revision")
             }
             LabeledContent {
-                Text(verbatim: FeaturePrintService.isUsable ? "Dùng được" : "Không dùng được (chỉ pHash)")
+                Text(FeaturePrintService.isUsable ? String(localized: "Usable") : String(localized: "Not usable (pHash only)"))
             } label: {
-                Text(verbatim: "Phân biệt ảnh")
+                Text("Photo comparison")
             }
             Toggle(isOn: $recordPairs) {
-                Text(verbatim: "Ghi khoảng cách mọi cặp ảnh")
+                Text("Record distance of every photo pair")
             }
             if files.isEmpty {
-                Text(verbatim: "Chưa có tệp đo. Bật công tắc, xóa chỉ mục rồi quét lại.")
+                Text("No measurement files yet. Turn the switch on, clear the index, then scan again.")
                     .foregroundStyle(.secondary)
             } else {
                 ShareLink(items: files) {
-                    Text(verbatim: "Chia sẻ tệp đo (\(files.map(\.lastPathComponent).joined(separator: ", ")))")
+                    Text(String(format: String(localized: "Share measurement files (%@)"), files.map(\.lastPathComponent).joined(separator: ", ")))
                 }
             }
         } header: {
-            Text(verbatim: "Đo đạc (bản thử)")
+            Text("Measurement (test build)")
         } footer: {
-            Text(verbatim: "Chỉ có ở bản DEBUG. Thư viện trên \(SmokePairDump.maxImages) ảnh thì không ghi cặp. Tệp nằm trong máy cho tới khi bạn tự chia sẻ.")
+            Text(String(format: String(localized: "DEBUG build only. Libraries over %lld photos do not record pairs. Files stay on the device until you share them."), SmokePairDump.maxImages))
         }
         .onAppear {
             files = SmokePairDump.existingFiles
