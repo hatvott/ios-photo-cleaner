@@ -91,6 +91,9 @@ struct OnboardingView: View {
                         Text("Open Settings")
                     }
                     .buttonStyle(.borderless)
+                    if let d = model.authDiagnostic {
+                        Text(verbatim: d).font(.caption2.monospaced()).foregroundStyle(.secondary)
+                    }
                     Text("If you choose Select Photos, the app only sees those photos and results will be incomplete. You can add more photos later.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)

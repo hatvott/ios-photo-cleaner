@@ -159,6 +159,8 @@ final class AppViewModel: ObservableObject {
     // Xóa và lỗi
     @Published private(set) var lastDeletion: DeletionOutcome?
     @Published var errorMessage: String?
+    /// Chẩn đoán quyền ảnh: trạng thái trước/sau lần xin gần nhất (hiện ở màn xin quyền để gửi lại khi lỗi).
+    @Published var authDiagnostic: String?
 
     // Lịch sử dọn dẹp: tệp riêng trong Application Support (được sao lưu, không bị xóa cùng chỉ mục).
     @Published private(set) var history = CleanupHistory()
@@ -213,7 +215,9 @@ final class AppViewModel: ObservableObject {
         let before = PhotoLibraryService.currentAuthState()
         authState = await PhotoLibraryService.requestAuthorization()
         coverage.authState = authState
-        return before == .notDetermined || hasAccess
+        authDiagnostic = "auth: \(before) -> \(authState)"
+        // Hệ thống không hiện hộp thoại: trạng thái vẫn chưa quyết định.
+        return (before == .notDetermined && authState != .notDetermined) || hasAccess
     }
 
     func refreshAuthState() {
