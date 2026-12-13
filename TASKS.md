@@ -202,4 +202,15 @@ Giả định: ngôn ngữ chỉ en + vi; không thêm nút đổi ngôn ngữ t
 
 ## Lỗi hộp thoại quyền ảnh không hiện trên iPhone iOS 26.0 (13/12/2026)
 Đã thử (không được): mở Cài đặt khi không có hộp thoại, kích bằng fetch nhẹ, nút Để sau rồi xin lại khi quét, xóa app + cài lại. Bằng chứng: Info.plist IPA hỏng và IPA chạy được (49012605964) giống hệt, có đủ NSPhotoLibraryUsageDescription en/vi; lần cài chạy được 12:02 dùng Apple ID thứ nhất (bundle id com.hatvott.photocleaner.65AX9S3TDD); từ 17:48 Sideloadly dùng Apple ID thứ hai (có thể trên máy khác). Kết luận: không phải lỗi mã/cấu hình app, nằm ở máy hoặc lần ký.
-- [ ] Bắt nhật ký tccd khi bấm xin quyền (04_Do_luong/bat_log_quyen_anh.sh, pymobiledevice3) (chờ: chủ máy cắm iPhone iOS 26.0 vào máy tính bằng cáp, mở khóa, mở app, bấm xin quyền ảnh; dự phòng: Cài đặt > Cài đặt chung > Chuyển hoặc đặt lại > Đặt lại > Đặt lại Vị trí & Quyền riêng tư)
+- [x] Bắt nhật ký tccd khi bấm xin quyền — 13/12/2026, hủy: chủ máy khởi động lại iPhone thì hộp thoại quyền hiện, app chạy bình thường (lỗi do trạng thái tccd của máy, không phải mã app)
+
+## Kế hoạch: Quét nhanh hơn cho thư viện lớn (tự lập 13/12/2026)
+Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo từng khâu trên iPhone nên làm phần chắc chắn không đổi thuật toán (không phải quét lại ảnh cũ), kèm số đo để vòng sau chọn đúng chỗ.
+### Mục tiêu: Bỏ chờ thừa trong vòng quét — đạt khi: CI xanh, kết quả quét giữ nguyên thuật toán (algorithmVersion không đổi)
+- [x] Ảnh chạy nối đuôi trong lượt 128 id (trước: lô 16 chờ ảnh chậm nhất), fetch PHAsset 1 lần mỗi lượt (trước: 1 truy vấn mỗi ảnh), song song theo số nhân 2–6 (trước: 3), feature print cũng fetch theo lô — 13/12/2026, commit e1ec8d7
+- [x] Số đo mới trong Cài đặt > Đo đạc: thời gian chờ ảnh và tính mỗi ảnh, số luồng, số feature print mới — 13/12/2026
+- [x] CI xanh và IPA — 14/12/2026, test run 49137346206 xanh (12m15s, gồm UI test quét trên máy ảo); IPA run 49137379154 tại output/2026-12/ipa_49137379154/
+### Mục tiêu: Chọn bước tăng tốc tiếp theo bằng số đo — đạt khi: có dòng Đo đạc của lần quét đầy đủ trên iPhone
+- [ ] Đọc số đo sau khi chủ máy xóa chỉ mục và quét lại (chờ: ảnh chụp mục Cài đặt > Đo đạc sau lần quét 9.000 ảnh bằng IPA mới; gợi ý: chờ ảnh > 20 ms thì giảm cỡ thumbnail 512 xuống 256–300 (phải quét lại 1 lần, hiệu chuẩn lại ngưỡng mờ); feature print mới nhiều thì tạo feature print ngay trong pha quét; nếu tốc độ đã ≥ 40 ảnh/giây thì giữ)
+- [ ] Hiện nhóm Chụp màn hình và Video lớn ngay sau bước liệt kê (chỉ cần metadata), trong lúc pha quét ảnh còn chạy
+
