@@ -161,6 +161,25 @@ final class AppViewModel: ObservableObject {
     @Published var errorMessage: String?
     /// Chẩn đoán quyền ảnh: trạng thái trước/sau lần xin gần nhất (hiện ở màn xin quyền để gửi lại khi lỗi).
     @Published var authDiagnostic: String?
+    /// Người dùng bỏ qua màn xin quyền: vào Trang chủ không có quyền, xin quyền khi bấm quét.
+    @Published private(set) var onboardingSkipped = UserDefaults.standard.bool(forKey: "onboarding.skipped")
+    func skipOnboarding() {
+        onboardingSkipped = true
+        UserDefaults.standard.set(true, forKey: "onboarding.skipped")
+    }
+
+    /// Bấm quét: chưa có quyền thì xin trước; vẫn không có thì báo và mở Cài đặt khi iOS không hỏi nữa.
+    func scanRequestingAccess() async {
+        if !hasAccess {
+            let asked = await requestPermission()
+            guard hasAccess else {
+                errorMessage = String(localized: "Photo access is needed to scan. Turn it on in Settings, under Photos.")
+                if !asked, let url = URL(string: UIApplication.openSettingsURLString) { await UIApplication.shared.open(url) }
+                return
+            }
+        }
+        startScan()
+    }
 
     // Lịch sử dọn dẹp: tệp riêng trong Application Support (được sao lưu, không bị xóa cùng chỉ mục).
     @Published private(set) var history = CleanupHistory()

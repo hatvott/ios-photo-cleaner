@@ -91,6 +91,12 @@ struct OnboardingView: View {
                         Text("Open Settings")
                     }
                     .buttonStyle(.borderless)
+                    Button {
+                        model.skipOnboarding()
+                    } label: {
+                        Text("Skip for now")
+                    }
+                    .buttonStyle(.borderless)
                     if let d = model.authDiagnostic {
                         Text(verbatim: d).font(.caption2.monospaced()).foregroundStyle(.secondary)
                     }
@@ -121,6 +127,12 @@ struct OnboardingView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            Button {
+                model.skipOnboarding()
+            } label: {
+                Text("Skip for now")
+            }
+            .buttonStyle(.borderless)
         }
     }
 

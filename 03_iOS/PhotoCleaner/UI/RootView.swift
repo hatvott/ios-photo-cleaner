@@ -12,7 +12,7 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if model.hasAccess {
+            if model.hasAccess || model.onboardingSkipped {
                 DashboardView()
             } else {
                 OnboardingView()

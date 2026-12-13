@@ -351,7 +351,7 @@ private struct ScanControls: View {
         } else {
             VStack(spacing: 8) {
                 Button {
-                    model.startScan()
+                    Task { await model.scanRequestingAccess() }
                 } label: {
                     Label {
                         Text(buttonTitle)
@@ -364,7 +364,6 @@ private struct ScanControls: View {
                     .background(.white, in: Capsule())
                 }
                 .padding(.horizontal, 20)
-                .disabled(!model.hasAccess)
                 .accessibilityIdentifier("dash.scan")
                 if let status = statusText {
                     Text(status)

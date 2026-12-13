@@ -3108,6 +3108,28 @@
           }
         }
       }
+    },
+    "Skip for now": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        }
+      }
+    },
+    "Photo access is needed to scan. Turn it on in Settings, under Photos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần quyền truy cập ảnh để quét. Bật trong Cài đặt, mục Ảnh."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
