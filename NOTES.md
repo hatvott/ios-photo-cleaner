@@ -41,6 +41,7 @@ Cập nhật: 06/12/2026
 
 ## Bối cảnh gần nhất
 (cập nhật 13/12/2026, cuối ngày)
+- IPA mới (gom nhóm nền + Đo đạc đa ngôn ngữ): output/2026-12/ipa_49072054270/ (run 49072054270).
 - Vừa xong: cache điểm chất lượng mặt/mắt (bảng quality, migration v4, IndexStore.cachedQuality/saveQuality, QualityService song song 2 luồng; 4 luồng làm UI test CI quá giờ). Dòng "chất lượng: N giây" trong Cài đặt > Đo đạc. Bỏ 2 bước: cache feature print ảnh xoay, lưu sẵn kết quả nhóm (chờ số đo iPhone). CI run 49067004471 xanh; IPA mới output/2026-12/ipa_49069082200/PhotoCleaner_debug_unsigned_ipa/ (đã gửi, chưa thử trên iPhone). Trước đó: Giống tích sẵn, chọn kéo (chưa tự cuộn mép), IPA 49012605964.
 - Số đo iPhone thật (ảnh 13/12 12:03, bản có cache nhưng có thể là lần đầu): Gom nhóm 24 giây, trong đó chất lượng 23 giây, feature print 1 giây. Chưa biết lần mở thứ hai nhanh hơn không.
 - Đang chờ người dùng chọn (PA vừa trình, chưa duyệt, ghi ở docs/phuong_an/):

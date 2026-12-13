@@ -197,4 +197,4 @@ Giả định: ngôn ngữ chỉ en + vi; không thêm nút đổi ngôn ngữ t
 - [x] Đưa mục Đo đạc vào Localizable.xcstrings (en, vi) — 13/12/2026, 12 chuỗi
 - [x] Rà chuỗi cố định trong mã và chuỗi hệ thống — 13/12/2026, không còn chữ Việt cố định ngoài log/comment; quyền ảnh (InfoPlist en/vi), thông báo nhắc đã localize
 ### Mục tiêu: CI và IPA — đạt khi: CI xanh, IPA mới
-- [ ] Dựng IPA, cập nhật NOTES (CI xanh run 49070623065; chờ: gh đang đăng nhập hatvosp nên không chạy được workflow IPA, 403; chuyển gh sang hatvott rồi chạy `gh workflow run ios -f ipa=true --ref ci/macos`)
+- [x] Dựng IPA — 13/12/2026, run 49072054270, output/2026-12/ipa_49072054270/
