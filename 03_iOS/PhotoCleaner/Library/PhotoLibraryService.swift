@@ -168,6 +168,11 @@ private final class ByteCounter: @unchecked Sendable {
     }
 }
 
+/// PHAsset đã fetch, bọc lại để truyền vào Task con. Chỉ đọc (localIdentifier, gửi cho PHImageManager).
+struct AssetRef: @unchecked Sendable {
+    let asset: PHAsset
+}
+
 /// Truy cập PhotoKit: quyền, liệt kê metadata, thumbnail, dung lượng, xóa.
 /// Không nạp ảnh gốc để phân tích, không dùng mạng (isNetworkAccessAllowed = false).
 final class PhotoLibraryService: @unchecked Sendable {
@@ -288,10 +293,25 @@ final class PhotoLibraryService: @unchecked Sendable {
 
     // MARK: - Thumbnail
 
+    /// Fetch PHAsset của cả lô trong 1 truy vấn. Gọi `fetchAssets` riêng cho từng ảnh là 1 truy vấn chỉ mục Photos
+    /// mỗi ảnh, các luồng quét tranh nhau khóa của thư viện. Id không còn thì không có trong kết quả.
+    func fetchAssetRefs(localIdentifiers: [String]) -> [String: AssetRef] {
+        var map = [String: AssetRef](minimumCapacity: localIdentifiers.count)
+        var start = 0
+        while start < localIdentifiers.count {
+            let end = min(localIdentifiers.count, start + Self.metaBatchSize)
+            let result = PHAsset.fetchAssets(withLocalIdentifiers: Array(localIdentifiers[start..<end]), options: nil)
+            result.enumerateObjects { asset, _, _ in map[asset.localIdentifier] = AssetRef(asset: asset) }
+            start = end
+        }
+        return map
+    }
+
     /// Thumbnail ~512 px cho phân tích, phân biệt "chỉ có trên iCloud", "lỗi" và "bị hủy".
-    func loadThumbnailResult(localIdentifier: String) async -> ThumbnailResult {
+    /// `asset`: PHAsset đã fetch theo lô (nil thì tự fetch theo id).
+    func loadThumbnailResult(localIdentifier: String, asset: AssetRef? = nil) async -> ThumbnailResult {
         switch await rawRequest(
-            localIdentifier: localIdentifier, size: thumbnailSize, options: thumbnailOptions,
+            localIdentifier: localIdentifier, prefetched: asset?.asset, size: thumbnailSize, options: thumbnailOptions,
             timeout: Self.analysisTimeout, onTimeout: { ScanMetrics.shared.addTimeout() }
         ) {
         case .image(let image):
@@ -304,8 +324,8 @@ final class PhotoLibraryService: @unchecked Sendable {
     }
 
     /// Nil nếu ảnh chỉ có trên iCloud, lỗi hoặc bị hủy.
-    func loadThumbnail(localIdentifier: String) async -> CGImage? {
-        if case .image(let cg) = await loadThumbnailResult(localIdentifier: localIdentifier) { return cg }
+    func loadThumbnail(localIdentifier: String, asset: AssetRef? = nil) async -> CGImage? {
+        if case .image(let cg) = await loadThumbnailResult(localIdentifier: localIdentifier, asset: asset) { return cg }
         return nil
     }
 
@@ -321,11 +341,11 @@ final class PhotoLibraryService: @unchecked Sendable {
     }
 
     private func rawRequest(
-        localIdentifier: String, size: CGSize, options: PHImageRequestOptions,
+        localIdentifier: String, prefetched: PHAsset? = nil, size: CGSize, options: PHImageRequestOptions,
         timeout: TimeInterval = PhotoLibraryService.requestTimeout,
         onTimeout: (@Sendable () -> Void)? = nil
     ) async -> RawImageResult {
-        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil).firstObject else {
+        guard let asset = prefetched ?? PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil).firstObject else {
             return .unavailable
         }
         let manager = cachingManager

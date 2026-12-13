@@ -121,6 +121,9 @@ final class FeaturePrintService: @unchecked Sendable {
             }
         }
         guard !toCompute.isEmpty else { return }
+        ScanMetrics.shared.addFeaturePrintComputed(toCompute.count)
+        // Fetch PHAsset 1 lần cho cả danh sách thay vì 1 truy vấn mỗi ảnh.
+        let refs = library.fetchAssetRefs(localIdentifiers: toCompute)
         #if DEBUG
         let started0 = Date()
         NSLog("SMOKE fp bat_dau can_tinh=%d", toCompute.count)
@@ -133,7 +136,7 @@ final class FeaturePrintService: @unchecked Sendable {
             var iterator = toCompute.makeIterator()
             var started = 0
             while started < limit, let id = iterator.next() {
-                group.addTask { await self.compute(id: id) }
+                group.addTask { await self.compute(id: id, asset: refs[id]) }
                 started += 1
             }
             var done = 0
@@ -154,7 +157,7 @@ final class FeaturePrintService: @unchecked Sendable {
                 }
                 #endif
                 if !Task.isCancelled, let id = iterator.next() {
-                    group.addTask { await self.compute(id: id) }
+                    group.addTask { await self.compute(id: id, asset: refs[id]) }
                 }
             }
             if !pending.isEmpty { try? self.store.saveFeaturePrints(pending) }
@@ -196,8 +199,8 @@ final class FeaturePrintService: @unchecked Sendable {
         }
     }
 
-    private func compute(id: String) async -> (String, FeaturePrintData)? {
-        guard let image = await library.loadThumbnail(localIdentifier: id) else {
+    private func compute(id: String, asset: AssetRef? = nil) async -> (String, FeaturePrintData)? {
+        guard let image = await library.loadThumbnail(localIdentifier: id, asset: asset) else {
             #if DEBUG
             NSLog("SMOKE fp khong_tai_thumbnail")
             #endif

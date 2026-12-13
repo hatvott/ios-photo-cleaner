@@ -2982,6 +2982,17 @@
         }
       }
     },
+    "Per photo: waiting for image %.0f ms, computing %.1f ms · parallel: %d · new feature prints: %d": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi ảnh: chờ ảnh %.0f ms, tính %.1f ms · song song: %d · feature print mới: %d"
+          }
+        }
+      }
+    },
     "Speed: %.1f photos/s · iCloud: %d · Timeouts: %d": {
       "extractionState": "manual",
       "localizations": {

@@ -20,6 +20,10 @@ struct DebugMeasureSection: View {
                 metrics.photos, metrics.seconds, metrics.groupingSeconds, metrics.featurePrintSeconds, metrics.qualitySeconds
             ))
             Text(String(
+                format: String(localized: "Per photo: waiting for image %.0f ms, computing %.1f ms · parallel: %d · new feature prints: %d"),
+                metrics.waitMsPerPhoto, metrics.computeMsPerPhoto, metrics.concurrency, metrics.featurePrintComputed
+            ))
+            Text(String(
                 format: String(localized: "Video size: %d videos in %.1f s"),
                 metrics.videoCount, metrics.videoSeconds
             ))

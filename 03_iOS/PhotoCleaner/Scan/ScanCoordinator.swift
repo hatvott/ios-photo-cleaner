@@ -4,11 +4,14 @@ import os
 import PhotoCleanerCore
 
 struct ScanConfig: Sendable {
-    /// Số ảnh mỗi lô (giả định 16). Mỗi lô ghi 1 transaction rồi báo tiến độ, nên đây cũng là bước nhảy của
+    /// Số ảnh mỗi lần ghi (giả định 16). Mỗi lần ghi 1 transaction rồi báo tiến độ, nên đây cũng là bước nhảy của
     /// tiến độ trên màn hình và phần việc tối đa mất khi app bị tắt đột ngột. Lô 200 làm app trông như treo.
     var batchSize: Int = 16
-    /// Số tác vụ đồng thời, giới hạn trong 2...4 (giả định 3).
-    var maxConcurrent: Int = 3
+    /// Số id lấy từ chỉ mục mỗi lượt (fetch PHAsset 1 lần cho cả lượt). Trong một lượt ảnh chạy nối đuôi:
+    /// xong ảnh nào bắt đầu ảnh mới ngay, không chờ ảnh chậm nhất của lô như trước.
+    var chunkSize: Int = 128
+    /// Số ảnh xử lý đồng thời khi máy mát. Nil = theo số nhân CPU, trong 2...6. Máy hơi ấm (.fair) giảm còn 2.
+    var maxConcurrent: Int? = nil
     var algoVersion: Int
     var blurGrid: Int
     /// Cạnh ảnh chuẩn đo độ nét (128 khớp Android).
@@ -41,6 +44,17 @@ final class ScanMetrics: @unchecked Sendable {
         /// Phần của groupingSeconds dùng chấm chất lượng (mặt, mắt); ảnh đã có cache không tốn thời gian.
         var qualitySeconds: Double = 0
         var videoCount = 0
+        /// Tổng thời gian chờ PhotoKit trả thumbnail và tổng thời gian tính hash/độ nét (cộng mọi luồng).
+        var thumbnailWaitSeconds: Double = 0
+        var computeSeconds: Double = 0
+        /// Số ảnh xử lý đồng thời của lần quét.
+        var concurrency = 0
+        /// Số feature print phải tính mới ở bước gom nhóm (không tính bản đã có trong cache).
+        var featurePrintComputed = 0
+
+        /// Trung bình mỗi ảnh (mili giây).
+        var waitMsPerPhoto: Double { photos > 0 ? thumbnailWaitSeconds * 1000 / Double(photos) : 0 }
+        var computeMsPerPhoto: Double { photos > 0 ? computeSeconds * 1000 / Double(photos) : 0 }
 
         var photosPerSecond: Double { seconds > 0 ? Double(photos) / seconds : 0 }
     }
@@ -73,6 +87,16 @@ final class ScanMetrics: @unchecked Sendable {
     }
 
     func addTimeout() { update { $0.timeouts += 1 } }
+
+    func addTiming(waitSeconds: Double, computeSeconds: Double, concurrency: Int) {
+        update {
+            $0.thumbnailWaitSeconds += waitSeconds
+            $0.computeSeconds += computeSeconds
+            $0.concurrency = concurrency
+        }
+    }
+
+    func addFeaturePrintComputed(_ count: Int) { update { $0.featurePrintComputed += count } }
 
     func setGrouping(seconds: Double) { update { $0.groupingSeconds = seconds } }
 
@@ -151,8 +175,27 @@ struct AssetAnalyzer: Sendable {
     let blurGrid: Int
     let blurSide: Int
 
+    /// Kết quả kèm thời gian chờ thumbnail và thời gian tính, để biết chậm ở PhotoKit hay ở phần tính.
+    struct Timed: Sendable {
+        let outcome: Outcome
+        let waitSeconds: Double
+        let computeSeconds: Double
+    }
+
+    func analyzeTimed(_ id: String, asset: AssetRef?) async -> Timed {
+        let t0 = ProcessInfo.processInfo.systemUptime
+        let thumb = await library.loadThumbnailResult(localIdentifier: id, asset: asset)
+        let t1 = ProcessInfo.processInfo.systemUptime
+        let outcome = analyze(id, thumbnail: thumb)
+        return Timed(outcome: outcome, waitSeconds: t1 - t0, computeSeconds: ProcessInfo.processInfo.systemUptime - t1)
+    }
+
     func analyze(_ id: String) async -> Outcome {
-        switch await library.loadThumbnailResult(localIdentifier: id) {
+        analyze(id, thumbnail: await library.loadThumbnailResult(localIdentifier: id))
+    }
+
+    private func analyze(_ id: String, thumbnail: ThumbnailResult) -> Outcome {
+        switch thumbnail {
         case .cancelled:
             // Hủy thật thì không ghi; còn "cancelled" do hệ thống thì coi là lỗi để vòng quét luôn tiến lên.
             return Task.isCancelled ? .cancelled : .unavailable(UnavailableAsset(id: id, reason: .other))
@@ -240,7 +283,7 @@ actor ScanCoordinator {
                 if isOverheated() {
                     return finish(.pausedThermal, String(localized: "The device is warm, so scanning paused. Open the app again once it has cooled down.", comment: "Quét tạm dừng vì máy nóng"), onProgress)
                 }
-                let ids = try store.pendingIds(algoVersion: config.algoVersion, limit: config.batchSize)
+                let ids = try store.pendingIds(algoVersion: config.algoVersion, limit: max(config.batchSize, config.chunkSize))
                 if ids.isEmpty { break }
 
                 // Chỉ xóa số đo cũ khi lần này thật sự có ảnh để quét (mở lại app không làm mất số của lần trước).
@@ -248,27 +291,7 @@ actor ScanCoordinator {
                     ScanMetrics.shared.reset()
                     metricsStarted = true
                 }
-                let batchStart = ProcessInfo.processInfo.systemUptime
-                let outcomes = await analyzeBatch(ids)
-
-                var analyses: [AnalysisRecord] = []
-                var unavailable: [UnavailableAsset] = []
-                for outcome in outcomes {
-                    switch outcome {
-                    case .analyzed(let record): analyses.append(record)
-                    case .unavailable(let u): unavailable.append(u)
-                    case .cancelled: break
-                    }
-                }
-                // Luôn ghi phần đã có, kể cả khi đang bị hủy: không mất công đã làm.
-                try store.saveBatch(analyses: analyses, unavailable: unavailable, algoVersion: config.algoVersion)
-                if !analyses.isEmpty { indexChangedThisRun = true }
-                ScanMetrics.shared.addBatch(
-                    photos: analyses.count + unavailable.count,
-                    inCloud: unavailable.filter { $0.reason == .iCloud }.count,
-                    seconds: ProcessInfo.processInfo.systemUptime - batchStart
-                )
-                emit(.analyzing, nil, onProgress)
+                try await analyzeChunk(ids, onProgress)
             }
 
             // 2. Dung lượng video.
@@ -313,32 +336,78 @@ actor ScanCoordinator {
     }
 
     private func allowedConcurrency() -> Int {
-        let base = min(4, max(2, config.maxConcurrent))
-        return ProcessInfo.processInfo.thermalState == .fair ? 2 : base
+        let base = config.maxConcurrent ?? min(6, max(2, ProcessInfo.processInfo.activeProcessorCount))
+        return ProcessInfo.processInfo.thermalState == .fair ? min(2, base) : max(1, base)
     }
 
-    private func analyzeBatch(_ ids: [String]) async -> [AssetAnalyzer.Outcome] {
+    /// Phân tích một lượt id, chạy nối đuôi tối đa `allowedConcurrency()` ảnh; cứ đủ `batchSize` kết quả thì ghi
+    /// 1 transaction và báo tiến độ. Bị hủy hoặc máy nóng: không bắt đầu ảnh mới, ghi phần đã có rồi trả về
+    /// (vòng ngoài quyết định dừng). Lỗi ghi chỉ mục ném ra sau khi các ảnh đang chạy đã xong.
+    private func analyzeChunk(_ ids: [String], _ onProgress: @escaping @Sendable (ScanProgress) -> Void) async throws {
+        let refs = library.fetchAssetRefs(localIdentifiers: ids)
         let analyzer = AssetAnalyzer(library: library, blurGrid: config.blurGrid, blurSide: config.blurSide)
         let limit = allowedConcurrency()
-        return await withTaskGroup(of: AssetAnalyzer.Outcome.self) { group -> [AssetAnalyzer.Outcome] in
-            var iterator = ids.makeIterator()
-            var started = 0
-            while started < limit, let id = iterator.next() {
-                group.addTask { await analyzer.analyze(id) }
-                started += 1
+        let flushEvery = max(1, config.batchSize)
+
+        var analyses: [AnalysisRecord] = []
+        var unavailable: [UnavailableAsset] = []
+        var waitSum = 0.0
+        var computeSum = 0.0
+        var flushStart = ProcessInfo.processInfo.systemUptime
+        var saveError: Error?
+
+        // Luôn ghi phần đã có, kể cả khi đang bị hủy: không mất công đã làm.
+        func flush() {
+            guard !analyses.isEmpty || !unavailable.isEmpty else { return }
+            do {
+                try store.saveBatch(analyses: analyses, unavailable: unavailable, algoVersion: config.algoVersion)
+            } catch {
+                saveError = error
             }
-            var results: [AssetAnalyzer.Outcome] = []
-            results.reserveCapacity(ids.count)
-            while let outcome = await group.next() {
-                results.append(outcome)
-                // Bị hủy: không bắt đầu ảnh mới; các request đang chờ tự hủy qua withTaskCancellationHandler.
-                if Task.isCancelled { continue }
-                if let id = iterator.next() {
-                    group.addTask { await analyzer.analyze(id) }
-                }
-            }
-            return results
+            if !analyses.isEmpty { indexChangedThisRun = true }
+            let now = ProcessInfo.processInfo.systemUptime
+            ScanMetrics.shared.addBatch(
+                photos: analyses.count + unavailable.count,
+                inCloud: unavailable.filter { $0.reason == .iCloud }.count,
+                seconds: now - flushStart
+            )
+            ScanMetrics.shared.addTiming(waitSeconds: waitSum, computeSeconds: computeSum, concurrency: limit)
+            analyses.removeAll(keepingCapacity: true)
+            unavailable.removeAll(keepingCapacity: true)
+            waitSum = 0
+            computeSum = 0
+            flushStart = now
+            emit(.analyzing, nil, onProgress)
         }
+
+        await withTaskGroup(of: AssetAnalyzer.Timed.self) { group in
+            var iterator = ids.makeIterator()
+            var stopAdding = false
+            func addNext() {
+                guard let id = iterator.next() else { return }
+                let ref = refs[id]
+                group.addTask { await analyzer.analyzeTimed(id, asset: ref) }
+            }
+            for _ in 0..<limit { addNext() }
+            while let timed = await group.next() {
+                switch timed.outcome {
+                case .analyzed(let record): analyses.append(record)
+                case .unavailable(let u): unavailable.append(u)
+                case .cancelled: break
+                }
+                waitSum += timed.waitSeconds
+                computeSum += timed.computeSeconds
+                if analyses.count + unavailable.count >= flushEvery {
+                    flush()
+                    if saveError != nil || isOverheated() { stopAdding = true }
+                }
+                // Bị hủy: không bắt đầu ảnh mới; các request đang chờ tự hủy qua withTaskCancellationHandler.
+                if Task.isCancelled || stopAdding { continue }
+                addNext()
+            }
+        }
+        flush()
+        if let saveError { throw saveError }
     }
 
     // MARK: - Dung lượng video
