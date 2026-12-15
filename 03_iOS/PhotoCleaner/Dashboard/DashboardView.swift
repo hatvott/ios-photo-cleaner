@@ -142,7 +142,10 @@ struct DashboardView: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(CleanupKind.allCases, id: \.self) { kind in
                 let summary = model.summary(for: kind)
-                if summary.itemCount > 0 {
+                if model.resultIsPartial && summary.itemCount == 0 {
+                    // Quét chưa xong: nhóm trống chưa có nghĩa là không có gì.
+                    EmptyView()
+                } else if summary.itemCount > 0 {
                     NavigationLink(value: AppRoute.category(kind)) {
                         CategoryCard(kind: kind, summary: summary)
                     }
@@ -151,6 +154,11 @@ struct DashboardView: View {
                 } else {
                     CategoryCard(kind: kind, summary: summary)
                 }
+            }
+            if model.resultIsPartial {
+                Text("More groups appear when the scan finishes.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             Text("Photos in the gray zone, favorites and cropped or rotated copies are never selected for you.")
                 .font(.footnote)
@@ -263,7 +271,7 @@ private struct HeroCard: View {
     private var reclaimable: some View {
         let total = model.totalReclaimable
         return VStack(spacing: 2) {
-            Text("You can free up")
+            Text(model.resultIsPartial ? "You can free up so far" : "You can free up")
                 .font(.footnote)
                 .opacity(0.85)
             Text(Fmt.size(total.bytes, estimated: total.isEstimated))

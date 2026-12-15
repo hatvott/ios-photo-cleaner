@@ -146,6 +146,9 @@ final class AppViewModel: ObservableObject {
 
     // Kết quả
     @Published private(set) var result: DetectionResult?
+    /// Kết quả tạm khi đang quét: chỉ có nhóm dựng từ metadata (chụp màn hình, video lớn); nhóm đầy đủ dựng sau khi quét xong.
+    @Published private(set) var resultIsPartial = false
+    private var earlyResultRequested = false
     @Published private(set) var isDetecting = false
     /// Dung lượng đã tinh chỉnh (số đúng) theo id, ghi đè lên ước tính trong CleanupItem.
     @Published private(set) var exactSizes: [String: Int64] = [:]
@@ -277,7 +280,8 @@ final class AppViewModel: ObservableObject {
         isScanning = true
         pausedByBackground = false
         errorMessage = nil
-        let hadResult = result != nil
+        let hadResult = result != nil && !resultIsPartial
+        earlyResultRequested = false
         let scannedBefore = coverage.scannedImages
         // Giữ màn hình sáng trong lúc quét foreground.
         UIApplication.shared.isIdleTimerDisabled = true
@@ -340,6 +344,11 @@ final class AppViewModel: ObservableObject {
         // Bỏ qua tiến độ đến muộn sau khi lần quét đã kết thúc.
         guard isScanning else { return }
         progress = p
+        // Xong bước liệt kê (bắt đầu quét ảnh): hiện sớm Chụp màn hình và Video lớn, chỉ cần metadata.
+        if p.phase == .analyzing, result == nil, !earlyResultRequested {
+            earlyResultRequested = true
+            showEarlyResults()
+        }
         coverage = ScanCoverage(
             counts: IndexCounts(
                 images: p.total, analyzed: p.analyzed, inCloud: p.inCloud, unreadable: p.unreadable,
@@ -347,6 +356,18 @@ final class AppViewModel: ObservableObject {
             ),
             authState: authState
         )
+    }
+
+    private func showEarlyResults() {
+        let overrides = preferences.overrides
+        Task { [weak self] in
+            guard let self else { return }
+            let early = try? env.detection.detectMetadataOnly(overrides: overrides)
+            // Quét đã xong hoặc kết quả đầy đủ đã có thì bỏ qua.
+            guard let early, self.isScanning, self.result == nil else { return }
+            self.apply(early, keepSelection: false)
+            self.resultIsPartial = true
+        }
     }
 
     private func finishScan(_ outcome: ScanProgress, hadResult: Bool, scannedBefore: Int) async {
@@ -369,8 +390,8 @@ final class AppViewModel: ObservableObject {
         case .finished:
             // Dựng lại kết quả khi chưa có, hoặc khi chỉ mục đổi (ảnh mới, ảnh bị xóa/sửa ngoài app, dung lượng video).
             // Kết quả cũ còn ảnh đã xóa ngoài app thì xóa tiếp sẽ tính thừa hạn mức.
-            if !hadResult || outcome.indexChanged || coverage.scannedImages != scannedBefore {
-                await loadResults(keepSelection: hadResult)
+            if !hadResult || resultIsPartial || outcome.indexChanged || coverage.scannedImages != scannedBefore {
+                await loadResults(keepSelection: hadResult || resultIsPartial)
             }
         case .failed:
             errorMessage = outcome.message
@@ -454,6 +475,7 @@ final class AppViewModel: ObservableObject {
             let detected = try await env.detection.detect(overrides: preferences.overrides, applyQuality: false)
             ScanMetrics.shared.setGrouping(seconds: ProcessInfo.processInfo.systemUptime - groupingStart)
             apply(detected, keepSelection: keepSelection && !reloadWantsFreshSelection)
+            resultIsPartial = false
             exactSizes = [:]
             startRefiningSizes()
             startQualityRefinement()

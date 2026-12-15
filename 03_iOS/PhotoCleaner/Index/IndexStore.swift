@@ -471,6 +471,11 @@ final class IndexStore: @unchecked Sendable {
         try fetchIndexed(where: "mediaType = 0 AND analyzedAt IS NOT NULL AND algoVersion = ?", arguments: [algoVersion])
     }
 
+    /// Ảnh chụp màn hình theo cờ PhotoKit, kể cả ảnh chưa phân tích (hiện sớm khi đang quét).
+    func fetchScreenshots() throws -> [IndexedAsset] {
+        try fetchIndexed(where: "mediaType = 0 AND isScreenshot = 1", arguments: [])
+    }
+
     func fetchVideos() throws -> [IndexedAsset] {
         try fetchIndexed(where: "mediaType = 1", arguments: [])
     }

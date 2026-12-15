@@ -350,49 +350,11 @@ final class DetectionService: @unchecked Sendable {
             return Self.makeItem(row, kind: .blurry, decision: d, keeperReason: nil, now: now)
         }
 
-        // 4. Chụp màn hình: mới và cũ tách riêng. Ảnh không có ngày không bao giờ coi là cũ.
-        let screenshots = rows.filter { $0.isScreenshot }
-        var recentItems: [CleanupItem] = []
-        var oldItems: [CleanupItem] = []
-        for row in screenshots.sorted(by: { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }) {
-            let age = ScreenshotRule.ageDays(of: row.creationDate, now: now) ?? 0
-            let protectedKeeper = keeperIds.contains(row.id)
-            if ScreenshotRule.isOld(date: row.creationDate, now: now, olderThanDays: t.oldScreenshotDays) {
-                let d = policy.decideScalar(
-                    id: row.id, value: age, limit: t.oldScreenshotDays, direction: .atLeast,
-                    isFavorite: row.isFavorite, protectedAsKeeper: protectedKeeper,
-                    autoSelect: t.autoSelect.oldScreenshot
-                )
-                oldItems.append(Self.makeItem(row, kind: .oldScreenshot, decision: d, keeperReason: nil, now: now))
-            } else {
-                // Không có ngưỡng để so (limit 0 nên không bao giờ "sát ngưỡng"): chỉ theo autoSelect.screenshot.
-                let d = policy.decideScalar(
-                    id: row.id, value: age, limit: 0, direction: .atLeast,
-                    isFavorite: row.isFavorite, protectedAsKeeper: protectedKeeper,
-                    autoSelect: t.autoSelect.screenshot
-                )
-                recentItems.append(Self.makeItem(row, kind: .screenshot, decision: d, keeperReason: nil, now: now))
-            }
-        }
-        recentItems.reverse() // mới nhất trước
-        // Cũ nhất trước đã đúng thứ tự mong muốn cho ảnh cũ.
-
-        // 5. Video lớn: từ ngưỡng dung lượng trở lên; dung lượng ước tính thì không tự chọn.
-        let minBytes = t.effectiveLargeVideoMinBytes
-        let largeVideos = videoRows
-            .map { row -> (IndexedAsset, Int64, Bool) in
-                let s = Self.size(of: row)
-                return (row, s.bytes, s.isExact)
-            }
-            .filter { LargeVideoRule.isLarge(bytes: $0.1, minBytes: minBytes) }
-            .sorted { $0.1 > $1.1 }
-            .map { entry -> CleanupItem in
-                let d = policy.decideScalar(
-                    id: entry.0.id, value: Double(entry.1), limit: Double(minBytes), direction: .atLeast,
-                    isFavorite: entry.0.isFavorite, valueIsEstimate: !entry.2, autoSelect: t.autoSelect.largeVideo
-                )
-                return Self.makeItem(entry.0, kind: .largeVideo, decision: d, keeperReason: nil, now: now)
-            }
+        // 4. Chụp màn hình: mới và cũ tách riêng. 5. Video lớn.
+        let (recentItems, oldItems) = Self.screenshotItems(
+            rows.filter { $0.isScreenshot }, keeperIds: keeperIds, t: t, policy: policy, now: now
+        )
+        let largeVideos = Self.largeVideoItems(videoRows, t: t, policy: policy, now: now)
 
         func single(_ id: String, _ kind: CleanupKind, _ list: [CleanupItem]) -> [CleanupGroup] {
             list.isEmpty ? [] : [CleanupGroup(id: id, kind: kind, items: list)]
@@ -409,6 +371,75 @@ final class DetectionService: @unchecked Sendable {
     }
 
     // MARK: - Nội bộ
+
+    /// Hai nhóm chỉ cần metadata (chụp màn hình, video lớn): dựng ngay sau bước liệt kê, khi pha quét ảnh còn chạy.
+    /// Ảnh chụp màn hình lấy theo cờ PhotoKit nên không cần đã phân tích; chưa có nhóm trùng/giống nên chưa có ảnh "giữ" cần bảo vệ
+    /// (kết quả đầy đủ dựng lại sau khi quét xong). Video chưa đo dung lượng thì dùng ước tính (không tự chọn).
+    func detectMetadataOnly(now: Date = Date(), overrides: DetectionOverrides = DetectionOverrides()) throws -> DetectionResult {
+        let t = overrides.applied(to: thresholds)
+        let policy = t.selectionPolicy
+        let (recentItems, oldItems) = Self.screenshotItems(
+            try store.fetchScreenshots(), keeperIds: [], t: t, policy: policy, now: now
+        )
+        let largeVideos = Self.largeVideoItems(try store.fetchVideos(), t: t, policy: policy, now: now)
+        func single(_ id: String, _ kind: CleanupKind, _ list: [CleanupItem]) -> [CleanupGroup] {
+            list.isEmpty ? [] : [CleanupGroup(id: id, kind: kind, items: list)]
+        }
+        return DetectionResult(sections: [
+            CleanupSection(kind: .screenshot, groups: single("screenshot", .screenshot, recentItems)),
+            CleanupSection(kind: .oldScreenshot, groups: single("oldScreenshot", .oldScreenshot, oldItems)),
+            CleanupSection(kind: .largeVideo, groups: single("largeVideo", .largeVideo, largeVideos))
+        ], generatedAt: now)
+    }
+
+    private static func screenshotItems(
+        _ screenshots: [IndexedAsset], keeperIds: Set<String>, t: Thresholds, policy: SelectionPolicy, now: Date
+    ) -> (recent: [CleanupItem], old: [CleanupItem]) {
+        var recentItems: [CleanupItem] = []
+        var oldItems: [CleanupItem] = []
+        for row in screenshots.sorted(by: { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }) {
+            let age = ScreenshotRule.ageDays(of: row.creationDate, now: now) ?? 0
+            let protectedKeeper = keeperIds.contains(row.id)
+            if ScreenshotRule.isOld(date: row.creationDate, now: now, olderThanDays: t.oldScreenshotDays) {
+                let d = policy.decideScalar(
+                    id: row.id, value: age, limit: t.oldScreenshotDays, direction: .atLeast,
+                    isFavorite: row.isFavorite, protectedAsKeeper: protectedKeeper,
+                    autoSelect: t.autoSelect.oldScreenshot
+                )
+                oldItems.append(makeItem(row, kind: .oldScreenshot, decision: d, keeperReason: nil, now: now))
+            } else {
+                // Không có ngưỡng để so (limit 0 nên không bao giờ "sát ngưỡng"): chỉ theo autoSelect.screenshot.
+                let d = policy.decideScalar(
+                    id: row.id, value: age, limit: 0, direction: .atLeast,
+                    isFavorite: row.isFavorite, protectedAsKeeper: protectedKeeper,
+                    autoSelect: t.autoSelect.screenshot
+                )
+                recentItems.append(makeItem(row, kind: .screenshot, decision: d, keeperReason: nil, now: now))
+            }
+        }
+        recentItems.reverse() // mới nhất trước; ảnh cũ: cũ nhất trước (đã đúng thứ tự)
+        return (recentItems, oldItems)
+    }
+
+    private static func largeVideoItems(
+        _ videoRows: [IndexedAsset], t: Thresholds, policy: SelectionPolicy, now: Date
+    ) -> [CleanupItem] {
+        let minBytes = t.effectiveLargeVideoMinBytes
+        return videoRows
+            .map { row -> (IndexedAsset, Int64, Bool) in
+                let s = size(of: row)
+                return (row, s.bytes, s.isExact)
+            }
+            .filter { LargeVideoRule.isLarge(bytes: $0.1, minBytes: minBytes) }
+            .sorted { $0.1 > $1.1 }
+            .map { entry -> CleanupItem in
+                let d = policy.decideScalar(
+                    id: entry.0.id, value: Double(entry.1), limit: Double(minBytes), direction: .atLeast,
+                    isFavorite: entry.0.isFavorite, valueIsEstimate: !entry.2, autoSelect: t.autoSelect.largeVideo
+                )
+                return makeItem(entry.0, kind: .largeVideo, decision: d, keeperReason: nil, now: now)
+            }
+    }
 
     /// Dung lượng đã lưu nếu có, không thì ước tính theo kích thước pixel (ảnh) hoặc thời lượng (video).
     private static func size(of row: IndexedAsset) -> (bytes: Int64, isExact: Bool) {

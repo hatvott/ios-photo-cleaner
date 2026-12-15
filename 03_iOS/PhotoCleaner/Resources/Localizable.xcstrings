@@ -778,6 +778,28 @@
         }
       }
     },
+    "You can free up so far": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thể giải phóng (tạm tính)"
+          }
+        }
+      }
+    },
+    "More groups appear when the scan finishes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các nhóm khác sẽ hiện khi quét xong."
+          }
+        }
+      }
+    },
     "Grouping results…": {
       "extractionState": "manual",
       "localizations": {
