@@ -214,3 +214,6 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 - [ ] Đọc số đo sau khi chủ máy xóa chỉ mục và quét lại (chờ: ảnh chụp mục Cài đặt > Đo đạc sau lần quét 9.000 ảnh bằng IPA mới; gợi ý: chờ ảnh > 20 ms thì giảm cỡ thumbnail 512 xuống 256–300 (phải quét lại 1 lần, hiệu chuẩn lại ngưỡng mờ); feature print mới nhiều thì tạo feature print ngay trong pha quét; nếu tốc độ đã ≥ 40 ảnh/giây thì giữ)
 - [x] Hiện nhóm Chụp màn hình và Video lớn ngay sau bước liệt kê (chỉ cần metadata), trong lúc pha quét ảnh còn chạy — 15/12/2026, đã code (DetectionService.detectMetadataOnly, AppViewModel.showEarlyResults, trang chủ ghi "tạm tính"); CI xanh run 49565909599 (14m35s), IPA run 49569111658
 
+
+- [ ] Thẻ nhắc "Đã xóa gần đây" ở trang chủ (đã duyệt 15/12/2026: ước tính từ lần xóa của app, nút Mở Ảnh / Tôi đã xóa rồi, ẩn khi dung lượng trống tăng lại, hết hạn 30 ngày) — đã code 15/12/2026, chờ CI; còn thiếu thông báo sau 7 ngày (chưa làm)
+- [ ] Lỗi: mục ngoài Trùng lặp chưa chọn được ảnh để xóa (chủ máy báo 15/12/2026) (chờ: chưa tái hiện được từ mã, chạm ô vẫn gọi toggle; hỏi chủ máy: chạm ô không tick, hay không có ảnh tự tick, hay Chọn tất cả bắt trả phí?)

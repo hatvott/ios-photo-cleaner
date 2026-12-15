@@ -148,6 +148,9 @@ final class AppViewModel: ObservableObject {
     @Published private(set) var result: DetectionResult?
     /// Kết quả tạm khi đang quét: chỉ có nhóm dựng từ metadata (chụp màn hình, video lớn); nhóm đầy đủ dựng sau khi quét xong.
     @Published private(set) var resultIsPartial = false
+    /// Ước tính phần còn nằm trong "Đã xóa gần đây" (từ các lần xóa của app).
+    @Published private(set) var recentlyDeleted = RecentlyDeletedTracker()
+    private static let recentlyDeletedKey = "recentlyDeleted.tracker"
     private var earlyResultRequested = false
     @Published private(set) var isDetecting = false
     /// Dung lượng đã tinh chỉnh (số đúng) theo id, ghi đè lên ước tính trong CleanupItem.
@@ -807,12 +810,41 @@ final class AppViewModel: ObservableObject {
             outcome.freedBytes = bytes
             outcome.freedBytesIsEstimated = estimated
             recordHistory(outcome)
+            var tracker = recentlyDeleted
+            tracker.record(bytes: bytes, free: DeviceStorage.current()?.free)
+            saveRecentlyDeleted(tracker)
         } catch {
             outcome.errorMessage = error.localizedDescription
             errorMessage = error.localizedDescription
         }
         lastDeletion = outcome
         return outcome
+    }
+
+    private func saveRecentlyDeleted(_ tracker: RecentlyDeletedTracker) {
+        recentlyDeleted = tracker
+        defaults.set(try? JSONEncoder().encode(tracker), forKey: Self.recentlyDeletedKey)
+    }
+
+    /// Đọc lại và dọn khoản hết hạn / đã được làm trống; gọi khi mở app và khi về trang chủ.
+    func refreshRecentlyDeleted() {
+        var tracker = recentlyDeleted
+        if tracker.entries.isEmpty,
+           let data = defaults.data(forKey: Self.recentlyDeletedKey),
+           let saved = try? JSONDecoder().decode(RecentlyDeletedTracker.self, from: data) {
+            tracker = saved
+        }
+        tracker.refresh(freeNow: DeviceStorage.current()?.free)
+        if tracker != recentlyDeleted || defaults.data(forKey: Self.recentlyDeletedKey) != nil {
+            saveRecentlyDeleted(tracker)
+        }
+    }
+
+    /// Người dùng báo đã làm trống "Đã xóa gần đây".
+    func markRecentlyDeletedEmptied() {
+        var tracker = recentlyDeleted
+        tracker.clear()
+        saveRecentlyDeleted(tracker)
     }
 
     /// Ảnh đã xóa thật rồi nên lỗi ghi lịch sử chỉ ghi log, không báo thành lỗi xóa.

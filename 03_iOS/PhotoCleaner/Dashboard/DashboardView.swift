@@ -31,6 +31,9 @@ struct DashboardView: View {
                         LimitedAccessCard().dashboardCard()
                     }
                     reviewButton
+                    if model.recentlyDeleted.pendingBytes > 0 {
+                        RecentlyDeletedCard().dashboardCard()
+                    }
                     if model.result != nil {
                         categories
                     }
@@ -68,6 +71,7 @@ struct DashboardView: View {
         .sheet(isPresented: $showSupport) { SupportView() }
         .sheet(isPresented: $showGuide) { GuideView() }
         .task {
+            model.refreshRecentlyDeleted()
             // Đánh dấu ngay khi hiện: vuốt đóng hay tắt app giữa chừng cũng không hiện lại.
             if !guideSeen {
                 guideSeen = true
@@ -561,5 +565,43 @@ private struct CategoryCard: View {
         default: count = String(localized: "\(summary.itemCount) photos")
         }
         return count + " · " + Fmt.size(summary.reclaimableBytes, estimated: summary.reclaimableIsEstimated)
+    }
+}
+
+
+// MARK: - Nhắc dọn "Đã xóa gần đây"
+
+private struct RecentlyDeletedCard: View {
+    @EnvironmentObject private var model: AppViewModel
+
+    var body: some View {
+        let tracker = model.recentlyDeleted
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                Text("About \(Fmt.size(tracker.pendingBytes, estimated: true)) is still in Recently Deleted")
+                    .font(.subheadline.weight(.semibold))
+            } icon: {
+                Image(systemName: "trash.circle.fill").foregroundStyle(.orange)
+            }
+            Text("Estimated from your cleanups in this app. The space is only given back after you empty that album in Photos.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack {
+                Button {
+                    if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
+                } label: {
+                    Text("Open Photos").frame(minHeight: 36)
+                }
+                .buttonStyle(.borderedProminent)
+                Button {
+                    model.markRecentlyDeletedEmptied()
+                } label: {
+                    Text("I already emptied it").frame(minHeight: 36)
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("dash.recentlyDeleted")
     }
 }

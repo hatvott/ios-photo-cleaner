@@ -800,6 +800,50 @@
         }
       }
     },
+    "Open Photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Ảnh"
+          }
+        }
+      }
+    },
+    "I already emptied it": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tôi đã xóa rồi"
+          }
+        }
+      }
+    },
+    "Estimated from your cleanups in this app. The space is only given back after you empty that album in Photos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ước tính theo các lần dọn trong app. Dung lượng chỉ được trả lại sau khi bạn làm trống album này trong app Ảnh."
+          }
+        }
+      }
+    },
+    "About %@ is still in Recently Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn khoảng %@ trong Đã xóa gần đây"
+          }
+        }
+      }
+    },
     "Grouping results…": {
       "extractionState": "manual",
       "localizations": {
