@@ -212,5 +212,5 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 - [x] CI xanh và IPA — 14/12/2026, test run 49137346206 xanh (12m15s, gồm UI test quét trên máy ảo); IPA run 49137379154 tại output/2026-12/ipa_49137379154/
 ### Mục tiêu: Chọn bước tăng tốc tiếp theo bằng số đo — đạt khi: có dòng Đo đạc của lần quét đầy đủ trên iPhone
 - [ ] Đọc số đo sau khi chủ máy xóa chỉ mục và quét lại (chờ: ảnh chụp mục Cài đặt > Đo đạc sau lần quét 9.000 ảnh bằng IPA mới; gợi ý: chờ ảnh > 20 ms thì giảm cỡ thumbnail 512 xuống 256–300 (phải quét lại 1 lần, hiệu chuẩn lại ngưỡng mờ); feature print mới nhiều thì tạo feature print ngay trong pha quét; nếu tốc độ đã ≥ 40 ảnh/giây thì giữ)
-- [x] Hiện nhóm Chụp màn hình và Video lớn ngay sau bước liệt kê (chỉ cần metadata), trong lúc pha quét ảnh còn chạy — 15/12/2026, đã code (DetectionService.detectMetadataOnly, AppViewModel.showEarlyResults, trang chủ ghi "tạm tính"); chờ CI xanh để xác nhận build
+- [x] Hiện nhóm Chụp màn hình và Video lớn ngay sau bước liệt kê (chỉ cần metadata), trong lúc pha quét ảnh còn chạy — 15/12/2026, đã code (DetectionService.detectMetadataOnly, AppViewModel.showEarlyResults, trang chủ ghi "tạm tính"); CI xanh run 49565909599 (14m35s), IPA run 49569111658
 
