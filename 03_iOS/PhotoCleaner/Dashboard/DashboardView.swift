@@ -55,7 +55,7 @@ struct DashboardView: View {
                 Color.clear.frame(height: 0).background(Theme.background)
             }
             // Tiêu đề vẫn đặt để nút quay lại ở màn con có chữ.
-            .navigationTitle("ECleanup AI")
+            .navigationTitle("Picgon")
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
@@ -232,7 +232,7 @@ private struct HeroCard: View {
         VStack(spacing: 12) {
             HStack(spacing: 8) {
                 Mascot(size: 40)
-                Text(verbatim: "ECleanup AI").font(.headline)
+                Text(verbatim: "Picgon").font(.headline)
                 Spacer()
                 NavigationLink(value: AppRoute.history) {
                     Image(systemName: "clock.arrow.circlepath")

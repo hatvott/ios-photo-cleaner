@@ -2895,12 +2895,12 @@
         }
       }
     },
-    "Thank you for using ECleanup AI": {
+    "Thank you for using Picgon": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cảm ơn bạn đã dùng ECleanup AI"
+            "value": "Cảm ơn bạn đã dùng Picgon"
           }
         }
       }
@@ -2965,12 +2965,12 @@
         }
       }
     },
-    "ECleanup Premium": {
+    "Picgon Premium": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ECleanup Premium"
+            "value": "Picgon Premium"
           }
         }
       }

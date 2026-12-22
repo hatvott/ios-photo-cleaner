@@ -6,10 +6,10 @@ import os
 /// Lần quét đầu chạy khi app mở. Hệ thống quyết định có chạy hay không và khi nào: không có bảo đảm.
 /// Apple không nêu giới hạn thời gian của BGProcessingTask: không giả định, mỗi lô đã lưu riêng.
 /// TODO(Mac): thử bằng lệnh debugger `e -l objc -- (void)[[BGTaskScheduler sharedScheduler]
-/// _simulateLaunchForTaskWithIdentifier:@"com.hatvott.photocleaner.refresh"]`; Simulator không chạy BGTask.
+/// _simulateLaunchForTaskWithIdentifier:@"com.vhs.picgon.refresh"]`; Simulator không chạy BGTask.
 enum BackgroundScan {
-    static let taskIdentifier = "com.hatvott.photocleaner.refresh"
-    private static let log = Logger(subsystem: "com.hatvott.photocleaner", category: "background")
+    static let taskIdentifier = "com.vhs.picgon.refresh"
+    private static let log = Logger(subsystem: "com.vhs.picgon", category: "background")
 
     /// Phải gọi trước khi app khởi chạy xong (trong init của App).
     /// TODO(Mac): kiểm đăng ký trong App.init là đủ sớm với vòng đời SwiftUI.

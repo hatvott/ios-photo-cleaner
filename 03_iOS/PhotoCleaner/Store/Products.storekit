@@ -9,17 +9,17 @@
       "localizations": [
         {
           "description": "Premium features for life. One-time purchase, no ads.",
-          "displayName": "ECleanup Premium",
+          "displayName": "Picgon Premium",
           "locale": "en_US"
         },
         {
           "description": "Tính năng Premium trọn đời. Mua một lần, không quảng cáo.",
-          "displayName": "ECleanup Premium",
+          "displayName": "Picgon Premium",
           "locale": "vi"
         }
       ],
-      "productID": "com.hatvott.photocleaner.unlock",
-      "referenceName": "ECleanup Premium",
+      "productID": "com.vhs.picgon.unlock",
+      "referenceName": "Picgon Premium",
       "type": "NonConsumable"
     },
     {
@@ -38,7 +38,7 @@
           "locale": "vi"
         }
       ],
-      "productID": "com.hatvott.photocleaner.support2",
+      "productID": "com.vhs.picgon.support2",
       "referenceName": "Support 2 USD",
       "type": "Consumable"
     },
@@ -58,7 +58,7 @@
           "locale": "vi"
         }
       ],
-      "productID": "com.hatvott.photocleaner.support3",
+      "productID": "com.vhs.picgon.support3",
       "referenceName": "Support 3 USD",
       "type": "Consumable"
     },
@@ -78,7 +78,7 @@
           "locale": "vi"
         }
       ],
-      "productID": "com.hatvott.photocleaner.support5",
+      "productID": "com.vhs.picgon.support5",
       "referenceName": "Support 5 USD",
       "type": "Consumable"
     },
@@ -98,7 +98,7 @@
           "locale": "vi"
         }
       ],
-      "productID": "com.hatvott.photocleaner.support10",
+      "productID": "com.vhs.picgon.support10",
       "referenceName": "Support 10 USD",
       "type": "Consumable"
     },
@@ -118,7 +118,7 @@
           "locale": "vi"
         }
       ],
-      "productID": "com.hatvott.photocleaner.support20",
+      "productID": "com.vhs.picgon.support20",
       "referenceName": "Support 20 USD",
       "type": "Consumable"
     }

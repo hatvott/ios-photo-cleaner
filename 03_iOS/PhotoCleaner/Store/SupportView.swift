@@ -10,7 +10,7 @@ struct SupportView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    Text("Thank you for using ECleanup AI", comment: "Tiêu đề màn ủng hộ")
+                    Text("Thank you for using Picgon", comment: "Tiêu đề màn ủng hộ")
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
                     Text("The app is free to clean up. If it saved you space, you can support the developer. Optional, one-time, nothing is locked.",

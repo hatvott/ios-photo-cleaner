@@ -6,7 +6,7 @@
 # trong TCC.db nhưng PHPhotoLibrary trên iOS 26.2 vẫn báo notDetermined, nên chuyển sang bấm hộp thoại bằng UI test.
 set -u
 OUT="$PWD/smoke"; mkdir -p "$OUT"
-BID=com.hatvott.photocleaner
+BID=com.vhs.picgon
 
 python3 -m venv "$RUNNER_TEMP/venv_smoke"
 PY="$RUNNER_TEMP/venv_smoke/bin/python"

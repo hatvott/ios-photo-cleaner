@@ -74,7 +74,7 @@ struct PaywallView: View {
                 .font(.system(size: 44))
                 .foregroundStyle(Color.accentColor)
                 .accessibilityHidden(true)
-            Text("ECleanup Premium", comment: "Tiêu đề màn Premium")
+            Text("Picgon Premium", comment: "Tiêu đề màn Premium")
                 .font(.largeTitle.bold())
         }
         .padding(.top, 24)

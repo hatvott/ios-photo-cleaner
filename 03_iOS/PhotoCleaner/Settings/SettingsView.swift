@@ -153,7 +153,7 @@ struct SettingsView: View {
     private var aboutSection: some View {
         Section {
             LabeledContent {
-                Text(verbatim: "ECleanup AI")
+                Text(verbatim: "Picgon")
             } label: {
                 Text("Name")
             }

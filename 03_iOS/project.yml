@@ -1,7 +1,7 @@
 # XcodeGen: `xcodegen generate` tạo PhotoCleaner.xcodeproj. CHƯA CHẠY, chưa build (máy Windows).
 name: PhotoCleaner
 options:
-  bundleIdPrefix: com.hatvott
+  bundleIdPrefix: com.vhs
   # Chuỗi trong mã dùng key tiếng Anh (Resources/Localizable.xcstrings, bản dịch vi). Vùng phát triển = en.
   developmentLanguage: en
   createIntermediateGroups: true
@@ -48,7 +48,7 @@ targets:
     settings:
       base:
         # Ghi chú: bundle id đổi được (tên app chưa chốt, cần kiểm trên App Store).
-        PRODUCT_BUNDLE_IDENTIFIER: com.hatvott.photocleaner
+        PRODUCT_BUNDLE_IDENTIFIER: com.vhs.picgon
         PRODUCT_NAME: PhotoCleaner
         # Biểu tượng lấy từ bản Android (Assets.xcassets/AppIcon.appiconset, PNG 1024 không kênh alpha).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -60,7 +60,7 @@ targets:
       path: PhotoCleaner/Info.plist
       properties:
         # Tên hiển thị thật theo ngôn ngữ nằm ở Resources/{en,vi}.lproj/InfoPlist.strings; giá trị này là nền.
-        CFBundleDisplayName: ECleanup AI
+        CFBundleDisplayName: Picgon
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, vi]
         UILaunchScreen: {}
@@ -73,7 +73,7 @@ targets:
         NSPhotoLibraryUsageDescription: "The app needs access to your photo library to find duplicate, blurry and screenshot photos and to delete the photos you choose. Photos are processed on your device and never sent anywhere."
         UIBackgroundModes: [processing]
         BGTaskSchedulerPermittedIdentifiers:
-          - com.hatvott.photocleaner.refresh
+          - com.vhs.picgon.refresh
 
   PhotoCleanerTests:
     type: bundle.unit-test
@@ -86,7 +86,7 @@ targets:
       - package: GRDB
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.hatvott.photocleaner.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.vhs.picgon.tests
         GENERATE_INFOPLIST_FILE: YES
 
   # UI test chỉ dùng cho chạy thử trên Simulator (ci/smoke_sim.sh); bước test thường bỏ qua bằng -skip-testing.
@@ -99,7 +99,7 @@ targets:
       - target: PhotoCleaner
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.hatvott.photocleaner.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.vhs.picgon.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: PhotoCleaner
 

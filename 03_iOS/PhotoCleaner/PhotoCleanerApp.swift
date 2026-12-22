@@ -37,7 +37,7 @@ final class AppEnvironment {
 
     /// Đọc thresholds.json trong bundle; lỗi thì ghi log rồi dùng giá trị tạm trong code.
     static func loadThresholds() -> Thresholds {
-        let log = Logger(subsystem: "com.hatvott.photocleaner", category: "config")
+        let log = Logger(subsystem: "com.vhs.picgon", category: "config")
         guard let url = Bundle.main.url(forResource: "thresholds", withExtension: "json") else {
             log.error("thresholds.json khong co trong bundle, dung Thresholds.fallback")
             return Thresholds.fallback

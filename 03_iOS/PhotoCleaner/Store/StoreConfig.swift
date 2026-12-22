@@ -3,15 +3,15 @@ import Foundation
 /// Hằng số tập trung cho phần mua trong app. Đổi ở đây, không rải trong mã.
 enum StoreConfig {
     /// Product id của gói mở khóa (non-consumable). Phải trùng App Store Connect và Products.storekit.
-    static let unlockProductId = "com.hatvott.photocleaner.unlock"
+    static let unlockProductId = "com.vhs.picgon.unlock"
 
     /// Gói ủng hộ (tiêu thụ được, mua nhiều lần, không mở khóa gì). Thứ tự = thứ tự hiện trên màn Ủng hộ.
     static let supportProductIds = [
-        "com.hatvott.photocleaner.support2",
-        "com.hatvott.photocleaner.support3",
-        "com.hatvott.photocleaner.support5",
-        "com.hatvott.photocleaner.support10",
-        "com.hatvott.photocleaner.support20",
+        "com.vhs.picgon.support2",
+        "com.vhs.picgon.support3",
+        "com.vhs.picgon.support5",
+        "com.vhs.picgon.support10",
+        "com.vhs.picgon.support20",
     ]
 
     /// Có áp hạn mức xóa theo ngày không. TẮT từ 12/12/2026: xóa cơ bản miễn phí không giới hạn (mô hình mới: ủng hộ + Premium
@@ -51,6 +51,6 @@ enum AboutConfig {
     }
 
     static var feedbackURL: URL? {
-        supportEmail.isEmpty ? nil : URL(string: "mailto:\(supportEmail)?subject=ECleanup%20AI")
+        supportEmail.isEmpty ? nil : URL(string: "mailto:\(supportEmail)?subject=Picgon")
     }
 }

@@ -234,7 +234,7 @@ actor ScanCoordinator {
     private let config: ScanConfig
     private var isRunning = false
     private var indexChangedThisRun = false
-    private static let log = Logger(subsystem: "com.hatvott.photocleaner", category: "scan")
+    private static let log = Logger(subsystem: "com.vhs.picgon", category: "scan")
 
     init(library: PhotoLibraryService, store: IndexStore, config: ScanConfig) {
         self.library = library
