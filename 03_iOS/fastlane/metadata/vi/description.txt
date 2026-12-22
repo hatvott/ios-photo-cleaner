@@ -1,0 +1,25 @@
+Picgon tìm những ảnh và video chiếm dung lượng vô ích, cho bạn xem lại trước khi xóa bất cứ thứ gì.
+
+TÌM ĐƯỢC GÌ
+• Ảnh trùng: bản sao y hệt hoặc gần như y hệt
+• Ảnh giống: ảnh chụp liên tiếp, chụp lại, gợi ý sẵn ảnh đẹp nhất để giữ
+• Ảnh mờ
+• Ảnh chụp màn hình
+• Video lớn
+
+AN TOÀN
+• Luôn có màn xem trước và xác nhận trước khi xóa
+• Ảnh yêu thích và ảnh đánh dấu "Giữ" không bao giờ bị tự chọn
+• Ảnh đã xóa vào album Đã xóa gần đây, còn khôi phục được trong 30 ngày
+• Ảnh sát ngưỡng giống nhau được đánh dấu "Cần xem lại" và không tự chọn
+
+RIÊNG TƯ
+• Ảnh được phân tích ngay trên iPhone bằng khung Vision của Apple
+• Ảnh của bạn không được tải đi đâu
+• Không quảng cáo
+
+DỌN MIỄN PHÍ, PREMIUM ĐỂ NHANH HƠN
+Dọn ảnh miễn phí. Premium (mua một lần, không thuê bao) thêm chấm điểm chọn ảnh đẹp nhất, chọn tất cả một chạm, chế độ vuốt, lịch sử dọn dẹp và nhắc dọn hằng tuần. Bạn cũng có thể ủng hộ tác giả (không bắt buộc).
+
+LƯU Ý
+Ảnh chỉ nằm trên iCloud và chưa tải về iPhone thì không quét được. Nếu bạn chỉ cho phép truy cập một số ảnh, Picgon chỉ quét những ảnh đó. Dung lượng chỉ được trả lại sau khi bạn làm trống album Đã xóa gần đây trong app Ảnh.

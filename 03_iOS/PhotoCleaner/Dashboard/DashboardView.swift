@@ -588,17 +588,11 @@ private struct RecentlyDeletedCard: View {
                 .foregroundStyle(.secondary)
             HStack {
                 Button {
-                    if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
-                } label: {
-                    Text("Open Photos").frame(minHeight: 36)
-                }
-                .buttonStyle(.borderedProminent)
-                Button {
                     model.markRecentlyDeletedEmptied()
                 } label: {
                     Text("I already emptied it").frame(minHeight: 36)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

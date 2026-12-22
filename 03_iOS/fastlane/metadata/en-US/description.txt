@@ -1,0 +1,25 @@
+Picgon finds the photos and videos that take up space for nothing, and lets you review them before anything is deleted.
+
+WHAT IT FINDS
+• Duplicate photos: exact and near-identical copies
+• Similar photos: bursts and retakes, with the best shot suggested to keep
+• Blurry photos
+• Screenshots
+• Large videos
+
+SAFE BY DESIGN
+• You always see a preview and confirm before deleting
+• Favorites and the photo marked "Keep" are never selected for you
+• Deleted items go to Recently Deleted, so you can still recover them for 30 days
+• Items near the similarity threshold are marked "Needs review" and are not selected automatically
+
+PRIVATE
+• Photos are analyzed on your iPhone using Apple's Vision framework
+• Your photos are not uploaded anywhere
+• No ads
+
+FREE TO CLEAN, PREMIUM TO GO FASTER
+Cleaning is free. Premium (one-time purchase, no subscription) adds best-photo scoring, one-tap select all, swipe mode, cleanup history and weekly reminders. You can also leave an optional tip.
+
+NOTE
+Photos that exist only in iCloud and are not downloaded to your iPhone cannot be scanned. If you allow access to selected photos only, Picgon scans only those. Space is freed after you empty the Recently Deleted album in Photos.

@@ -1,0 +1,7 @@
+# Chỉ đẩy metadata; không tự nộp duyệt, không tự phát hành (cần chủ máy duyệt).
+submit_for_review(false)
+automatic_release(false)
+force(true)
+skip_binary_upload(true)
+skip_screenshots(true)
+precheck_include_in_app_purchases(false)
