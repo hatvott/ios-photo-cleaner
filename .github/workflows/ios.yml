@@ -366,6 +366,7 @@ jobs:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          set -o pipefail
           xcrun altool --upload-app --type ios -f "$RUNNER_TEMP/export/PhotoCleaner.ipa" \
             --apiKey "$KEY_ID" --apiIssuer "$ISSUER" 2>&1 | tail -20
 
