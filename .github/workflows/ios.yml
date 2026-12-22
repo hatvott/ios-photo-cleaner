@@ -329,17 +329,14 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s' "$KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
 
-      - name: Archive (ký tự động bằng khóa API)
+      # Archive không ký (cần thiết bị đã đăng ký nếu ký Development); ký Distribution làm ở bước xuất IPA.
+      - name: Archive (chưa ký)
         working-directory: 03_iOS
-        env:
-          KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          set -o pipefail
           xcodebuild archive -project PhotoCleaner.xcodeproj -scheme PhotoCleaner -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Picgon.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8 \
-            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" 2>&1 | tee "$RUNNER_TEMP/archive.log" | tail -40
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee "$RUNNER_TEMP/archive.log" | tail -40
 
       - name: Xuất IPA
         env:
@@ -357,10 +354,11 @@ jobs:
             <key>uploadSymbols</key><true/>
           </dict></plist>
           EOF
+          set -o pipefail
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Picgon.xcarchive" -exportPath "$RUNNER_TEMP/export" \
             -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
             -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8 \
-            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" 2>&1 | tail -30
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" 2>&1 | tail -40
           ls "$RUNNER_TEMP/export"
 
       - name: Tải lên TestFlight
