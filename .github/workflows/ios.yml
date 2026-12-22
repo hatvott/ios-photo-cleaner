@@ -22,6 +22,10 @@ on:
         description: 'Chỉ build bản Release (không DEBUG, -O, chưa ký), kiểm không lọt mã DEBUG, test lõi bản release, xuất IPA'
         type: boolean
         default: false
+      testflight:
+        description: 'Chỉ ký + build Release + tải lên TestFlight (cần secrets ASC_*, APPLE_TEAM_ID)'
+        type: boolean
+        default: false
       bench:
         description: 'Chỉ đo thời gian, RAM gom nhóm với 1.000/10.000/50.000 ảnh giả lập'
         type: boolean
@@ -33,7 +37,7 @@ concurrency:
 
 jobs:
   test:
-    if: ${{ !inputs.ipa && !inputs.shots && !inputs.bench && !inputs.release }}
+    if: ${{ !inputs.ipa && !inputs.shots && !inputs.bench && !inputs.release && !inputs.testflight }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -289,3 +293,88 @@ jobs:
           set -o pipefail
           sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
           swift test -c release -Xswiftc -enable-testing --filter GroupingBenchmarkTests 2>&1 | tee bench.log | tail -30
+
+  testflight:
+    if: ${{ inputs.testflight }}
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      BUNDLE_ID: com.vhs.picgon
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Chọn Xcode mới nhất (Apple đòi Xcode 26 từ 28/04/2026)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::warning::Không có Xcode 26 trên runner, dùng mặc định"; else sudo xcode-select -s "$X/Contents/Developer"; fi
+          xcodebuild -version
+
+      - name: Cài XcodeGen
+        run: brew install xcodegen
+
+      - name: Đặt team, số build
+        working-directory: 03_iOS
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          sed -i '' "s/DEVELOPMENT_TEAM: \"\"/DEVELOPMENT_TEAM: \"$TEAM\"/" project.yml
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${{ github.run_number }}\"/" project.yml
+          xcodegen generate
+
+      - name: Ghi khóa API ra file tạm
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
+
+      - name: Archive (ký tự động bằng khóa API)
+        working-directory: 03_iOS
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild archive -project PhotoCleaner.xcodeproj -scheme PhotoCleaner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Picgon.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8 \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" 2>&1 | tee "$RUNNER_TEMP/archive.log" | tail -40
+
+      - name: Xuất IPA
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Picgon.xcarchive" -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8 \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" 2>&1 | tail -30
+          ls "$RUNNER_TEMP/export"
+
+      - name: Tải lên TestFlight
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcrun altool --upload-app --type ios -f "$RUNNER_TEMP/export/PhotoCleaner.ipa" \
+            --apiKey "$KEY_ID" --apiIssuer "$ISSUER" 2>&1 | tail -20
+
+      - name: Lưu log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testflight-log
+          path: ${{ runner.temp }}/archive.log
+          if-no-files-found: ignore
