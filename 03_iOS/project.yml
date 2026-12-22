@@ -20,7 +20,7 @@ settings:
   base:
     # Xcode chỉ nhận 4.0, 4.2, 5.0, 6.0 (không nhận "5.9"); 5.0 = chế độ ngôn ngữ Swift 5 (trình biên dịch vẫn là bản Xcode đang dùng).
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     # TODO(Mac): bật SWIFT_STRICT_CONCURRENCY: complete khi build sạch, rồi chuyển Swift 6 mode.
     SWIFT_STRICT_CONCURRENCY: targeted
