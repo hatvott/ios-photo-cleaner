@@ -47,10 +47,14 @@ for p in json.load(open(STOREKIT))["products"]:
             "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
         if not r: fail += 1; continue
         iid = r["data"]["id"]
-        for l in p["localizations"]:
-            call("POST", "/v1/inAppPurchaseLocalizations", {"data": {"type": "inAppPurchaseLocalizations",
-                "attributes": {"locale": LOC.get(l["locale"], l["locale"]), "name": l["displayName"], "description": l["description"]},
-                "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iid}}}}})
+    have = {d["attributes"]["locale"] for d in (call("GET", f"/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations") or {}).get("data", [])}
+    for l in p["localizations"]:
+        loc = LOC.get(l["locale"], l["locale"])
+        if loc in have: continue
+        if call("POST", "/v1/inAppPurchaseLocalizations", {"data": {"type": "inAppPurchaseLocalizations",
+            "attributes": {"locale": loc, "name": l["displayName"], "description": l["description"][:55]},
+            "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iid}}}}}) is None:
+            fail += 1
     print(pid, "->", iid)
     # giá USD
     want = p["displayPrice"]
@@ -63,6 +67,6 @@ for p in json.load(open(STOREKIT))["products"]:
                           "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
                           "manualPrices": {"data": [{"type": "inAppPurchasePrices", "id": "${p1}"}]}}},
         "included": [{"type": "inAppPurchasePrices", "id": "${p1}", "attributes": {"startDate": None},
-                      "relationships": {"inAppPurchasePricePoint": {"data": {"type": "inAppPricePoints", "id": pt["id"]}}}}]})
+                      "relationships": {"inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": pt["id"]}}}}]})
     if r is None: fail += 1
 sys.exit(1 if fail else 0)
