@@ -21,10 +21,10 @@ enum StoreConfig {
     /// Số ảnh được xóa miễn phí mỗi ngày khi bật hạn mức (quyết định cũ 06/12/2026, đang tắt).
     static let freeDailyDeleteLimit = 50
 
-    // TODO: thay bằng URL thật trước khi nộp App Store (chính sách quyền riêng tư là bắt buộc).
-    static let privacyPolicyURL = URL(string: "https://example.com/TODO-privacy-policy")!
-    // TODO: thay bằng URL điều khoản riêng, hoặc dùng EULA chuẩn của Apple nếu không soạn riêng.
-    static let termsOfUseURL = URL(string: "https://example.com/TODO-terms-of-use")!
+    // Chính sách đăng tại repo hatvott/picgon-site (GitHub Pages); bản tiếng Anh: .../privacy-en.
+    static let privacyPolicyURL = URL(string: "https://hatvott.github.io/picgon-site/privacy-vi")!
+    // Điều khoản: dùng EULA chuẩn của Apple.
+    static let termsOfUseURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 
     /// Chỉ hiện liên kết pháp lý khi đã thay URL thật. Link tới example.com là liên kết chết (App Review từ chối).
     /// Khi thay URL, Paywall và Cài đặt tự hiện lại liên kết, không cần sửa thêm.
