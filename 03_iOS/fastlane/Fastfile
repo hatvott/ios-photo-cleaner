@@ -5,6 +5,6 @@ platform :ios do
     api_key = app_store_connect_api_key(
       key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key_content: ENV["ASC_KEY_P8"]
     )
-    deliver(api_key: api_key)
+    deliver(api_key: api_key, skip_screenshots: false, overwrite_screenshots: true)
   end
 end
