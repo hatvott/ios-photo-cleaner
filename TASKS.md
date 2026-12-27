@@ -267,6 +267,7 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [ ] Nén ảnh lớn ≥8 MB (US-4, ImageIO HEIC) và nối xóa gốc vào thẻ "Đã xóa gần đây"
 - [ ] Thêm bản dịch vi cho chuỗi màn Nén vào Localizable.xcstrings
 - [ ] Đo nén thật trên iPhone: % tiết kiệm, giây/phút video (cần TestFlight)
-- [ ] Code phân nhóm tài liệu/hóa đơn/chat + test
+- [x] Phân nhóm tài liệu/hóa đơn/ảnh chat: DocumentClassifier + 7 test, DocumentScanService (Vision), màn Documents & chat (xem miễn phí, xóa theo nhóm cần Premium, qua hộp thoại hệ thống) — 27/12/2026. Bằng chứng: CI run 52099121852 xanh, DocumentClassifierTests passed, TEST BUILD SUCCEEDED; độ đúng chưa đo
+- [ ] Đo độ đúng phân nhóm trên 200 ảnh mẫu thật (mục tiêu ≥85%) và tốc độ quét; bản dịch vi cho màn Documents & chat
 - [ ] Gating Premium, CI xanh, tải TestFlight (hỏi người dùng trước bước nộp)
 - [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
