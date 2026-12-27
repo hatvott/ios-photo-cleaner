@@ -221,7 +221,7 @@ struct DeletePreviewView: View {
                 // Lần xóa 1: xin đánh giá; lần xóa 2: mời ủng hộ (mỗi lời nhắc đúng một lần).
                 switch prompts.recordSuccessfulDeletion() {
                 case .review: requestReview()
-                case .support: showSupport = true
+                case .support: if StoreConfig.paymentsEnabled { showSupport = true }
                 case nil: break
                 }
             }

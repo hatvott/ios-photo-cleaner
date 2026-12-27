@@ -45,7 +45,7 @@ struct DashboardView: View {
                     if quota.enforcesLimit && !quota.isUnlocked {
                         quotaCard
                     }
-                    supportRow
+                    if StoreConfig.paymentsEnabled { supportRow }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)

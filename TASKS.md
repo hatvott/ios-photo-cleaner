@@ -235,14 +235,14 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 ## Kế hoạch: Lên App Store Picgon (tự lập 27/12/2026)
 Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 ### Mục tiêu: Sẵn sàng nộp duyệt — đạt khi: build đã qua TestFlight, metadata + ảnh + URL chính sách + IAP đủ, bạn bấm Submit
-- [ ] (B) Ký Paid Apps Agreement, ngân hàng, thuế (chờ: người dùng, trình duyệt đã mở)
+- [x] (B) Ký Paid Apps Agreement — hoãn, hủy khỏi bản 1.0 — 27/12/2026. Bằng chứng: người dùng nhắn bản đầu free; QUYET_DINH.md dòng 27/12
 - [x] (B) Pháp nhân VHS, repo công khai hatvott/picgon-site — 27/12/2026, người dùng trả lời tin Telegram. Bằng chứng: tin "2 VHS, 3. Repo công khai nhé"; còn thiếu email hỗ trợ
 - [x] (T) Đăng chính sách + thay URL trong StoreConfig.swift — 27/12/2026. Bằng chứng: https://hatvott.github.io/picgon-site/privacy-vi và /privacy-en trả 200; CI test run 52057304312 xanh (lần chạy lại; lần đầu UI smoke lỗi thất thường)
 - [x] (T) Ảnh store tiếng Việt 6.9" — 27/12/2026, 5 ảnh 03_iOS/fastlane/screenshots/vi/ (màn chính, danh sách nhóm, xem trước xóa, chúc mừng, chế độ vuốt). Bằng chứng: CI shots run 52053780023 success, ảnh 1320x2868 (iPhone 16 Pro Max), mở xem màn chính thấy tên Picgon, dữ liệu giả lập
 - [x] (T) Ảnh store en-US 6.9" chụp CI (run 52069991549) và đẩy lên App Store Connect — 27/12/2026. Bằng chứng: CI metadata run 52073481341 xanh, log "Successfully uploaded" 5 ảnh en-US + 5 ảnh vi; ảnh đã mở xem, giao diện tiếng Anh. Còn thiếu: ảnh cỡ 6.5"/iPad nếu Apple đòi
 - [ ] (B) TestFlight: trả lời mã hóa, thêm tester, thử mua Sandbox trên iPhone
 - [ ] (B) App Privacy "Data Not Collected", danh mục, độ tuổi, thông tin liên hệ review
-- [ ] (T) Gắn IAP vào bản nộp, ảnh review IAP
+- [x] (T) Gắn IAP vào bản nộp — hủy khỏi bản 1.0 (bản free), làm ở bản có thu tiền — 27/12/2026. Bằng chứng: QUYET_DINH.md
 - [ ] (B) Bấm Submit for Review
 
 
@@ -273,3 +273,6 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Gating Premium + CI xanh — 27/12/2026. Bằng chứng: CompressionView.start/startPhoto và DocumentGroupsView.swift:92 chặn bằng store.isUnlocked rồi mở PaywallView; xem ước tính/quét miễn phí; CI run 52103328443 success
 - [ ] Tải bản 1.1.0 (nâng MARKETING_VERSION, build number) lên TestFlight (chờ: người dùng duyệt tải TestFlight, quy tắc project hỏi từng lần; gợi ý: duyệt, lệnh gh workflow run ios.yml --ref ci/macos -f testflight=true)
 - [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
+
+- [ ] Dựng lại bản 1.0.0 free (StoreConfig.paymentsEnabled=false) qua CI và tải lên TestFlight thay build cũ (đạt khi: CI test xanh, build mới tải lên; cần kiểm trên Mac/CI)
+- [ ] Bản có thu tiền sau này: đặt paymentsEnabled=true, ký Paid Apps Agreement, gắn IAP (chờ: người dùng quyết thời điểm)

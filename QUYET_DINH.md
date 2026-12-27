@@ -17,3 +17,4 @@
 12/12/2026 — Đổi mô hình: xóa cơ bản miễn phí, xin 5 sao sau lần xóa 1, ủng hộ cà phê sau lần xóa 2 (hỏi một lần), Premium 20$ trọn đời — người dùng muốn thế và đã duyệt — PA_20261212_1941
 27/12/2026 — Duyệt BRD-1 Premium 1.1: nén Cân bằng, thay gốc sau xác nhận, ước tính miễn phí/thực hiện Premium — theo gợi ý mục 8 — người dùng duyệt qua Telegram (PA_20261227_1640)
 27/12/2026 — Duyệt gói 2/2 Premium 1.1 (prototype, ADR-001, kế hoạch) — triển khai thẳng — người dùng duyệt qua Telegram (PA_20261227_1723)
+27/12/2026 — Bản 1.0 miễn phí hoàn toàn: mở sẵn mọi tính năng (kể cả Nén, Tài liệu), ẩn mua/ủng hộ; chưa cần Paid Apps Agreement; bật thu tiền ở bản sau — người dùng nhắn "Tạm thời bản đầu tiên sẽ free trước" — Telegram

@@ -14,6 +14,10 @@ enum StoreConfig {
         "com.vhs.picgon.support20",
     ]
 
+    /// Bật thu tiền (Premium, ủng hộ). TẮT ở bản 1.0 (quyết định 27/12/2026: bản đầu miễn phí hoàn toàn, chưa cần Paid Apps
+    /// Agreement). Tắt: mọi tính năng mở sẵn, ẩn mua/ủng hộ. Bật lại khi gắn IAP vào bản nộp.
+    static let paymentsEnabled = false
+
     /// Có áp hạn mức xóa theo ngày không. TẮT từ 12/12/2026: xóa cơ bản miễn phí không giới hạn (mô hình mới: ủng hộ + Premium
     /// 20$ cho tính năng nâng cao). Mã hạn mức giữ lại để bật lại nếu cần.
     static let enforceDailyLimit = false

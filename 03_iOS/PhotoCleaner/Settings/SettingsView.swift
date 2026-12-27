@@ -11,7 +11,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            purchaseSection
+            if StoreConfig.paymentsEnabled { purchaseSection }
             detectionSection
             ReminderSection()
             dataSection

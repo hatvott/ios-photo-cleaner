@@ -63,6 +63,11 @@ final class StoreService: ObservableObject {
 
     init(productId: String = StoreConfig.unlockProductId) {
         self.productId = productId
+        guard StoreConfig.paymentsEnabled else {
+            isUnlocked = true
+            didCheckEntitlements = true
+            return
+        }
         startListening()
         Task { [weak self] in
             await self?.refreshEntitlements()
@@ -219,6 +224,7 @@ final class StoreService: ObservableObject {
 
     /// Đọc `Transaction.currentEntitlements` (chạy được khi offline từ dữ liệu đã có trên máy).
     func refreshEntitlements() async {
+        guard StoreConfig.paymentsEnabled else { isUnlocked = true; didCheckEntitlements = true; return }
         var unlocked = false
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
