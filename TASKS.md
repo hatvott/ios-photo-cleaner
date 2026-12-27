@@ -264,7 +264,8 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Đặc tả US Nén và Nhóm mới — 27/12/2026. Bằng chứng: docs/dac_ta/US-Premium-1.1.md đủ US-1..5 có Given/When/Then
 - [x] Logic nén (CompressionPlanner: ngưỡng, ước tính, kiểm bản nén) + 6 test — 27/12/2026. Bằng chứng: CI run 52094729045 xanh, log CompressionPlannerTests passed
 - [x] Nén video phía app: CompressionService (HEVC 1080, kiểm bản nén, lưu giữ ngày/vị trí, hủy được), CompressionView (ước tính miễn phí, nén cần Premium, hộp thoại xóa gốc), lối vào ở Dashboard — 27/12/2026. Bằng chứng: CI run 52096940481 "TEST BUILD SUCCEEDED", test job xanh; chưa chạy trên iPhone
-- [ ] Nén ảnh lớn ≥8 MB (US-4, ImageIO HEIC) và nối xóa gốc vào thẻ "Đã xóa gần đây"
+- [x] Nén ảnh lớn ≥8 MB (US-4): PhotoCompressionService (ImageIO HEIC 0,8, giữ metadata, kiểm bản nén), mục "Large photos" ở màn Nén, dùng chung hộp thoại xóa gốc, gating Premium, test isValidPhotoOutput — 27/12/2026. Bằng chứng: CI run 52101277318 success; chưa chạy trên iPhone, tỷ lệ nén chưa đo
+- [ ] Nối xóa gốc sau nén vào thẻ "Đã xóa gần đây" (hiện xóa qua deleteAssets, chưa chắc thẻ ghi nhận)
 - [x] Thêm bản dịch vi cho chuỗi màn Nén và màn Documents & chat vào Localizable.xcstrings — 27/12/2026, 21 khóa vi. Bằng chứng: json.load đọc lại file OK, git diff +232 dòng; chưa build CI
 - [ ] Đo nén thật trên iPhone: % tiết kiệm, giây/phút video (cần TestFlight)
 - [x] Phân nhóm tài liệu/hóa đơn/ảnh chat: DocumentClassifier + 7 test, DocumentScanService (Vision), màn Documents & chat (xem miễn phí, xóa theo nhóm cần Premium, qua hộp thoại hệ thống) — 27/12/2026. Bằng chứng: CI run 52099121852 xanh, DocumentClassifierTests passed, TEST BUILD SUCCEEDED; độ đúng chưa đo
