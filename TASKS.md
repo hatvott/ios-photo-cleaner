@@ -274,5 +274,6 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [ ] Tải bản 1.1.0 (nâng MARKETING_VERSION, build number) lên TestFlight (chờ: người dùng duyệt tải TestFlight, quy tắc project hỏi từng lần; gợi ý: duyệt, lệnh gh workflow run ios.yml --ref ci/macos -f testflight=true)
 - [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
 
-- [ ] Dựng lại bản 1.0.0 free (StoreConfig.paymentsEnabled=false) qua CI và tải lên TestFlight thay build cũ (đạt khi: CI test xanh, build mới tải lên; cần kiểm trên Mac/CI)
+- [x] CI test bản 1.0 free (StoreConfig.paymentsEnabled=false) xanh — 27/12/2026. Bằng chứng: run 52114325130 conclusion success
+- [ ] Tải bản free lên TestFlight thay build cũ (chờ: người dùng duyệt tải TestFlight; lệnh `gh workflow run ios.yml --ref ci/macos -f testflight=true`; build number phải tăng, hiện CURRENT_PROJECT_VERSION=1 trong 03_iOS/project.yml)
 - [ ] Bản có thu tiền sau này: đặt paymentsEnabled=true, ký Paid Apps Agreement, gắn IAP (chờ: người dùng quyết thời điểm)
