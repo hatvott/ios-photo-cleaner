@@ -270,5 +270,6 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [ ] Đo nén thật trên iPhone: % tiết kiệm, giây/phút video (cần TestFlight)
 - [x] Phân nhóm tài liệu/hóa đơn/ảnh chat: DocumentClassifier + 7 test, DocumentScanService (Vision), màn Documents & chat (xem miễn phí, xóa theo nhóm cần Premium, qua hộp thoại hệ thống) — 27/12/2026. Bằng chứng: CI run 52099121852 xanh, DocumentClassifierTests passed, TEST BUILD SUCCEEDED; độ đúng chưa đo
 - [ ] Đo độ đúng phân nhóm trên 200 ảnh mẫu thật (mục tiêu ≥85%) và tốc độ quét
-- [ ] Gating Premium, CI xanh, tải TestFlight (hỏi người dùng trước bước nộp)
+- [x] Gating Premium + CI xanh — 27/12/2026. Bằng chứng: CompressionView.start/startPhoto và DocumentGroupsView.swift:92 chặn bằng store.isUnlocked rồi mở PaywallView; xem ước tính/quét miễn phí; CI run 52103328443 success
+- [ ] Tải bản 1.1.0 (nâng MARKETING_VERSION, build number) lên TestFlight (chờ: người dùng duyệt tải TestFlight, quy tắc project hỏi từng lần; gợi ý: duyệt, lệnh gh workflow run ios.yml --ref ci/macos -f testflight=true)
 - [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
