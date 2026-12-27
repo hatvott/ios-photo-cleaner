@@ -3449,6 +3449,28 @@
           }
         }
       }
+    },
+    "Compress large videos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nén video dung lượng lớn"
+          }
+        }
+      }
+    },
+    "Documents & chat photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài liệu & ảnh chat"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
