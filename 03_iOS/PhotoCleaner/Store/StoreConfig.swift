@@ -40,7 +40,7 @@ enum StoreConfig {
 enum AboutConfig {
     // TODO: điền Apple ID của app (chuỗi số trong App Store Connect) và email hỗ trợ.
     static let appStoreID = ""
-    static let supportEmail = ""
+    static let supportEmail = "hatvott@gmail.com"
 
     static var appStoreURL: URL? {
         appStoreID.isEmpty ? nil : URL(string: "https://apps.apple.com/app/id\(appStoreID)")
