@@ -277,3 +277,10 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] CI test bản 1.0 free (StoreConfig.paymentsEnabled=false) xanh — 27/12/2026. Bằng chứng: run 52114325130 conclusion success
 - [ ] Tải bản free lên TestFlight thay build cũ (chờ: người dùng duyệt tải TestFlight; lệnh `gh workflow run ios.yml --ref ci/macos -f testflight=true`; build number phải tăng, hiện CURRENT_PROJECT_VERSION=1 trong 03_iOS/project.yml)
 - [ ] Bản có thu tiền sau này: đặt paymentsEnabled=true, ký Paid Apps Agreement, gắn IAP (chờ: người dùng quyết thời điểm)
+
+## Kế hoạch: Game chờ quét (tự lập 27/12/2026)
+### Mục tiêu: Duyệt BRD-2 — đạt khi: người dùng duyệt BRD-2
+- [x] BRD-2 viết xong — 27/12/2026. Bằng chứng: docs/yeu_cau/BRD-2-Game-cho-quet.md đủ 9 mục
+- [ ] Duyệt BRD-2 (chờ: người dùng; gợi ý duyệt, đưa vào 1.1)
+### Mục tiêu: Gói duyệt lần 2 — đạt khi: prototype + ADR-001 + kế hoạch được duyệt
+- [ ] Prototype 2 game, ADR, kế hoạch có ước lượng
