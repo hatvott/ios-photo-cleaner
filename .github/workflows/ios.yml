@@ -26,6 +26,10 @@ on:
         description: 'Chỉ ký + build Release + tải lên TestFlight (cần secrets ASC_*, APPLE_TEAM_ID)'
         type: boolean
         default: false
+      iap:
+        description: 'Chỉ tạo sản phẩm IAP trên App Store Connect từ Products.storekit (cần secrets ASC_*)'
+        type: boolean
+        default: false
       bench:
         description: 'Chỉ đo thời gian, RAM gom nhóm với 1.000/10.000/50.000 ảnh giả lập'
         type: boolean
@@ -37,7 +41,7 @@ concurrency:
 
 jobs:
   test:
-    if: ${{ !inputs.ipa && !inputs.shots && !inputs.bench && !inputs.release && !inputs.testflight }}
+    if: ${{ !inputs.ipa && !inputs.shots && !inputs.bench && !inputs.release && !inputs.testflight && !inputs.iap }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -377,3 +381,17 @@ jobs:
           name: testflight-log
           path: ${{ runner.temp }}/archive.log
           if-no-files-found: ignore
+
+  iap:
+    if: ${{ inputs.iap }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "pyjwt[crypto]"
+      - name: Tạo sản phẩm IAP
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python 03_iOS/ci/asc_create_iap.py 03_iOS/PhotoCleaner/Store/Products.storekit
