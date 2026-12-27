@@ -220,11 +220,28 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 - [x] Fast-forward main lên ci/macos (130b622) trên hatvott/ios-photo-cleaner, CI run 48999425610 xanh — 20/12/2026, người dùng KHÔNG duyệt; không chạy `git push origin ci/macos:main`. Main giữ nguyên, nhánh ci/macos vẫn là nhánh làm việc/build IPA. Gợi ý: chỉ hỏi lại khi người dùng nhắc phát hành hoặc cần main khớp ci/macos.
 
 - [x] Sửa PrivacyInfo.xcprivacy (thêm SystemBootTime 35F9.1) và đặt phiên bản 1.0.0 — 23/12/2026, push fcdd828, CI run 51106845973 xanh sau chạy lại job test (lần đầu UI test lỗi chập chờn)
-- [ ] Phát hành App Store: tài khoản Apple Organization (xác nhận 22/12/2026) (chờ: người dùng tạo khóa API App Store Connect (Issuer ID, Key ID, file .p8, vai trò Admin) và lưu vào GitHub Secrets repo hatvott/ios-photo-cleaner: ASC_ISSUER_ID, ASC_KEY_ID, ASC_KEY_P8; cho biết tên pháp nhân và Team ID)
+- [ ] Phát hành App Store còn thiếu: URL chính sách bảo mật thật (StoreConfig.swift:25), email hỗ trợ, ảnh store, App Privacy, nộp duyệt (chờ: người dùng cung cấp URL chính sách + email hỗ trợ + tên pháp nhân; khóa ASC và Team ID đã có từ 22/12/2026)
 - [x] Dựng fastlane + metadata en/vi, bỏ nút "Mở Ảnh" — 23/12/2026, 03_iOS/fastlane/ (Appfile, Deliverfile không nộp duyệt, lane metadata, tên Picgon, mô tả, từ khóa, ghi chú review; đủ giới hạn ký tự); đã bỏ nút photos-redirect (chưa build, chờ CI). CÒN: URL chính sách thật và email hỗ trợ (chờ người dùng), ảnh store
 
 - [x] Đặt tên app và đổi bundle id — 24/12/2026, tên Picgon, bundle com.vhs.picgon (xem dòng "Đổi tên app Picgon" bên dưới; báo cáo 02_Bao_cao/Dat_ten_app_20261223.md)
 - [ ] Thanh toán: tạo sản phẩm IAP trên App Store Connect (cần khóa ASC + Paid Apps Agreement, ngân hàng, thuế), thử Sandbox/TestFlight trên iPhone thật — hiện mã StoreKit 2 đã viết, mới thử bằng Products.storekit cục bộ [đã kiểm: StoreConfig.swift:6, Products.storekit]
 - [x] Đổi tên app Picgon, bundle com.vhs.picgon (kèm .refresh, .tests, .uitests, mã IAP …unlock/support2/3/5/10/20, tên hiển thị en+vi, Paywall/Ủng hộ) — 24/12/2026, đã push, CI run 51123846446 xanh (test). Chưa kiểm trùng "Picgon" (WIPO, Cục SHTT, App Store) — cần tra trước khi tạo app trên App Store Connect
 - [x] CI ký + xuất IPA App Store bằng khóa API (job testflight trong ios.yml, chạy tay: `gh workflow run ios.yml --ref ci/macos -f testflight=true`) — 23/12/2026, run 51131920250: archive + ký Distribution + xuất IPA đạt (Xcode 26.3)
-- [ ] Tải bản lên TestFlight (chờ: tạo app "Picgon" trong App Store Connect > Apps > New App, bundle com.vhs.picgon, SKU picgon, ngôn ngữ chính English/Vietnamese; altool báo "Cannot determine the Apple ID from Bundle ID" vì chưa có bản ghi app; API không tạo được app). Có bản ghi thì tôi chạy lại job và tạo sản phẩm IAP)
+- [x] Tải bản lên TestFlight — 27/12/2026, bản 1.0.0 tải lên App Store Connect, Delivery UUID 6fc9d288-9d96-4e3a-ad35-cbafb495b776. Bằng chứng: log job testflight run 52051804846 ghi "UPLOAD SUCCEEDED with no errors, 1 warning" (SDK 26.2, cần SDK 27 từ 04/2027)
+- [ ] Cài thử bản build trên iPhone qua TestFlight (chờ: người dùng bật tester nội bộ sau khi Apple xử lý build, báo kết quả mua hàng Sandbox)
+- [x] Tạo 6 sản phẩm IAP (unlock + support2/3/5/10/20) trên App Store Connect, đặt giá USD, bản địa hóa en/vi — 27/12/2026. Bằng chứng: CI run 52053349241 (job iap, script 03_iOS/ci/asc_create_iap.py) kết luận success, 0 lỗi HTTP, ghi 6 ID sản phẩm
+- [ ] Hoàn thiện IAP: ảnh chụp màn hình review cho từng IAP, giá các vùng khác, gắn IAP vào bản nộp duyệt (chờ: Paid Apps Agreement, ngân hàng, thuế xong; người dùng kiểm trên App Store Connect > Picgon > Monetization)
+
+## Kế hoạch: Lên App Store Picgon (tự lập 27/12/2026)
+Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
+### Mục tiêu: Sẵn sàng nộp duyệt — đạt khi: build đã qua TestFlight, metadata + ảnh + URL chính sách + IAP đủ, bạn bấm Submit
+- [ ] (B) Ký Paid Apps Agreement, ngân hàng, thuế (chờ: người dùng, trình duyệt đã mở)
+- [x] (B) Pháp nhân VHS, repo công khai hatvott/picgon-site — 27/12/2026, người dùng trả lời tin Telegram. Bằng chứng: tin "2 VHS, 3. Repo công khai nhé"; còn thiếu email hỗ trợ
+- [x] (T) Đăng chính sách + thay URL trong StoreConfig.swift — 27/12/2026. Bằng chứng: https://hatvott.github.io/picgon-site/privacy-vi và /privacy-en trả 200; CI test run 52057304312 xanh (lần chạy lại; lần đầu UI smoke lỗi thất thường)
+- [x] (T) Ảnh store tiếng Việt 6.9" — 27/12/2026, 5 ảnh 03_iOS/fastlane/screenshots/vi/ (màn chính, danh sách nhóm, xem trước xóa, chúc mừng, chế độ vuốt). Bằng chứng: CI shots run 52053780023 success, ảnh 1320x2868 (iPhone 16 Pro Max), mở xem màn chính thấy tên Picgon, dữ liệu giả lập
+- [ ] (T) Ảnh store en-US (chạy shots với ngôn ngữ en), ảnh 6.5", đẩy metadata bằng fastlane (cần URL chính sách + email)
+- [ ] (B) TestFlight: trả lời mã hóa, thêm tester, thử mua Sandbox trên iPhone
+- [ ] (B) App Privacy "Data Not Collected", danh mục, độ tuổi, thông tin liên hệ review
+- [ ] (T) Gắn IAP vào bản nộp, ảnh review IAP
+- [ ] (B) Bấm Submit for Review
+

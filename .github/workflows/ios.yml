@@ -414,4 +414,4 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           gem install fastlane --no-document
-          fastlane ios metadata 2>&1 | tail -60
+          set -o pipefail; fastlane ios metadata 2>&1 | tail -60
