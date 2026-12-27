@@ -263,7 +263,10 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 ### Mục tiêu: Triển khai 1.1 — đạt khi: CI xanh, build 1.1 lên TestFlight
 - [x] Đặc tả US Nén và Nhóm mới — 27/12/2026. Bằng chứng: docs/dac_ta/US-Premium-1.1.md đủ US-1..5 có Given/When/Then
 - [x] Logic nén (CompressionPlanner: ngưỡng, ước tính, kiểm bản nén) + 6 test — 27/12/2026. Bằng chứng: CI run 52094729045 xanh, log CompressionPlannerTests passed
-- [ ] Code nén phía app: CompressionService (AVAssetExportSession/ImageIO, lưu vào thư viện, hủy được), màn Nén, xác nhận xóa gốc, gating Premium
+- [x] Nén video phía app: CompressionService (HEVC 1080, kiểm bản nén, lưu giữ ngày/vị trí, hủy được), CompressionView (ước tính miễn phí, nén cần Premium, hộp thoại xóa gốc), lối vào ở Dashboard — 27/12/2026. Bằng chứng: CI run 52096940481 "TEST BUILD SUCCEEDED", test job xanh; chưa chạy trên iPhone
+- [ ] Nén ảnh lớn ≥8 MB (US-4, ImageIO HEIC) và nối xóa gốc vào thẻ "Đã xóa gần đây"
+- [ ] Thêm bản dịch vi cho chuỗi màn Nén vào Localizable.xcstrings
+- [ ] Đo nén thật trên iPhone: % tiết kiệm, giây/phút video (cần TestFlight)
 - [ ] Code phân nhóm tài liệu/hóa đơn/chat + test
 - [ ] Gating Premium, CI xanh, tải TestFlight (hỏi người dùng trước bước nộp)
 - [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
