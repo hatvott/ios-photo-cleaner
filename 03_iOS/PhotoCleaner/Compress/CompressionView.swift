@@ -126,6 +126,7 @@ struct CompressionView: View {
             do {
                 // nil = người dùng hủy ở hộp thoại hệ thống; chỉ bỏ khỏi danh sách khi đã xóa thật.
                 if let deleted = try await model.library.deleteAssets(localIdentifiers: [r.originalId]), deleted.contains(r.originalId) {
+                    model.recordExternalDeletion(bytes: r.originalBytes)
                     items.removeAll { $0.id == r.originalId }
                     photos.removeAll { $0.id == r.originalId }
                 }

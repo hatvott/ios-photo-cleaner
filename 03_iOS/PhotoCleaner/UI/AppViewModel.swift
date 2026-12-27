@@ -821,6 +821,14 @@ final class AppViewModel: ObservableObject {
         return outcome
     }
 
+    /// Ghi nhận khoản xóa ngoài luồng dọn chính (vd. xóa bản gốc sau khi nén) để thẻ "Đã xóa gần đây" hiện.
+    func recordExternalDeletion(bytes: Int64) {
+        guard bytes > 0 else { return }
+        var tracker = recentlyDeleted
+        tracker.record(bytes: bytes, free: DeviceStorage.current()?.free)
+        saveRecentlyDeleted(tracker)
+    }
+
     private func saveRecentlyDeleted(_ tracker: RecentlyDeletedTracker) {
         recentlyDeleted = tracker
         defaults.set(try? JSONEncoder().encode(tracker), forKey: Self.recentlyDeletedKey)
