@@ -24,3 +24,6 @@ inbox/
 
 # Gói gửi qua Telegram
 output/
+
+03_iOS/site_tmp/
+03_iOS/fastlane/screenshots_raw/
