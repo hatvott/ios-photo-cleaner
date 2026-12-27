@@ -8,6 +8,7 @@ enum AppRoute: Hashable {
     case preview
     case history
     case settings
+    case compress
 }
 
 /// Màn chính (đồng bộ bản Android): thẻ gradient có linh vật, vòng dung lượng và nút quét; nút xem trước khi xóa;
@@ -64,6 +65,7 @@ struct DashboardView: View {
                 case .preview: DeletePreviewView(onContinue: { path = [.category($0)] })
                 case .history: PremiumGate { HistoryView() }
                 case .settings: SettingsView()
+                case .compress: CompressionView()
                 }
             }
         }
@@ -164,6 +166,11 @@ struct DashboardView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            NavigationLink(value: AppRoute.compress) {
+                Label("Compress large videos", systemImage: "arrow.down.right.and.arrow.up.left")
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .accessibilityIdentifier("dash.compress")
             Text("Photos in the gray zone, favorites and cropped or rotated copies are never selected for you.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
