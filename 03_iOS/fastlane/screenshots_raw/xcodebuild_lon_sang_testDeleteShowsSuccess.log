@@ -1,0 +1,266 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project PhotoCleaner.xcodeproj -scheme PhotoCleaner -destination id=15974379-36DF-48E1-89D4-097976E48D6A -derivedDataPath ../DerivedData "-only-testing:PhotoCleanerUITests/SmokeUITests/testDeleteShowsSuccess" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  PhotoCleanerCore: /Users/runner/work/ios-photo-cleaner/ios-photo-cleaner/03_iOS/Packages/PhotoCleanerCore
+  GRDB: https://github.com/groue/GRDB.swift @ 6.29.3
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:15974379-36DF-48E1-89D4-097976E48D6A, OS:26.2, name:shots-lon }
+{ platform:iOS Simulator, arch:x86_64, id:15974379-36DF-48E1-89D4-097976E48D6A, OS:26.2, name:shots-lon }
+2026-12-27 04:28:00.744027+0000 PhotoCleanerUITests-Runner[47433:138454] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-27 04:28:00.764557+0000 PhotoCleanerUITests-Runner[47433:138454] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 04:28:05.172.
+Test Suite 'PhotoCleanerUITests.xctest' started at 2026-12-27 04:28:05.173.
+Test Suite 'SmokeUITests' started at 2026-12-27 04:28:05.173.
+Test Case '-[PhotoCleanerUITests.SmokeUITests testDeleteShowsSuccess]' started.
+    t =     0.00s Start Test at 2026-12-27 04:28:05.174
+    t =     0.10s Set Up
+    t =     0.11s Open com.vhs.picgon
+    t =     0.11s     Launch com.vhs.picgon
+    t =     4.83s         Setting up automation session
+    t =     7.19s         Wait for com.vhs.picgon to idle
+    t =     9.58s Waiting 240.0s for "dash.review" Button to exist
+    t =    10.59s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    10.59s         Checking existence of `"dash.review" Button`
+    t =    10.89s         Capturing element debug description
+    t =    11.61s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    11.61s         Checking existence of `"dash.review" Button`
+    t =    11.64s         Capturing element debug description
+    t =    12.60s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    12.60s         Checking existence of `"dash.review" Button`
+    t =    17.98s Get number of matches for: Descendants matching type ActivityIndicator
+    t =    18.12s Get number of matches for: Descendants matching type ProgressIndicator
+    t =    18.15s Tap "dash.review" Button
+    t =    18.15s     Wait for com.vhs.picgon to idle
+    t =    18.16s     Find the "dash.review" Button
+    t =    18.74s     Check for interrupting elements affecting "dash.review" Button
+    t =    19.20s     Synthesize event
+    t =    19.63s     Wait for com.vhs.picgon to idle
+    t =    19.99s Waiting 10.0s for "preview.delete" Button to exist
+    t =    21.06s     Checking `Expect predicate `existsNoRetry == 1` for object "preview.delete" Button`
+    t =    21.06s         Checking existence of `"preview.delete" Button`
+    t =    21.20s Tap "preview.delete" Button
+    t =    21.20s     Wait for com.vhs.picgon to idle
+    t =    21.21s     Find the "preview.delete" Button
+    t =    21.31s     Check for interrupting elements affecting "preview.delete" Button
+    t =    21.37s     Synthesize event
+    t =    21.67s     Wait for com.vhs.picgon to idle
+    t =    22.01s Waiting 10.0s for Button (First Match) to exist
+    t =    23.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    23.06s         Checking existence of `Button (First Match)`
+    t =    23.58s Added attachment named 'lon_sang_5_xac_nhan_xoa'
+    t =    23.61s Tap Button (First Match)
+    t =    23.61s     Wait for com.vhs.picgon to idle
+    t =    23.65s     Find the Button (First Match)
+    t =    24.03s     Check for interrupting elements affecting "Xóa" Button
+    t =    24.09s     Synthesize event
+    t =    24.39s     Wait for com.vhs.picgon to idle
+    t =    24.64s Checking existence of `"success.done" Button`
+    t =    25.49s Checking existence of `"Delete" Button`
+    t =    25.65s Checking existence of `"Xóa" Button`
+    t =    26.72s Checking existence of `"success.done" Button`
+    t =    26.76s Checking existence of `"Delete" Button`
+    t =    26.86s Checking existence of `"Xóa" Button`
+    t =    28.18s Checking existence of `"success.done" Button`
+    t =    28.24s Checking existence of `"Delete" Button`
+    t =    28.30s Find the "Delete" Button
+    t =    28.37s Tap "Delete" Button
+    t =    28.37s     Wait for com.apple.springboard to idle
+    t =    28.37s     Find the "Delete" Button
+    t =    28.44s     Check for interrupting elements affecting "Delete" Button
+    t =    28.53s     Synthesize event
+    t =    28.98s     Wait for com.apple.springboard to idle
+    t =    30.19s Checking existence of `"success.done" Button`
+    t =    30.77s Waiting 10.0s for "success.done" Button to exist
+    t =    31.86s     Checking `Expect predicate `existsNoRetry == 1` for object "success.done" Button`
+    t =    31.86s         Checking existence of `"success.done" Button`
+    t =    35.18s Added attachment named 'lon_sang_6_man_chuc_mung'
+    t =    35.19s Terminate com.vhs.picgon:47702
+    t =    36.25s Open com.vhs.picgon
+    t =    36.25s     Launch com.vhs.picgon
+    t =    37.08s         Setting up automation session
+    t =    38.85s         Wait for com.vhs.picgon to idle
+    t =    40.76s Waiting 30.0s for "dash.history" Button to exist
+    t =    41.78s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.history" Button`
+    t =    41.78s         Checking existence of `"dash.history" Button`
+    t =    41.93s Tap "dash.history" Button
+    t =    41.93s     Wait for com.vhs.picgon to idle
+    t =    41.94s     Find the "dash.history" Button
+    t =    42.00s     Check for interrupting elements affecting "dash.history" Button
+    t =    42.06s     Synthesize event
+    t =    42.43s     Wait for com.vhs.picgon to idle
+    t =    43.57s Waiting 10.0s for "history.total" StaticText to exist
+    t =    44.65s     Checking `Expect predicate `existsNoRetry == 1` for object "history.total" StaticText`
+    t =    44.65s         Checking existence of `"history.total" StaticText`
+    t =    47.17s Added attachment named 'lon_sang_10_lich_su_sang'
+    t =    47.18s Tap Button (First Match)
+    t =    47.18s     Wait for com.vhs.picgon to idle
+    t =    47.18s     Find the Button (First Match)
+    t =    47.21s     Check for interrupting elements affecting "BackButton" Button
+    t =    47.25s     Synthesize event
+    t =    47.55s     Wait for com.vhs.picgon to idle
+    t =    47.91s Waiting 10.0s for "dash.settings" Button to exist
+    t =    48.91s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.settings" Button`
+    t =    48.94s         Checking existence of `"dash.settings" Button`
+    t =    49.06s Tap "dash.settings" Button
+    t =    49.06s     Wait for com.vhs.picgon to idle
+    t =    49.07s     Find the "dash.settings" Button
+    t =    49.19s     Check for interrupting elements affecting "dash.settings" Button
+    t =    49.25s     Synthesize event
+    t =    49.56s     Wait for com.vhs.picgon to idle
+    t =    49.76s Checking existence of `"settings.reminder" Switch`
+    t =    50.06s Find the "settings.reminder" Switch
+    t =    50.30s Checking existence of `"settings.reminder" Switch`
+    t =    50.37s Find the "settings.reminder" Switch
+    t =    50.45s Checking existence of `"settings.reminder" Switch`
+    t =    50.51s Find the "settings.reminder" Switch
+    t =    50.61s Checking existence of `"settings.reminder" Switch`
+    t =    50.67s Find the "settings.reminder" Switch
+    t =    50.75s Waiting 5.0s for "settings.reminder" Switch to exist
+    t =    51.79s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.reminder" Switch`
+    t =    51.79s         Checking existence of `"settings.reminder" Switch`
+    t =    51.84s Find the "settings.reminder" Switch
+    t =    53.12s Added attachment named 'lon_sang_11_nhac_don_sang'
+    t =    53.13s Checking existence of `"settings.guide" Button`
+    t =    53.22s Swipe up Target Application 'com.vhs.picgon'
+    t =    53.22s     Wait for com.vhs.picgon to idle
+    t =    53.22s     Find the Target Application 'com.vhs.picgon'
+    t =    53.27s     Check for interrupting elements affecting "Picgon" Application
+    t =    53.33s     Synthesize event
+    t =    53.79s     Wait for com.vhs.picgon to idle
+    t =    54.76s Checking existence of `"settings.guide" Button`
+    t =    55.29s Find the "settings.guide" Button
+    t =    55.57s Checking existence of `"settings.guide" Button`
+    t =    55.65s Find the "settings.guide" Button
+    t =    55.79s Checking existence of `"settings.guide" Button`
+    t =    55.93s Find the "settings.guide" Button
+    t =    56.10s Waiting 5.0s for "settings.guide" Button to exist
+    t =    57.14s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.guide" Button`
+    t =    57.14s         Checking existence of `"settings.guide" Button`
+    t =    58.51s Added attachment named 'lon_sang_12_gioi_thieu_sang'
+    t =    58.51s Tap "settings.guide" Button
+    t =    58.51s     Wait for com.vhs.picgon to idle
+    t =    58.52s     Find the "settings.guide" Button
+    t =    58.74s     Check for interrupting elements affecting "settings.guide" Button
+    t =    58.86s     Synthesize event
+    t =    59.34s     Wait for com.vhs.picgon to idle
+    t =    59.61s Waiting 10.0s for "guide.skip" Button to exist
+    t =    60.66s     Checking `Expect predicate `existsNoRetry == 1` for object "guide.skip" Button`
+    t =    60.66s         Checking existence of `"guide.skip" Button`
+    t =    61.97s Added attachment named 'lon_sang_13_huong_dan_sang'
+    t =    61.97s Tap "guide.skip" Button
+    t =    61.97s     Wait for com.vhs.picgon to idle
+    t =    61.98s     Find the "guide.skip" Button
+    t =    62.09s     Check for interrupting elements affecting "guide.skip" Button
+    t =    62.17s     Synthesize event
+    t =    62.48s     Wait for com.vhs.picgon to idle
+    t =    62.86s Terminate com.vhs.picgon:48717
+    t =    63.88s Setting appearance mode to Dark
+    t =    64.14s     Wait for com.apple.springboard to idle
+    t =    64.15s Open com.vhs.picgon
+    t =    64.15s     Launch com.vhs.picgon
+    t =    67.41s         Setting up automation session
+    t =    69.76s         Wait for com.vhs.picgon to idle
+    t =    72.03s Waiting 30.0s for "dash.history" Button to exist
+    t =    73.06s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.history" Button`
+    t =    73.06s         Checking existence of `"dash.history" Button`
+    t =    73.46s Tap "dash.history" Button
+    t =    73.46s     Wait for com.vhs.picgon to idle
+    t =    73.47s     Find the "dash.history" Button
+    t =    73.87s     Check for interrupting elements affecting "dash.history" Button
+    t =    74.10s     Synthesize event
+    t =    74.59s     Wait for com.vhs.picgon to idle
+    t =    74.82s Waiting 10.0s for "history.total" StaticText to exist
+    t =    75.89s     Checking `Expect predicate `existsNoRetry == 1` for object "history.total" StaticText`
+    t =    75.89s         Checking existence of `"history.total" StaticText`
+    t =    78.52s Added attachment named 'lon_sang_10_lich_su_toi'
+    t =    78.52s Tap Button (First Match)
+    t =    78.52s     Wait for com.vhs.picgon to idle
+    t =    78.53s     Find the Button (First Match)
+    t =    78.58s     Check for interrupting elements affecting "BackButton" Button
+    t =    78.63s     Synthesize event
+    t =    78.93s     Wait for com.vhs.picgon to idle
+    t =    79.33s Waiting 10.0s for "dash.settings" Button to exist
+    t =    80.33s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.settings" Button`
+    t =    80.34s         Checking existence of `"dash.settings" Button`
+    t =    80.40s Tap "dash.settings" Button
+    t =    80.40s     Wait for com.vhs.picgon to idle
+    t =    80.41s     Find the "dash.settings" Button
+    t =    80.46s     Check for interrupting elements affecting "dash.settings" Button
+    t =    80.50s     Synthesize event
+    t =    80.80s     Wait for com.vhs.picgon to idle
+    t =    81.10s Checking existence of `"settings.reminder" Switch`
+    t =    81.43s Find the "settings.reminder" Switch
+    t =    81.74s Checking existence of `"settings.reminder" Switch`
+    t =    81.83s Find the "settings.reminder" Switch
+    t =    81.93s Checking existence of `"settings.reminder" Switch`
+    t =    82.00s Find the "settings.reminder" Switch
+    t =    82.12s Checking existence of `"settings.reminder" Switch`
+    t =    82.18s Find the "settings.reminder" Switch
+    t =    82.28s Waiting 5.0s for "settings.reminder" Switch to exist
+    t =    83.29s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.reminder" Switch`
+    t =    83.29s         Checking existence of `"settings.reminder" Switch`
+    t =    83.35s Find the "settings.reminder" Switch
+    t =    84.63s Added attachment named 'lon_sang_11_nhac_don_toi'
+    t =    84.63s Checking existence of `"settings.guide" Button`
+    t =    84.69s Swipe up Target Application 'com.vhs.picgon'
+    t =    84.69s     Wait for com.vhs.picgon to idle
+    t =    84.70s     Find the Target Application 'com.vhs.picgon'
+    t =    84.75s     Check for interrupting elements affecting "Picgon" Application
+    t =    84.81s     Synthesize event
+    t =    85.24s     Wait for com.vhs.picgon to idle
+    t =    86.20s Checking existence of `"settings.guide" Button`
+    t =    86.66s Find the "settings.guide" Button
+    t =    86.97s Checking existence of `"settings.guide" Button`
+    t =    87.24s Find the "settings.guide" Button
+    t =    87.35s Checking existence of `"settings.guide" Button`
+    t =    87.56s Find the "settings.guide" Button
+    t =    87.82s Waiting 5.0s for "settings.guide" Button to exist
+    t =    88.84s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.guide" Button`
+    t =    88.85s         Checking existence of `"settings.guide" Button`
+    t =    90.15s Added attachment named 'lon_sang_12_gioi_thieu_toi'
+    t =    90.15s Tap "settings.guide" Button
+    t =    90.15s     Wait for com.vhs.picgon to idle
+    t =    90.16s     Find the "settings.guide" Button
+    t =    90.26s     Check for interrupting elements affecting "settings.guide" Button
+    t =    90.38s     Synthesize event
+    t =    90.69s     Wait for com.vhs.picgon to idle
+    t =    90.78s Waiting 10.0s for "guide.skip" Button to exist
+    t =    91.82s     Checking `Expect predicate `existsNoRetry == 1` for object "guide.skip" Button`
+    t =    91.82s         Checking existence of `"guide.skip" Button`
+    t =    93.11s Added attachment named 'lon_sang_13_huong_dan_toi'
+    t =    93.11s Tap "guide.skip" Button
+    t =    93.11s     Wait for com.vhs.picgon to idle
+    t =    93.12s     Find the "guide.skip" Button
+    t =    93.20s     Check for interrupting elements affecting "guide.skip" Button
+    t =    93.30s     Synthesize event
+    t =    93.60s     Wait for com.vhs.picgon to idle
+    t =    93.99s Terminate com.vhs.picgon:49934
+    t =    95.00s Setting appearance mode to Light
+    t =    95.16s     Wait for com.apple.springboard to idle
+    t =    95.22s Tear Down
+Test Case '-[PhotoCleanerUITests.SmokeUITests testDeleteShowsSuccess]' passed (96.369 seconds).
+Test Suite 'SmokeUITests' passed at 2026-12-27 04:29:41.548.
+	 Executed 1 test, with 0 failures (0 unexpected) in 96.369 (96.374) seconds
+Test Suite 'PhotoCleanerUITests.xctest' passed at 2026-12-27 04:29:41.549.
+	 Executed 1 test, with 0 failures (0 unexpected) in 96.369 (96.377) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 04:29:41.551.
+	 Executed 1 test, with 0 failures (0 unexpected) in 96.369 (96.379) seconds
+2026-12-27 04:29:42.683 xcodebuild[46492:136198] [MT] IDETestOperationsObserverDebug: 119.068 elapsed -- Testing started completed.
+2026-12-27 04:29:42.685 xcodebuild[46492:136198] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 04:29:42.685 xcodebuild[46492:136198] [MT] IDETestOperationsObserverDebug: 119.068 sec, +119.068 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ios-photo-cleaner/ios-photo-cleaner/DerivedData/Logs/Test/Test-PhotoCleaner-2026.12.27_04-27-43-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

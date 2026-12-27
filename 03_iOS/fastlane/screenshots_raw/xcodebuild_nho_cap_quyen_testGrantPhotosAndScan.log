@@ -1,0 +1,204 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project PhotoCleaner.xcodeproj -scheme PhotoCleaner -destination id=1695587A-97FB-49E5-9D0C-418C94C3E7F9 -derivedDataPath ../DerivedData "-only-testing:PhotoCleanerUITests/SmokeUITests/testGrantPhotosAndScan" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  PhotoCleanerCore: /Users/runner/work/ios-photo-cleaner/ios-photo-cleaner/03_iOS/Packages/PhotoCleanerCore
+  GRDB: https://github.com/groue/GRDB.swift @ 6.29.3
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:1695587A-97FB-49E5-9D0C-418C94C3E7F9, OS:26.2, name:shots-nho }
+{ platform:iOS Simulator, arch:x86_64, id:1695587A-97FB-49E5-9D0C-418C94C3E7F9, OS:26.2, name:shots-nho }
+2026-12-27 04:06:30.958612+0000 PhotoCleanerUITests-Runner[9503:34430] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-27 04:06:30.977951+0000 PhotoCleanerUITests-Runner[9503:34430] [Default] Running tests...
+2026-12-27 04:06:31.042657+0000 PhotoCleanerUITests-Runner[9503:34982] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-27 04:06:31.085618+0000 PhotoCleanerUITests-Runner[9503:34982] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2026-12-27 04:06:40.071.
+Test Suite 'PhotoCleanerUITests.xctest' started at 2026-12-27 04:06:40.072.
+Test Suite 'SmokeUITests' started at 2026-12-27 04:06:40.072.
+Test Case '-[PhotoCleanerUITests.SmokeUITests testGrantPhotosAndScan]' started.
+    t =     0.00s Start Test at 2026-12-27 04:06:40.072
+    t =     0.88s Set Up
+    t =     0.90s Open com.vhs.picgon
+    t =     0.90s     Launch com.vhs.picgon
+    t =    10.17s         Setting up automation session
+    t =    12.88s         Wait for com.vhs.picgon to idle
+    t =    15.18s Added attachment named '01_man_chao'
+    t =    15.23s Waiting 5.0s for "Continue" Button to exist
+    t =    16.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    16.31s         Checking existence of `"Continue" Button`
+    t =    16.97s Tap "Continue" Button
+    t =    16.97s     Wait for com.vhs.picgon to idle
+    t =    17.11s     Find the "Continue" Button
+    t =    17.94s     Check for interrupting elements affecting "Continue" Button
+    t =    18.55s     Synthesize event
+    t =    19.02s     Wait for com.vhs.picgon to idle
+    t =    19.11s Waiting 5.0s for "Continue" Button to exist
+    t =    20.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    20.16s         Checking existence of `"Continue" Button`
+    t =    20.19s Tap "Continue" Button
+    t =    20.19s     Wait for com.vhs.picgon to idle
+    t =    20.20s     Find the "Continue" Button
+    t =    20.22s     Check for interrupting elements affecting "Continue" Button
+    t =    20.28s     Synthesize event
+    t =    20.61s     Wait for com.vhs.picgon to idle
+    t =    20.71s Waiting 5.0s for "Continue" Button to exist
+    t =    21.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    21.75s         Checking existence of `"Continue" Button`
+    t =    21.78s         Capturing element debug description
+    t =    22.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    22.72s         Checking existence of `"Continue" Button`
+    t =    22.77s         Capturing element debug description
+    t =    23.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    23.72s         Checking existence of `"Continue" Button`
+    t =    23.74s         Capturing element debug description
+    t =    24.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    24.75s         Checking existence of `"Continue" Button`
+    t =    24.77s         Capturing element debug description
+    t =    25.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    25.72s         Checking existence of `"Continue" Button`
+    t =    25.74s         Capturing element debug description
+    t =    25.74s     Checking existence of `"Continue" Button`
+    t =    25.75s Collecting debug information to assist test failure triage
+    t =    25.76s     Requesting snapshot of accessibility hierarchy for app with pid 10353
+    t =    25.80s Waiting 10.0s for "Allow photo access" Button to exist
+    t =    26.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow photo access" Button`
+    t =    26.84s         Checking existence of `"Allow photo access" Button`
+    t =    26.87s Tap "Allow photo access" Button
+    t =    26.87s     Wait for com.vhs.picgon to idle
+    t =    26.87s     Find the "Allow photo access" Button
+    t =    26.91s     Check for interrupting elements affecting "Allow photo access" Button
+    t =    26.99s     Synthesize event
+    t =    27.30s     Wait for com.vhs.picgon to idle
+    t =    27.32s Checking existence of `"Allow Full Access" Button`
+    t =    27.79s Checking existence of `"Allow Access to All Photos" Button`
+    t =    27.84s Checking existence of `"Allow All Photos" Button`
+    t =    27.89s Checking existence of `"Allow" Button`
+    t =    27.94s Checking existence of `"OK" Button`
+    t =    27.98s Checking existence of `"Allow Full Access" Button`
+    t =    28.01s Checking existence of `"Allow Access to All Photos" Button`
+    t =    28.03s Checking existence of `"Allow All Photos" Button`
+    t =    28.05s Checking existence of `"Allow" Button`
+    t =    28.07s Checking existence of `"OK" Button`
+    t =    28.60s Checking existence of `"Allow Full Access" Button`
+    t =    28.63s Checking existence of `"Allow Access to All Photos" Button`
+    t =    28.67s Checking existence of `"Allow All Photos" Button`
+    t =    28.69s Checking existence of `"Allow" Button`
+    t =    28.72s Checking existence of `"OK" Button`
+    t =    28.75s Checking existence of `"Allow Full Access" Button`
+    t =    28.79s Checking existence of `"Allow Access to All Photos" Button`
+    t =    28.80s Checking existence of `"Allow All Photos" Button`
+    t =    28.87s Checking existence of `"Allow" Button`
+    t =    28.89s Checking existence of `"OK" Button`
+    t =    29.42s Checking existence of `"Allow Full Access" Button`
+    t =    29.45s Checking existence of `"Allow Access to All Photos" Button`
+    t =    29.48s Checking existence of `"Allow All Photos" Button`
+    t =    29.53s Checking existence of `"Allow" Button`
+    t =    29.57s Checking existence of `"OK" Button`
+    t =    29.59s Checking existence of `"Allow Full Access" Button`
+    t =    29.65s Checking existence of `"Allow Access to All Photos" Button`
+    t =    29.68s Checking existence of `"Allow All Photos" Button`
+    t =    29.71s Checking existence of `"Allow" Button`
+    t =    29.73s Checking existence of `"OK" Button`
+    t =    30.27s Checking existence of `"Allow Full Access" Button`
+    t =    30.32s Checking existence of `"Allow Access to All Photos" Button`
+    t =    30.37s Checking existence of `"Allow All Photos" Button`
+    t =    30.43s Checking existence of `"Allow" Button`
+    t =    30.46s Checking existence of `"OK" Button`
+    t =    30.51s Checking existence of `"Allow Full Access" Button`
+    t =    30.93s Checking existence of `"Allow Access to All Photos" Button`
+    t =    30.97s Checking existence of `"Allow All Photos" Button`
+    t =    31.10s Checking existence of `"Allow" Button`
+    t =    31.13s Checking existence of `"OK" Button`
+    t =    31.66s Checking existence of `"Allow Full Access" Button`
+    t =    31.71s Checking existence of `"Allow Access to All Photos" Button`
+    t =    31.75s Checking existence of `"Allow All Photos" Button`
+    t =    31.78s Checking existence of `"Allow" Button`
+    t =    31.82s Checking existence of `"OK" Button`
+    t =    31.85s Checking existence of `"Allow Full Access" Button`
+    t =    31.88s Checking existence of `"Allow Access to All Photos" Button`
+    t =    31.91s Checking existence of `"Allow All Photos" Button`
+    t =    31.96s Checking existence of `"Allow" Button`
+    t =    31.99s Checking existence of `"OK" Button`
+    t =    32.54s Checking existence of `"Allow Full Access" Button`
+    t =    32.69s Find the "Allow Full Access" Button
+    t =    32.86s Find the "Allow Full Access" Button
+2026-12-27 04:07:12.976371+0000 PhotoCleanerUITests-Runner[9503:34430] SMOKE_UI bam nut he thong: Allow Full Access
+    t =    32.96s Tap "Allow Full Access" Button
+    t =    32.96s     Wait for com.apple.springboard to idle
+    t =    33.08s     Find the "Allow Full Access" Button
+    t =    33.18s     Check for interrupting elements affecting "Allow Full Access" Button
+    t =    33.51s     Synthesize event
+    t =    33.83s     Wait for com.apple.springboard to idle
+    t =    34.17s Checking existence of `"Allow Full Access" Button`
+    t =    34.22s Checking existence of `"Allow Access to All Photos" Button`
+    t =    34.24s Checking existence of `"Allow All Photos" Button`
+    t =    34.28s Checking existence of `"Allow" Button`
+    t =    34.31s Checking existence of `"OK" Button`
+    t =    34.35s Checking existence of `"Allow Full Access" Button`
+    t =    35.46s Checking existence of `"Allow Access to All Photos" Button`
+    t =    37.04s Checking existence of `"Allow All Photos" Button`
+    t =    40.11s Checking existence of `"Allow" Button`
+    t =    42.62s Checking existence of `"OK" Button`
+    t =    44.05s Get all elements bound by index for: Descendants matching type Alert
+2026-12-27 04:07:24.232231+0000 PhotoCleanerUITests-Runner[9503:34430] SMOKE_UI so lan bam hop thoai he thong: 1
+    t =    44.25s Waiting 10.0s for "guide.skip" Button to exist
+    t =    45.38s     Checking `Expect predicate `existsNoRetry == 1` for object "guide.skip" Button`
+    t =    45.38s         Checking existence of `"guide.skip" Button`
+    t =    46.87s Added attachment named '02_huong_dan'
+    t =    46.87s Tap "guide.skip" Button
+    t =    46.87s     Wait for com.vhs.picgon to idle
+    t =    47.04s     Find the "guide.skip" Button
+    t =    47.91s     Check for interrupting elements affecting "guide.skip" Button
+    t =    48.03s     Synthesize event
+    t =    48.46s     Wait for com.vhs.picgon to idle
+    t =    48.95s Added attachment named '02_sau_cap_quyen'
+    t =    59.07s Added attachment named '03_sau_10s'
+    t =    79.11s Checking existence of `"Grouping results…" StaticText`
+    t =    79.48s Get number of matches for: Descendants matching type ActivityIndicator
+2026-12-27 04:07:59.585958+0000 PhotoCleanerUITests-Runner[9503:34430] SMOKE_UI het dang xu ly sau 30s
+    t =    82.63s Added attachment named '05_cuoi'
+2026-12-27 04:08:02.703594+0000 PhotoCleanerUITests-Runner[9503:34430] SMOKE_UI thoi_gian_cho=33s
+    t =    82.63s Requesting snapshot of accessibility hierarchy for app with pid 10353
+    t =    82.91s Requesting snapshot of accessibility hierarchy for app with pid 10353
+2026-12-27 04:08:03.369516+0000 PhotoCleanerUITests-Runner[9503:34430] SMOKE_UI cay giao dien cuoi:
+Attributes: Application, 0x101569cc0, pid: 10353, label: 'Picgon'
+Element subtree:
+ →Application, 0x101569cc0, pid: 10353, label: 'Picgon'
+    Window (Main), 0x10154f520, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101572770, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x10156ebe0, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x10156ef50, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x10156d6b0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101569590, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x10156a000, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x10156d360, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x1015723f0, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x101570490, {{0.0, 0.0}, {375.0, 667.0}}
+                        ScrollView, 0x101570810, {{0.0, 0.0}, {375.0, 667.0}}
+                          Other, 0x101570b80, {{0.0, 20.0}, {375.0, 1092.5}}
+                            StaticText, 0x10156d000, {{80.0, 47.8}, {5
+    t =    83.31s Checking existence of `"Allow photo access" Button`
+    t =    83.68s Tear Down
+Test Case '-[PhotoCleanerUITests.SmokeUITests testGrantPhotosAndScan]' passed (84.097 seconds).
+Test Suite 'SmokeUITests' passed at 2026-12-27 04:08:04.170.
+	 Executed 1 test, with 0 failures (0 unexpected) in 84.097 (84.098) seconds
+Test Suite 'PhotoCleanerUITests.xctest' passed at 2026-12-27 04:08:04.171.
+	 Executed 1 test, with 0 failures (0 unexpected) in 84.097 (84.100) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 04:08:04.172.
+	 Executed 1 test, with 0 failures (0 unexpected) in 84.097 (84.101) seconds
+2026-12-27 04:08:06.233 xcodebuild[7244:27603] [MT] IDETestOperationsObserverDebug: 132.061 elapsed -- Testing started completed.
+2026-12-27 04:08:06.233 xcodebuild[7244:27603] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 04:08:06.233 xcodebuild[7244:27603] [MT] IDETestOperationsObserverDebug: 132.061 sec, +132.061 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ios-photo-cleaner/ios-photo-cleaner/DerivedData/Logs/Test/Test-PhotoCleaner-2026.12.27_04-05-53-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

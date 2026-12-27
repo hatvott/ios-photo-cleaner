@@ -9,6 +9,7 @@ enum AppRoute: Hashable {
     case history
     case settings
     case compress
+    case documents
 }
 
 /// Màn chính (đồng bộ bản Android): thẻ gradient có linh vật, vòng dung lượng và nút quét; nút xem trước khi xóa;
@@ -66,6 +67,7 @@ struct DashboardView: View {
                 case .history: PremiumGate { HistoryView() }
                 case .settings: SettingsView()
                 case .compress: CompressionView()
+                case .documents: DocumentGroupsView()
                 }
             }
         }
@@ -171,6 +173,11 @@ struct DashboardView: View {
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
             .accessibilityIdentifier("dash.compress")
+            NavigationLink(value: AppRoute.documents) {
+                Label("Documents & chat photos", systemImage: "doc.text.image")
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .accessibilityIdentifier("dash.documents")
             Text("Photos in the gray zone, favorites and cropped or rotated copies are never selected for you.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)

@@ -1,0 +1,97 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project PhotoCleaner.xcodeproj -scheme PhotoCleaner -destination id=15974379-36DF-48E1-89D4-097976E48D6A -derivedDataPath ../DerivedData "-only-testing:PhotoCleanerUITests/SmokeUITests/testScreenshots" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  GRDB: https://github.com/groue/GRDB.swift @ 6.29.3
+  PhotoCleanerCore: /Users/runner/work/ios-photo-cleaner/ios-photo-cleaner/03_iOS/Packages/PhotoCleanerCore
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:15974379-36DF-48E1-89D4-097976E48D6A, OS:26.2, name:shots-lon }
+{ platform:iOS Simulator, arch:x86_64, id:15974379-36DF-48E1-89D4-097976E48D6A, OS:26.2, name:shots-lon }
+2026-12-27 04:23:00.372986+0000 PhotoCleanerUITests-Runner[37259:112266] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-27 04:23:00.387379+0000 PhotoCleanerUITests-Runner[37259:112266] [Default] Running tests...
+2026-12-27 04:23:00.470784+0000 PhotoCleanerUITests-Runner[37259:112694] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-27 04:23:00.512612+0000 PhotoCleanerUITests-Runner[37259:112699] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 04:23:04.909.
+Test Suite 'PhotoCleanerUITests.xctest' started at 2026-12-27 04:23:04.910.
+Test Suite 'SmokeUITests' started at 2026-12-27 04:23:04.910.
+Test Case '-[PhotoCleanerUITests.SmokeUITests testScreenshots]' started.
+    t =     0.00s Start Test at 2026-12-27 04:23:04.910
+    t =     0.20s Set Up
+    t =     0.22s Open com.vhs.picgon
+    t =     0.22s     Launch com.vhs.picgon
+    t =     7.07s         Setting up automation session
+    t =     8.58s         Wait for com.vhs.picgon to idle
+    t =    11.30s Waiting 240.0s for "dash.review" Button to exist
+    t =    12.33s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    12.33s         Checking existence of `"dash.review" Button`
+    t =    12.56s         Capturing element debug description
+    t =    13.37s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    13.37s         Checking existence of `"dash.review" Button`
+    t =    13.44s         Capturing element debug description
+    t =    14.38s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    14.38s         Checking existence of `"dash.review" Button`
+    t =    19.62s Get number of matches for: Descendants matching type ActivityIndicator
+    t =    20.06s Get number of matches for: Descendants matching type ProgressIndicator
+    t =    20.36s Added attachment named 'lon_sang_1_man_chinh'
+    t =    20.37s Swipe up Target Application 'com.vhs.picgon'
+    t =    20.38s     Wait for com.vhs.picgon to idle
+    t =    20.84s     Find the Target Application 'com.vhs.picgon'
+    t =    21.62s     Check for interrupting elements affecting "Picgon" Application
+    t =    21.83s     Synthesize event
+    t =    22.99s     Wait for com.vhs.picgon to idle
+    t =    25.83s Added attachment named 'lon_sang_2_man_chinh_cuon'
+    t =    25.84s Waiting 5.0s for "dash.category" Button to exist
+    t =    26.84s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.category" Button`
+    t =    26.84s         Checking existence of `"dash.category" Button`
+    t =    27.01s Tap "dash.category" Button
+    t =    27.01s     Wait for com.vhs.picgon to idle
+    t =    27.26s     Find the "dash.category" Button
+    t =    27.71s     Check for interrupting elements affecting "dash.category" Button
+    t =    28.18s     Synthesize event
+    t =    29.30s     Wait for com.vhs.picgon to idle
+    t =    33.35s Added attachment named 'lon_sang_3_danh_sach_nhom'
+    t =    33.35s Tap Button (First Match)
+    t =    33.35s     Wait for com.vhs.picgon to idle
+    t =    33.52s     Find the Button (First Match)
+    t =    34.14s     Check for interrupting elements affecting "BackButton" Button
+    t =    34.89s     Synthesize event
+    t =    35.88s     Wait for com.vhs.picgon to idle
+    t =    38.32s Swipe down Target Application 'com.vhs.picgon'
+    t =    38.32s     Wait for com.vhs.picgon to idle
+    t =    38.69s     Find the Target Application 'com.vhs.picgon'
+    t =    39.16s     Check for interrupting elements affecting "Picgon" Application
+    t =    39.91s     Synthesize event
+    t =    40.57s     Wait for com.vhs.picgon to idle
+    t =    43.17s Tap "dash.review" Button
+    t =    43.18s     Wait for com.vhs.picgon to idle
+    t =    43.39s     Find the "dash.review" Button
+    t =    43.69s     Check for interrupting elements affecting "dash.review" Button
+    t =    44.18s     Synthesize event
+    t =    45.24s     Wait for com.vhs.picgon to idle
+    t =    48.95s Added attachment named 'lon_sang_4_xem_truoc_xoa'
+    t =    48.95s Tear Down
+Test Case '-[PhotoCleanerUITests.SmokeUITests testScreenshots]' passed (49.332 seconds).
+Test Suite 'SmokeUITests' passed at 2026-12-27 04:23:54.243.
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.332 (49.333) seconds
+Test Suite 'PhotoCleanerUITests.xctest' passed at 2026-12-27 04:23:54.244.
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.332 (49.334) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 04:23:54.245.
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.332 (49.336) seconds
+2026-12-27 04:23:56.347 xcodebuild[36009:109043] [MT] IDETestOperationsObserverDebug: 81.592 elapsed -- Testing started completed.
+2026-12-27 04:23:56.355 xcodebuild[36009:109043] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 04:23:56.355 xcodebuild[36009:109043] [MT] IDETestOperationsObserverDebug: 81.592 sec, +81.592 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ios-photo-cleaner/ios-photo-cleaner/DerivedData/Logs/Test/Test-PhotoCleaner-2026.12.27_04-22-34-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

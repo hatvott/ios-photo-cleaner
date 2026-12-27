@@ -1,0 +1,151 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project PhotoCleaner.xcodeproj -scheme PhotoCleaner -destination id=15974379-36DF-48E1-89D4-097976E48D6A -derivedDataPath ../DerivedData "-only-testing:PhotoCleanerUITests/SmokeUITests/testSwipeAndVideo" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  PhotoCleanerCore: /Users/runner/work/ios-photo-cleaner/ios-photo-cleaner/03_iOS/Packages/PhotoCleanerCore
+  GRDB: https://github.com/groue/GRDB.swift @ 6.29.3
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:15974379-36DF-48E1-89D4-097976E48D6A, OS:26.2, name:shots-lon }
+{ platform:iOS Simulator, arch:x86_64, id:15974379-36DF-48E1-89D4-097976E48D6A, OS:26.2, name:shots-lon }
+2026-12-27 04:26:14.277951+0000 PhotoCleanerUITests-Runner[44508:130758] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-27 04:26:14.298604+0000 PhotoCleanerUITests-Runner[44508:130758] [Default] Running tests...
+2026-12-27 04:26:14.422614+0000 PhotoCleanerUITests-Runner[44508:130951] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 04:26:18.530.
+Test Suite 'PhotoCleanerUITests.xctest' started at 2026-12-27 04:26:18.531.
+Test Suite 'SmokeUITests' started at 2026-12-27 04:26:18.531.
+Test Case '-[PhotoCleanerUITests.SmokeUITests testSwipeAndVideo]' started.
+    t =     0.00s Start Test at 2026-12-27 04:26:18.531
+2026-12-27 04:26:18.539296+0000 PhotoCleanerUITests-Runner[44508:130953] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =     0.25s Set Up
+    t =     0.26s Open com.vhs.picgon
+    t =     0.26s     Launch com.vhs.picgon
+    t =     8.59s         Setting up automation session
+    t =     8.68s         Wait for com.vhs.picgon to idle
+    t =    11.40s Waiting 240.0s for "dash.review" Button to exist
+    t =    12.46s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    12.46s         Checking existence of `"dash.review" Button`
+    t =    12.71s         Capturing element debug description
+    t =    13.46s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    13.46s         Checking existence of `"dash.review" Button`
+    t =    13.59s         Capturing element debug description
+    t =    14.42s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    14.42s         Checking existence of `"dash.review" Button`
+    t =    14.74s         Capturing element debug description
+    t =    15.49s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.review" Button`
+    t =    15.49s         Checking existence of `"dash.review" Button`
+    t =    20.86s Get number of matches for: Descendants matching type ActivityIndicator
+    t =    21.14s Get number of matches for: Descendants matching type ProgressIndicator
+    t =    21.36s Waiting 5.0s for "dash.category" Button to exist
+    t =    22.38s     Checking `Expect predicate `existsNoRetry == 1` for object "dash.category" Button`
+    t =    22.38s         Checking existence of `"dash.category" Button`
+    t =    22.83s Tap "dash.category" Button
+    t =    22.83s     Wait for com.vhs.picgon to idle
+    t =    22.93s     Find the "dash.category" Button
+    t =    23.39s     Check for interrupting elements affecting "dash.category" Button
+    t =    24.04s     Synthesize event
+    t =    25.00s     Wait for com.vhs.picgon to idle
+    t =    25.74s Waiting 10.0s for "category.swipe" Button to exist
+    t =    27.05s     Checking `Expect predicate `existsNoRetry == 1` for object "category.swipe" Button`
+    t =    27.05s         Checking existence of `"category.swipe" Button`
+    t =    27.65s Tap "category.swipe" Button
+    t =    27.65s     Wait for com.vhs.picgon to idle
+    t =    27.79s     Find the "category.swipe" Button
+    t =    28.32s     Check for interrupting elements affecting "category.swipe" Button
+    t =    28.67s     Synthesize event
+    t =    29.46s     Wait for com.vhs.picgon to idle
+    t =    29.53s Waiting 10.0s for "swipe.delete" Button to exist
+    t =    30.60s     Checking `Expect predicate `existsNoRetry == 1` for object "swipe.delete" Button`
+    t =    30.60s         Checking existence of `"swipe.delete" Button`
+    t =    31.01s Tap "swipe.delete" Button
+    t =    31.01s     Wait for com.vhs.picgon to idle
+    t =    31.21s     Find the "swipe.delete" Button
+    t =    31.87s     Check for interrupting elements affecting "swipe.delete" Button
+    t =    32.24s     Synthesize event
+    t =    33.33s     Wait for com.vhs.picgon to idle
+    t =    36.77s Added attachment named 'lon_sang_7_che_do_vuot'
+    t =    36.78s Tap "swipe.undo" Button
+    t =    36.78s     Wait for com.vhs.picgon to idle
+    t =    37.06s     Find the "swipe.undo" Button
+    t =    37.56s     Check for interrupting elements affecting "swipe.undo" Button
+    t =    37.87s     Synthesize event
+    t =    38.60s     Wait for com.vhs.picgon to idle
+    t =    39.87s Find the "swipe.undo" Button
+    t =    39.94s Tap Button (First Match)
+    t =    39.94s     Wait for com.vhs.picgon to idle
+    t =    40.31s     Find the Button (First Match)
+    t =    41.19s     Check for interrupting elements affecting "BackButton" Button
+    t =    41.74s     Synthesize event
+    t =    42.85s     Wait for com.vhs.picgon to idle
+    t =    44.32s Tap Button (First Match)
+    t =    44.32s     Wait for com.vhs.picgon to idle
+    t =    44.41s     Find the Button (First Match)
+    t =    45.19s     Check for interrupting elements affecting "BackButton" Button
+    t =    45.49s     Synthesize event
+    t =    46.24s     Wait for com.vhs.picgon to idle
+    t =    48.67s Checking existence of `"dash.category" Button`
+    t =    49.00s Find the "dash.category" Button
+    t =    49.59s Swipe up Target Application 'com.vhs.picgon'
+    t =    49.59s     Wait for com.vhs.picgon to idle
+    t =    49.75s     Find the Target Application 'com.vhs.picgon'
+    t =    50.49s     Check for interrupting elements affecting "Picgon" Application
+    t =    50.92s     Synthesize event
+    t =    51.81s     Wait for com.vhs.picgon to idle
+    t =    52.41s Checking existence of `"dash.category" Button`
+    t =    52.93s Find the "dash.category" Button
+    t =    54.27s Checking existence of `"dash.category" Button`
+    t =    55.05s Find the "dash.category" Button
+    t =    56.18s Checking existence of `"dash.category" Button`
+    t =    56.52s Find the "dash.category" Button
+    t =    57.83s Checking existence of `"dash.category" Button`
+    t =    57.96s Tap "dash.category" Button
+    t =    57.96s     Wait for com.vhs.picgon to idle
+    t =    58.13s     Find the "dash.category" Button
+    t =    58.41s     Check for interrupting elements affecting "dash.category" Button
+    t =    58.93s     Synthesize event
+    t =    59.83s     Wait for com.vhs.picgon to idle
+    t =    60.32s Waiting 10.0s for "cell.play" Button to exist
+    t =    61.37s     Checking `Expect predicate `existsNoRetry == 1` for object "cell.play" Button`
+    t =    61.37s         Checking existence of `"cell.play" Button`
+    t =    62.07s Added attachment named 'lon_sang_8_danh_sach_video'
+    t =    62.08s Tap "cell.play" Button
+    t =    62.08s     Wait for com.vhs.picgon to idle
+    t =    62.42s     Find the "cell.play" Button
+    t =    62.97s     Check for interrupting elements affecting "cell.play" Button
+    t =    63.25s     Synthesize event
+    t =    64.22s     Wait for com.vhs.picgon to idle
+    t =    65.03s Waiting 15.0s for "video.player" Any to exist
+    t =    66.17s     Checking `Expect predicate `existsNoRetry == 1` for object "video.player" Any`
+    t =    66.18s         Checking existence of `"video.player" Any`
+    t =    69.14s Added attachment named 'lon_sang_9_phat_video'
+    t =    69.15s Tap "video.close" Button
+    t =    69.15s     Wait for com.vhs.picgon to idle
+    t =    69.15s     Find the "video.close" Button
+    t =    69.23s     Check for interrupting elements affecting "video.close" Button
+    t =    69.29s     Synthesize event
+    t =    69.63s     Wait for com.vhs.picgon to idle
+    t =    70.03s Tear Down
+Test Case '-[PhotoCleanerUITests.SmokeUITests testSwipeAndVideo]' passed (70.559 seconds).
+Test Suite 'SmokeUITests' passed at 2026-12-27 04:27:29.091.
+	 Executed 1 test, with 0 failures (0 unexpected) in 70.559 (70.560) seconds
+Test Suite 'PhotoCleanerUITests.xctest' passed at 2026-12-27 04:27:29.092.
+	 Executed 1 test, with 0 failures (0 unexpected) in 70.559 (70.562) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 04:27:29.093.
+	 Executed 1 test, with 0 failures (0 unexpected) in 70.559 (70.563) seconds
+2026-12-27 04:27:30.137 xcodebuild[43360:128028] [MT] IDETestOperationsObserverDebug: 90.409 elapsed -- Testing started completed.
+2026-12-27 04:27:30.142 xcodebuild[43360:128028] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 04:27:30.142 xcodebuild[43360:128028] [MT] IDETestOperationsObserverDebug: 90.409 sec, +90.409 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ios-photo-cleaner/ios-photo-cleaner/DerivedData/Logs/Test/Test-PhotoCleaner-2026.12.27_04-25-59-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
