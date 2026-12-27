@@ -3207,6 +3207,237 @@
           }
         }
       }
+    },
+    "No large videos to compress.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có video lớn nào cần nén."
+          }
+        }
+      }
+    },
+    "About %@ can be freed. Estimates are approximate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thể giải phóng khoảng %@. Số ước tính chỉ mang tính tương đối."
+          }
+        }
+      }
+    },
+    "%@ → about %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → khoảng %@"
+          }
+        }
+      }
+    },
+    "Compress": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nén"
+          }
+        }
+      }
+    },
+    "Delete the original?": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa video gốc?"
+          }
+        }
+      }
+    },
+    "Delete original, free %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa bản gốc, giải phóng %@"
+          }
+        }
+      }
+    },
+    "Keep both": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ cả hai"
+          }
+        }
+      }
+    },
+    "The compressed copy is saved. The original goes to Recently Deleted and can be restored for 30 days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản nén đã được lưu. Bản gốc chuyển vào \"Đã xóa gần đây\" và khôi phục được trong 30 ngày."
+          }
+        }
+      }
+    },
+    "This video is not downloaded to this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video này chưa được tải về iPhone."
+          }
+        }
+      }
+    },
+    "Compression failed. Your original video was not changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nén thất bại. Video gốc không bị thay đổi."
+          }
+        }
+      }
+    },
+    "The compressed video did not pass the check, so it was discarded. Your original is unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản nén không đạt kiểm tra nên đã bị loại. Video gốc vẫn nguyên vẹn."
+          }
+        }
+      }
+    },
+    "Could not save the compressed video.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lưu được video đã nén."
+          }
+        }
+      }
+    },
+    "Compression was cancelled. Your original video was not changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã hủy nén. Video gốc không bị thay đổi."
+          }
+        }
+      }
+    },
+    "Documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài liệu"
+          }
+        }
+      }
+    },
+    "Receipts": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hóa đơn"
+          }
+        }
+      }
+    },
+    "Chat photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chat"
+          }
+        }
+      }
+    },
+    "Suggestions only. Nothing is deleted until you confirm. Photos are analyzed on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ là gợi ý. Không có gì bị xóa khi bạn chưa xác nhận. Ảnh được phân tích ngay trên iPhone."
+          }
+        }
+      }
+    },
+    "Find documents and chat photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm tài liệu và ảnh chat"
+          }
+        }
+      }
+    },
+    "Nothing found.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy gì."
+          }
+        }
+      }
+    },
+    "Delete %lld selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa %lld ảnh đã chọn"
+          }
+        }
+      }
+    },
+    "Documents & chat": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài liệu & chat"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

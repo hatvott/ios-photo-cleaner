@@ -265,9 +265,9 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Logic nén (CompressionPlanner: ngưỡng, ước tính, kiểm bản nén) + 6 test — 27/12/2026. Bằng chứng: CI run 52094729045 xanh, log CompressionPlannerTests passed
 - [x] Nén video phía app: CompressionService (HEVC 1080, kiểm bản nén, lưu giữ ngày/vị trí, hủy được), CompressionView (ước tính miễn phí, nén cần Premium, hộp thoại xóa gốc), lối vào ở Dashboard — 27/12/2026. Bằng chứng: CI run 52096940481 "TEST BUILD SUCCEEDED", test job xanh; chưa chạy trên iPhone
 - [ ] Nén ảnh lớn ≥8 MB (US-4, ImageIO HEIC) và nối xóa gốc vào thẻ "Đã xóa gần đây"
-- [ ] Thêm bản dịch vi cho chuỗi màn Nén vào Localizable.xcstrings
+- [x] Thêm bản dịch vi cho chuỗi màn Nén và màn Documents & chat vào Localizable.xcstrings — 27/12/2026, 21 khóa vi. Bằng chứng: json.load đọc lại file OK, git diff +232 dòng; chưa build CI
 - [ ] Đo nén thật trên iPhone: % tiết kiệm, giây/phút video (cần TestFlight)
 - [x] Phân nhóm tài liệu/hóa đơn/ảnh chat: DocumentClassifier + 7 test, DocumentScanService (Vision), màn Documents & chat (xem miễn phí, xóa theo nhóm cần Premium, qua hộp thoại hệ thống) — 27/12/2026. Bằng chứng: CI run 52099121852 xanh, DocumentClassifierTests passed, TEST BUILD SUCCEEDED; độ đúng chưa đo
-- [ ] Đo độ đúng phân nhóm trên 200 ảnh mẫu thật (mục tiêu ≥85%) và tốc độ quét; bản dịch vi cho màn Documents & chat
+- [ ] Đo độ đúng phân nhóm trên 200 ảnh mẫu thật (mục tiêu ≥85%) và tốc độ quét
 - [ ] Gating Premium, CI xanh, tải TestFlight (hỏi người dùng trước bước nộp)
 - [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
