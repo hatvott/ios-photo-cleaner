@@ -110,7 +110,9 @@ final class SmokeUITests: XCTestCase {
 
     private func launchVietnamese() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-smokeAutoScan", "-smokePremium", "-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN",
+        let lang = ProcessInfo.processInfo.environment["SHOT_LANG"] ?? "vi"
+        let locale = lang == "en" ? "en_US" : "vi_VN"
+        app.launchArguments = ["-smokeAutoScan", "-smokePremium", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale,
                                "-onboarding.introSeen", "YES", "-guide.seen", "YES"]
         app.launch()
         return app
@@ -207,7 +209,7 @@ final class SmokeUITests: XCTestCase {
         delete.tap()
 
         // Hộp xác nhận của app: "Xóa", hoặc khi vượt hạn mức ngày thì "Xóa N mục lớn nhất".
-        let confirm = app.buttons.matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", "Xóa", "lớn nhất")).firstMatch
+        let confirm = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@ OR label ENDSWITH %@ OR label ENDSWITH %@", "Xóa", "Delete", "lớn nhất", "largest")).firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 10), "Khong thay hop xac nhan")
         shot("\(prefix)_5_xac_nhan_xoa")
         confirm.tap()

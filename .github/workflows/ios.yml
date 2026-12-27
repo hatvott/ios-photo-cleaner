@@ -22,6 +22,10 @@ on:
         description: 'Chỉ build bản Release (không DEBUG, -O, chưa ký), kiểm không lọt mã DEBUG, test lõi bản release, xuất IPA'
         type: boolean
         default: false
+      shots_lang:
+        description: 'Ngôn ngữ chụp màn hình (vi hoặc en), dùng với shots'
+        type: string
+        default: 'vi'
       testflight:
         description: 'Chỉ ký + build Release + tải lên TestFlight (cần secrets ASC_*, APPLE_TEAM_ID)'
         type: boolean
@@ -274,6 +278,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../xcodebuild-build.log | tail -30
 
       - name: Chụp màn hình
+        env:
+          SHOT_LANG: ${{ inputs.shots_lang || 'vi' }}
         run: bash ci/shots.sh
 
       - name: Lưu ảnh và log

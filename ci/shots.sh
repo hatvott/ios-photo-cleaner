@@ -23,7 +23,7 @@ RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import sys,json;r=[x for x
 FAIL=0
 
 run_test() { # $1=udid $2=ten test $3=tien to anh
-  ( cd 03_iOS && TEST_RUNNER_SMOKE_OUT="$OUT" TEST_RUNNER_SHOT_PREFIX="$3" xcodebuild test-without-building \
+  ( cd 03_iOS && TEST_RUNNER_SMOKE_OUT="$OUT" TEST_RUNNER_SHOT_PREFIX="$3" TEST_RUNNER_SHOT_LANG="${SHOT_LANG:-vi}" xcodebuild test-without-building \
       -project PhotoCleaner.xcodeproj -scheme PhotoCleaner -destination "id=$1" -derivedDataPath ../DerivedData \
       -only-testing:"PhotoCleanerUITests/SmokeUITests/$2" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
   ) > "$OUT/xcodebuild_$3_$2.log" 2>&1
