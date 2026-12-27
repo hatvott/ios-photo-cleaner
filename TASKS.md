@@ -245,3 +245,10 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [ ] (T) Gắn IAP vào bản nộp, ảnh review IAP
 - [ ] (B) Bấm Submit for Review
 
+
+## Cập nhật 27/12/2026 (phát hành)
+- [x] Đẩy metadata en/vi, URL chính sách, danh mục, bản quyền và 5 ảnh store vi lên App Store Connect — 27/12/2026. Bằng chứng: CI run 52069799168 xanh, log "Successfully uploaded screenshots", precheck không lỗi
+- [x] Email hỗ trợ hatvott@gmail.com vào trang chính sách và StoreConfig.swift:43 — 27/12/2026. Bằng chứng: curl trang privacy-vi thấy email; push ci/macos 337280d
+- [ ] Thông tin liên hệ review (tên, họ, SĐT) rồi chuyển fastlane/review_information_cho về metadata/review_information (chờ: người dùng đưa tên + SĐT, hoặc tự điền trên App Store Connect)
+- [ ] Gắn IAP vào bản nộp, ảnh review IAP; chọn build 1.0.0 cho phiên bản
+- [ ] BRD tính năng Premium 1.1: (1) nén video/ảnh lớn, (5) nhóm tài liệu/hóa đơn/ảnh chat (đã chọn 27/12/2026; làm sau khi 1.0.0 nộp)
