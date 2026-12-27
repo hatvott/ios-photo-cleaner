@@ -44,4 +44,10 @@ final class CompressionPlannerTests: XCTestCase {
         XCTAssertFalse(CompressionPlanner.isValidOutput(originalDuration: 60, newDuration: 60, originalBytes: 100, newBytes: 100))
         XCTAssertFalse(CompressionPlanner.isValidOutput(originalDuration: 60, newDuration: 60, originalBytes: 100, newBytes: 0))
     }
+
+    func testPhotoOutputValid() {
+        XCTAssertTrue(CompressionPlanner.isValidPhotoOutput(originalBytes: 100, newBytes: 60))
+        XCTAssertFalse(CompressionPlanner.isValidPhotoOutput(originalBytes: 100, newBytes: 100))
+        XCTAssertFalse(CompressionPlanner.isValidPhotoOutput(originalBytes: 100, newBytes: 0))
+    }
 }

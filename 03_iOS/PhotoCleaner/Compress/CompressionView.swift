@@ -3,11 +3,13 @@ import Photos
 import PhotoCleanerCore
 
 /// Màn Nén video (BRD-1, US-1..3). Xem ước tính miễn phí; nén và xóa gốc là Premium.
-/// TODO(Mac/CI): chưa build; thêm bản dịch vi vào Localizable.xcstrings; nén ảnh lớn (US-4) làm sau.
+/// TODO(Mac/CI): chưa build; thêm bản dịch vi vào Localizable.xcstrings.
 struct CompressionView: View {
     @EnvironmentObject private var model: AppViewModel
     @EnvironmentObject private var store: StoreService
     @State private var items: [VideoCandidate] = []
+    @State private var photos: [PhotoCandidate] = []
+    @State private var photoService = PhotoCompressionService()
     @State private var loading = true
     @State private var showPaywall = false
     @State private var working: String?
@@ -55,6 +57,21 @@ struct CompressionView: View {
                     }
                 }
             }
+            if !photos.isEmpty {
+                Section("Large photos") {
+                    ForEach(photos) { ph in
+                        HStack(spacing: 12) {
+                            AssetThumbnailView(id: ph.id, library: model.library).frame(width: 56, height: 56).cornerRadius(8)
+                            Text("\(Fmt.bytes(ph.bytes)) → about \(Fmt.bytes(CompressionPlanner.estimate(.init(id: ph.id, kind: .photo, byteSize: ph.bytes, isLocal: true)).estimatedBytes))")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Compress") { startPhoto(ph) }
+                                .buttonStyle(.bordered)
+                                .disabled(working != nil)
+                        }
+                    }
+                }
+            }
         }
         .navigationTitle("Compress")
         .task { await load() }
@@ -75,6 +92,7 @@ struct CompressionView: View {
         service = svc
         items = await svc.loadCandidates()
         loading = false
+        photos = await photoService.loadCandidates()
     }
 
     private func start(_ v: VideoCandidate) {
@@ -92,6 +110,15 @@ struct CompressionView: View {
         }
     }
 
+    private func startPhoto(_ p: PhotoCandidate) {
+        guard store.isUnlocked else { showPaywall = true; return }
+        working = p.id
+        Task {
+            do { pending = try await photoService.compress(p) } catch { errorText = error.localizedDescription }
+            working = nil
+        }
+    }
+
     private func deleteOriginal() {
         guard let r = pending else { return }
         pending = nil
@@ -100,6 +127,7 @@ struct CompressionView: View {
                 // nil = người dùng hủy ở hộp thoại hệ thống; chỉ bỏ khỏi danh sách khi đã xóa thật.
                 if let deleted = try await model.library.deleteAssets(localIdentifiers: [r.originalId]), deleted.contains(r.originalId) {
                     items.removeAll { $0.id == r.originalId }
+                    photos.removeAll { $0.id == r.originalId }
                 }
             } catch { errorText = error.localizedDescription }
         }

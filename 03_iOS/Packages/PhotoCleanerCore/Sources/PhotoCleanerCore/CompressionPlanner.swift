@@ -66,4 +66,9 @@ public enum CompressionPlanner {
     public static func isValidOutput(originalDuration: Double, newDuration: Double, originalBytes: Int64, newBytes: Int64) -> Bool {
         newBytes > 0 && newBytes < originalBytes && abs(originalDuration - newDuration) <= 0.5
     }
+
+    /// Bản nén ảnh dùng được: có dữ liệu và nhỏ hơn gốc (US-4).
+    public static func isValidPhotoOutput(originalBytes: Int64, newBytes: Int64) -> Bool {
+        newBytes > 0 && newBytes < originalBytes
+    }
 }

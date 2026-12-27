@@ -3438,6 +3438,17 @@
           }
         }
       }
+    },
+    "Large photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh dung lượng lớn"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
