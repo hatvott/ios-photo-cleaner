@@ -15,3 +15,5 @@
 11/12/2026 — Duyệt phương án sửa lag/quét chậm (tiến độ, nạp trước, ảnh iCloud, build tối ưu, số đo) — app lag và quét chậm trên iPhone thật — Telegram ([[PA_20261211_2337]])
 - 12/12/2026 — Chuyển repo hatvott/ios-photo-cleaner sang công khai (người dùng tự chuyển) — để GitHub Actions chạy lại miễn phí — Telegram
 12/12/2026 — Đổi mô hình: xóa cơ bản miễn phí, xin 5 sao sau lần xóa 1, ủng hộ cà phê sau lần xóa 2 (hỏi một lần), Premium 20$ trọn đời — người dùng muốn thế và đã duyệt — PA_20261212_1941
+27/12/2026 — Duyệt BRD-1 Premium 1.1: nén Cân bằng, thay gốc sau xác nhận, ước tính miễn phí/thực hiện Premium — theo gợi ý mục 8 — người dùng duyệt qua Telegram (PA_20261227_1640)
+27/12/2026 — Duyệt gói 2/2 Premium 1.1 (prototype, ADR-001, kế hoạch) — triển khai thẳng — người dùng duyệt qua Telegram (PA_20261227_1723)

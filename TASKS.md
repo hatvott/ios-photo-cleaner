@@ -251,4 +251,19 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Email hỗ trợ hatvott@gmail.com vào trang chính sách và StoreConfig.swift:43 — 27/12/2026. Bằng chứng: curl trang privacy-vi thấy email; push ci/macos 337280d
 - [x] Thông tin liên hệ review (Harry Tran, +84984444728, hatvott@gmail.com) đã đẩy lên App Store Connect — 27/12/2026. Bằng chứng: CI metadata run 52075986734 success, log "Uploading app review information", precheck không lỗi; commit "metadata: thông tin liên hệ review" trên ci/macos
 - [ ] Gắn IAP vào bản nộp, ảnh review IAP; chọn build 1.0.0 cho phiên bản
-- [ ] BRD tính năng Premium 1.1: (1) nén video/ảnh lớn, (5) nhóm tài liệu/hóa đơn/ảnh chat (đã chọn 27/12/2026; làm sau khi 1.0.0 nộp)
+- [x] BRD Premium 1.1 viết xong — 27/12/2026, docs/yeu_cau/BRD-1-Premium-1.1.md. Bằng chứng: đã ghi file, đủ 9 mục
+- [x] BRD-1 Premium 1.1 duyệt — 27/12/2026 (gợi ý mục 8 được chấp nhận). Bằng chứng: BRD-1 trạng thái Đã duyệt
+
+## Kế hoạch: Premium 1.1 nén + nhóm tài liệu (duyệt 27/12/2026)
+### Mục tiêu: Duyệt lần 2 (prototype + ADR + kế hoạch) — đạt khi: người dùng duyệt gói 2/2
+- [x] Prototype 3 màn Nén, Xác nhận, Tài liệu&chat — 27/12/2026 (HTML demo, không bấm điều hướng, ảnh tĩnh). Bằng chứng: mở docs/prototype/premium11.png thấy đủ 3 màn
+- [x] ADR-001 chọn công nghệ (AVAssetExportSession/VideoToolbox, Vision) trong docs/adr/ADR-001.md — 27/12/2026. Bằng chứng: docs/adr/ADR-001-Premium-1.1.md đã ghi
+- [x] Kế hoạch có ước lượng — 27/12/2026, "chưa đủ lịch sử". Bằng chứng: docs/ke_hoach/KH-Premium-1.1.md đã ghi
+- [x] Gửi gói 2/2 — 27/12/2026, chờ duyệt
+### Mục tiêu: Triển khai 1.1 — đạt khi: CI xanh, build 1.1 lên TestFlight
+- [x] Đặc tả US Nén và Nhóm mới — 27/12/2026. Bằng chứng: docs/dac_ta/US-Premium-1.1.md đủ US-1..5 có Given/When/Then
+- [x] Logic nén (CompressionPlanner: ngưỡng, ước tính, kiểm bản nén) + 6 test — 27/12/2026. Bằng chứng: CI run 52094729045 xanh, log CompressionPlannerTests passed
+- [ ] Code nén phía app: CompressionService (AVAssetExportSession/ImageIO, lưu vào thư viện, hủy được), màn Nén, xác nhận xóa gốc, gating Premium
+- [ ] Code phân nhóm tài liệu/hóa đơn/chat + test
+- [ ] Gating Premium, CI xanh, tải TestFlight (hỏi người dùng trước bước nộp)
+- [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
