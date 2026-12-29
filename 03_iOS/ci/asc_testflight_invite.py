@@ -48,3 +48,14 @@ for EMAIL in EMAILS:
     print("tester", EMAIL, ":", "đã thêm" if r else "lỗi/đã có")
 r = call("POST", f"/v1/builds/{bid}/relationships/betaGroups", {"data": [{"type": "betaGroups", "id": gid}]})
 print("gắn build vào nhóm:", "OK" if r is not None else "lỗi/đã có")
+
+# chẩn đoán + thêm tester có sẵn vào nhóm
+bt = call("GET", f"/v1/betaTesters?filter[apps]={app_id}&limit=100") or {"data": []}
+for t in bt["data"]:
+    a = t["attributes"]
+    print("betaTester", a.get("email"), a.get("state"), a.get("inviteType"), t["id"])
+    if a.get("email", "").lower() in EMAILS:
+        r = call("POST", f"/v1/betaGroups/{gid}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": t["id"]}]})
+        print("  thêm vào nhóm:", "OK" if r is not None else "lỗi/đã có")
+gt = call("GET", f"/v1/betaGroups/{gid}/betaTesters?limit=100") or {"data": []}
+print("trong nhóm:", [t["attributes"].get("email") for t in gt["data"]])
