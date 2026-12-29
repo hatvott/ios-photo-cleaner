@@ -2719,6 +2719,17 @@
         }
       }
     },
+    "Drag to select": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn bằng cách kéo"
+          }
+        }
+      }
+    },
     "Select suggested": {
       "extractionState": "manual",
       "localizations": {

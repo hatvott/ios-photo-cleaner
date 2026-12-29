@@ -170,14 +170,14 @@ struct DashboardView: View {
                     .foregroundStyle(.secondary)
             }
             NavigationLink(value: AppRoute.compress) {
-                Label("Compress large videos", systemImage: "arrow.down.right.and.arrow.up.left")
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                ToolRow(title: "Compress large videos", symbol: "arrow.down.right.and.arrow.up.left", tint: .pink)
             }
+            .buttonStyle(.plain)
             .accessibilityIdentifier("dash.compress")
             NavigationLink(value: AppRoute.documents) {
-                Label("Documents & chat photos", systemImage: "doc.text.image")
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                ToolRow(title: "Documents & chat photos", symbol: "doc.text.image", tint: .blue)
             }
+            .buttonStyle(.plain)
             .accessibilityIdentifier("dash.documents")
             Text("Photos in the gray zone, favorites and cropped or rotated copies are never selected for you.")
                 .font(.footnote)
@@ -518,6 +518,37 @@ private struct CoverageCard: View {
 }
 
 // MARK: - Thẻ loại
+
+/// Hàng công cụ (nén video, tài liệu): cùng kiểu thẻ với CategoryCard, không có ảnh thu nhỏ.
+private struct ToolRow: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(tint)
+                .frame(width: 42, height: 42)
+                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.subheadline.bold())
+                .foregroundStyle(.primary)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.line))
+        .contentShape(Rectangle())
+    }
+}
 
 private struct CategoryCard: View {
     @EnvironmentObject private var model: AppViewModel

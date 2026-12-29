@@ -20,6 +20,8 @@ struct CategoryView: View {
     /// Chọn kéo: khung các ô đang hiện (tọa độ nội dung cuộn), trạng thái đích và điểm trước đó.
     @State private var frameBox = CellFrameBox()
     @State private var dragActive = false
+    /// Chọn kéo chỉ bật khi người dùng chọn trong menu, để không tranh cử chỉ với cuộn.
+    @State private var dragMode = false
     @State private var dragTarget: Bool?
     @State private var dragLast: CGPoint?
     @State private var dragSeen = Set<String>()
@@ -78,7 +80,7 @@ struct CategoryView: View {
             .padding(.vertical)
             .coordinateSpace(name: Self.dragSpace)
             .onPreferenceChange(CellFramesKey.self) { frameBox.frames = $0 }
-            .simultaneousGesture(dragSelectGesture)
+            .simultaneousGesture(dragSelectGesture, including: dragMode ? .all : .subviews)
         }
         // Khi đang kéo chọn thì khóa cuộn để ngón tay không kéo cả trang.
         .scrollDisabled(dragActive)
@@ -176,6 +178,9 @@ struct CategoryView: View {
                 } label: {
                     Label("Select all", systemImage: "checkmark.circle.fill")
                 }
+            }
+            Toggle(isOn: $dragMode) {
+                Label("Drag to select", systemImage: "hand.draw")
             }
             Button(role: .destructive) {
                 model.deselectAll(in: kind)
