@@ -297,5 +297,5 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Mã Giữ hay xóa + test logic — 29/12/2026 (xóa qua màn GameReviewSheet riêng, không qua DeletePreviewView vì ảnh game không nằm trong kết quả quét). Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
 - [x] Nút vào ở màn quét, chọn ngẫu nhiên, điểm lưu trên máy, chữ en+vi, công tắc làm mờ — 29/12/2026. Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
 - [x] CI xanh — 29/12/2026. Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
-- [ ] Tải bản có game lên TestFlight (chờ: người dùng duyệt tải; cần tăng build number; lệnh `gh workflow run ios.yml --ref ci/macos -f testflight=true`)
+- [x] Tải bản có game lên TestFlight — 29/12/2026, build 2 (1.0.0). Bằng chứng: run 52555053853 conclusion success, job testflight success; Apple còn xử lý, chưa cài thử trên iPhone
 - [ ] Đo trên iPhone: game không làm quét chậm quá 5%, 60 fps, RAM thêm <50 MB
