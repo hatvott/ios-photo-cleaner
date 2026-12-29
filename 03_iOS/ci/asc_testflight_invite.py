@@ -39,6 +39,10 @@ print("group", gid)
 
 users = call("GET", "/v1/users?limit=200")["data"]
 for EMAIL in EMAILS:
+    uu = next((x for x in users if x["attributes"].get("username", "").lower() == EMAIL), None)
+    if uu and not uu["attributes"].get("allAppsVisible"):
+        r = call("POST", f"/v1/users/{uu['id']}/relationships/visibleApps", {"data": [{"type": "apps", "id": app_id}]})
+        print("cấp quyền thấy app cho", EMAIL, ":", "OK" if r is not None else "lỗi")
     u = next((x for x in users if x["attributes"].get("username", "").lower() == EMAIL), None)
     if not u:
         print("không phải người dùng ASC:", EMAIL); continue
