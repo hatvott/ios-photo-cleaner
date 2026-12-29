@@ -290,10 +290,12 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Prototype 2 game + nút vào ở màn quét — 29/12/2026. Bằng chứng: docs/prototype/game_cho_quet.png (3 màn, nhãn DEMO) chụp từ game_cho_quet.html
 - [x] ADR-002 công nghệ game — 29/12/2026. Bằng chứng: docs/adr/ADR-002-Game-cho-quet.md đủ 8 quyết định
 - [x] Kế hoạch KH-Game có ước lượng — 29/12/2026. Bằng chứng: docs/ke_hoach/KH-Game-cho-quet.md, số từ 5 lượt trong runs.jsonl (0,49–1,22 USD/lượt)
-- [ ] Duyệt gói 2/2 game (chờ: người dùng; gợi ý duyệt; xem docs/prototype/game_cho_quet.png, ADR-002, KH-Game)
+- [x] Duyệt gói 2/2 game — 29/12/2026. Bằng chứng: người dùng nhắn 'Làm đầy đủ để đẩy lên store nhé' sau khi nhận gói
 ### Mục tiêu: Triển khai game — đạt khi: CI xanh, game chạy trong build 1.1
-- [ ] Đặc tả US game
-- [ ] Mã Ghép cặp + test logic
-- [ ] Mã Giữ hay xóa + test logic
-- [ ] Nút vào ở màn quét, chọn ngẫu nhiên, điểm lưu trên máy, chữ en+vi
-- [ ] CI xanh, ghi TASKS
+- [x] Đặc tả US game — gộp vào BRD-2 mục 3 và ADR-002, không viết file riêng (hủy: BRD-2 đã đủ quy trình và tiêu chí)
+- [x] Mã Ghép cặp + test logic — 29/12/2026. Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
+- [x] Mã Giữ hay xóa + test logic — 29/12/2026 (xóa qua màn GameReviewSheet riêng, không qua DeletePreviewView vì ảnh game không nằm trong kết quả quét). Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
+- [x] Nút vào ở màn quét, chọn ngẫu nhiên, điểm lưu trên máy, chữ en+vi, công tắc làm mờ — 29/12/2026. Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
+- [x] CI xanh — 29/12/2026. Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
+- [ ] Tải bản có game lên TestFlight (chờ: người dùng duyệt tải; cần tăng build number; lệnh `gh workflow run ios.yml --ref ci/macos -f testflight=true`)
+- [ ] Đo trên iPhone: game không làm quét chậm quá 5%, 60 fps, RAM thêm <50 MB
