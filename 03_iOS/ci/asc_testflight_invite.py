@@ -59,3 +59,6 @@ for t in bt["data"]:
         print("  thêm vào nhóm:", "OK" if r is not None else "lỗi/đã có")
 gt = call("GET", f"/v1/betaGroups/{gid}/betaTesters?limit=100") or {"data": []}
 print("trong nhóm:", [t["attributes"].get("email") for t in gt["data"]])
+for x in users:
+    a = x["attributes"]
+    print("user", a.get("username"), a.get("roles"), "allApps", a.get("allAppsVisible"), "prov", a.get("provisioningAllowed"))
