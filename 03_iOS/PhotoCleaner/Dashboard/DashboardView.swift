@@ -71,6 +71,7 @@ struct DashboardView: View {
                 }
             }
         }
+        .fullScreenCover(isPresented: $model.isGamePresented) { GameHostView().environmentObject(model) }
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .sheet(isPresented: $showSupport) { SupportView() }
         .sheet(isPresented: $showGuide) { GuideView() }
@@ -358,6 +359,7 @@ private struct ScanControls: View {
                         .opacity(0.85)
                 }
                 ScanTip()
+                GameOfferButton()
                 Button(role: .cancel) {
                     model.cancelScan()
                 } label: {

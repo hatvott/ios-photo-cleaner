@@ -13,6 +13,7 @@ struct SettingsView: View {
         Form {
             if StoreConfig.paymentsEnabled { purchaseSection }
             detectionSection
+            gameSection
             ReminderSection()
             dataSection
             #if DEBUG
@@ -90,6 +91,20 @@ struct SettingsView: View {
             Text("Purchase")
         } footer: {
             Text("One-time purchase, no subscription, no ads.")
+        }
+    }
+
+    // MARK: - Game chờ quét
+
+    @AppStorage("game.blur") private var gameBlur = false
+
+    private var gameSection: some View {
+        Section {
+            Toggle(isOn: $gameBlur) { Text("Blur photos in games") }
+        } header: {
+            Text("Games")
+        } footer: {
+            Text("Games during a scan use photos from this iPhone. Photos never leave the device.")
         }
     }
 

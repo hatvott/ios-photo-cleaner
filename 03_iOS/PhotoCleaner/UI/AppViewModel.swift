@@ -165,6 +165,8 @@ final class AppViewModel: ObservableObject {
     // Xóa và lỗi
     @Published private(set) var lastDeletion: DeletionOutcome?
     @Published var errorMessage: String?
+    /// Game chờ quét đang mở (đặt ở gốc Dashboard để không bị đóng khi nút trong màn quét biến mất lúc quét xong).
+    @Published var isGamePresented = false
     /// Chẩn đoán quyền ảnh: trạng thái trước/sau lần xin gần nhất (hiện ở màn xin quyền để gửi lại khi lỗi).
     @Published var authDiagnostic: String?
     /// Người dùng bỏ qua màn xin quyền: vào Trang chủ không có quyền, xin quyền khi bấm quét.
