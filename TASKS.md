@@ -222,7 +222,7 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 
 - [x] Sửa PrivacyInfo.xcprivacy (thêm SystemBootTime 35F9.1) và đặt phiên bản 1.0.0 — 23/12/2026, push fcdd828, CI run 51106845973 xanh sau chạy lại job test (lần đầu UI test lỗi chập chờn)
 - [x] URL chính sách thật + email hỗ trợ — 29/12/2026. Bằng chứng: StoreConfig.swift:31 hatvott.github.io/picgon-site/privacy-vi, curl 200 cả privacy-vi và privacy-en; AboutConfig.supportEmail đã điền
-- [ ] (B) Phát hành còn thiếu: App Privacy trên App Store Connect, bật tester TestFlight, Submit for Review (chờ: người dùng làm trên trình duyệt, API không làm được App Privacy)
+- [ ] (B) Phát hành còn thiếu: App Privacy, tester TestFlight, Submit for Review (chờ: đăng nhập Apple ID + 2FA; đã thử 29/12/2026 mở Playwright python, ASC chuyển về trang đăng nhập authResult=FAILED, máy chưa có phiên Apple; gợi ý: bạn đăng nhập 1 lần trong cửa sổ Playwright có profile lưu, hoặc tự khai App Privacy 1 phút)
 - [x] Dựng fastlane + metadata en/vi, bỏ nút "Mở Ảnh" — 23/12/2026, 03_iOS/fastlane/ (Appfile, Deliverfile không nộp duyệt, lane metadata, tên Picgon, mô tả, từ khóa, ghi chú review; đủ giới hạn ký tự); đã bỏ nút photos-redirect (chưa build, chờ CI). CÒN: URL chính sách thật và email hỗ trợ (chờ người dùng), ảnh store
 
 - [x] Đặt tên app và đổi bundle id — 24/12/2026, tên Picgon, bundle com.vhs.picgon (xem dòng "Đổi tên app Picgon" bên dưới; báo cáo 02_Bao_cao/Dat_ten_app_20261223.md)
