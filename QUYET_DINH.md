@@ -19,3 +19,4 @@
 27/12/2026 — Duyệt gói 2/2 Premium 1.1 (prototype, ADR-001, kế hoạch) — triển khai thẳng — người dùng duyệt qua Telegram (PA_20261227_1723)
 27/12/2026 — Bản 1.0 miễn phí hoàn toàn: mở sẵn mọi tính năng (kể cả Nén, Tài liệu), ẩn mua/ủng hộ; chưa cần Paid Apps Agreement; bật thu tiền ở bản sau — người dùng nhắn "Tạm thời bản đầu tiên sẽ free trước" — Telegram
 27/12/2026 — Game chờ quét: chơi Ghép cặp ảnh và Giữ hay xóa, ngẫu nhiên mỗi lần chờ; BRD-2 chờ duyệt — người dùng nhắn '1 và 3 ngẫu nhiên cho mỗi lần chờ' — Telegram
+29/12/2026 — Duyệt BRD-2 game chờ quét (vào bản 1.1, không làm mờ ảnh mặc định, điểm lưu trên máy) — người dùng duyệt phương án — PA_20261227_2118

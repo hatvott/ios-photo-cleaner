@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Picgon 1.1 — Prototype game chờ quét (demo, chưa phải app thật)</title>
+<style>body{margin:0;font:16px -apple-system,Segoe UI,sans-serif;background:#eef1f5;display:flex;gap:24px;padding:24px;flex-wrap:wrap}
+.ph{width:340px;height:640px;background:#fff;border-radius:32px;box-shadow:0 4px 20px #0003;overflow:hidden;position:relative}
+h1{font-size:20px;margin:0;padding:44px 20px 4px}.sub{padding:0 20px 10px;color:#667;font-size:14px}
+.bar{margin:12px 20px;height:10px;border-radius:5px;background:#e3e8ef}.bar i{display:block;width:42%;height:100%;border-radius:5px;background:#1a73e8}
+.btn{display:block;margin:14px 20px;padding:14px;border-radius:14px;background:#1a73e8;color:#fff;text-align:center;font-weight:600}
+.demo{position:absolute;top:8px;right:12px;font-size:11px;color:#c00}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 16px}.c{height:96px;border-radius:12px;background:#1a73e8}
+.c.o{background:#9bb}.c.m{background:#cfe8d5;outline:2px solid #34a853}
+.hud{display:flex;justify-content:space-between;margin:8px 20px;font-size:14px;color:#445}
+.card{margin:16px auto;width:240px;height:300px;border-radius:20px;background:#9bb;position:relative;transform:rotate(-4deg)}
+.card b{position:absolute;top:14px;left:14px;padding:4px 10px;border-radius:8px;background:#d93025;color:#fff;font-size:13px}
+.act{display:flex;justify-content:space-around;margin:0 20px}.act span{padding:10px 18px;border-radius:12px;background:#f1f3f4}
+.ban{margin:0 16px;padding:12px;border-radius:12px;background:#e6f4ea;color:#137333;font-weight:600;text-align:center}
+.note{width:340px;color:#445;font-size:13px}</style>
+<div class=ph><span class=demo>DEMO</span><h1>Đang quét thư viện</h1><div class=sub>12.480 / 29.700 ảnh · còn khoảng 4 phút</div>
+<div class=bar><i></i></div><div class=btn>Chơi trong lúc chờ</div><div class=sub>Nút ẩn nếu quét ước tính dưới 20 giây. Không tự mở.</div></div>
+<div class=ph><span class=demo>DEMO</span><h1>Ghép cặp ảnh</h1><div class=hud><span>Bước: 7</span><span>Thời gian: 0:41</span></div>
+<div class=g><div class="c m"></div><div class=c></div><div class=c></div><div class="c o"></div><div class=c></div><div class="c m"></div><div class=c></div><div class="c o"></div><div class=c></div><div class=c></div><div class=c></div><div class=c></div></div>
+<div class=sub style="text-align:center">Lưới 3×4, mỗi cặp là 1 ảnh của bạn (ảnh nhỏ, chỉ trên máy)</div><div class=ban>Quét xong · bấm để xem kết quả</div></div>
+<div class=ph><span class=demo>DEMO</span><h1>Giữ hay xóa</h1><div class=hud><span>Còn 0:18</span><span>Điểm 12 · Chuỗi 3 ngày</span></div>
+<div class=card><b>XÓA</b></div><div class=act><span>← Xóa</span><span>Giữ →</span></div>
+<div class=sub style="text-align:center;margin-top:14px">Ảnh vuốt trái chỉ vào danh sách chờ, qua màn Xem trước xóa, không xóa ngay</div></div>
+<div class=note><b>Ghi chú:</b> bản demo tĩnh, mọi số là ví dụ. Chọn ngẫu nhiên 1 trong 2 game mỗi lần bấm, không lặp một game quá 2 lần liên tiếp.</div>

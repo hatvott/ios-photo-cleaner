@@ -1,7 +1,7 @@
 # BRD-2 Picgon — 2 game mini chơi trong lúc chờ quét, chọn ngẫu nhiên mỗi lần chờ
 
 | Ngày | Người lập | Pháp nhân | Trạng thái |
-| 27/12/2026 | nv:po-lead, nv:ba-lead | VHS | Dự thảo, chờ duyệt lần 1 |
+| 27/12/2026 | nv:po-lead, nv:ba-lead | VHS | Đã duyệt lần 1 (29/12/2026) |
 
 Người dùng chọn 27/12/2026: game 1 (Ghép cặp ảnh) và game 3 (Giữ hay xóa), mỗi lần chờ ra ngẫu nhiên một trong hai. Mọi số dưới đây là mục tiêu/giả định, chưa đo.
 
@@ -46,4 +46,4 @@ Người dùng cuối đang chờ quét lần đầu hoặc quét lại; chủ a
 3. Điểm và chuỗi ngày: gợi ý chỉ lưu trên máy.
 
 ## 9. Ước lượng
-Chưa đủ lịch sử để ước lượng thời gian và chi phí (sẽ ghi ở gói duyệt lần 2).
+Khoảng 6 lượt viết mã, 3–5 USD, 1,5–2 giờ máy chạy (xem docs/ke_hoach/KH-Game-cho-quet.md; ước lượng, chưa cam kết).

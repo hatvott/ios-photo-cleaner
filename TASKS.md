@@ -281,6 +281,19 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 ## Kế hoạch: Game chờ quét (tự lập 27/12/2026)
 ### Mục tiêu: Duyệt BRD-2 — đạt khi: người dùng duyệt BRD-2
 - [x] BRD-2 viết xong — 27/12/2026. Bằng chứng: docs/yeu_cau/BRD-2-Game-cho-quet.md đủ 9 mục
-- [ ] Duyệt BRD-2 (chờ: người dùng; gợi ý duyệt, đưa vào 1.1)
+- [x] Duyệt BRD-2 — 29/12/2026 (người dùng duyệt PA_20261227_2118; gợi ý mục 8 giữ nguyên: bản 1.1, không làm mờ mặc định, điểm lưu trên máy). Bằng chứng: PA_20261227_2118.md dòng 3 'đã duyệt 29/12/2026 22:17'
 ### Mục tiêu: Gói duyệt lần 2 — đạt khi: prototype + ADR-001 + kế hoạch được duyệt
 - [ ] Prototype 2 game, ADR, kế hoạch có ước lượng
+
+## Kế hoạch: Game chờ quét (duyệt 29/12/2026)
+### Mục tiêu: Gói duyệt lần 2 game — đạt khi: prototype + ADR + kế hoạch có ước lượng viết xong và người dùng duyệt
+- [x] Prototype 2 game + nút vào ở màn quét — 29/12/2026. Bằng chứng: docs/prototype/game_cho_quet.png (3 màn, nhãn DEMO) chụp từ game_cho_quet.html
+- [x] ADR-002 công nghệ game — 29/12/2026. Bằng chứng: docs/adr/ADR-002-Game-cho-quet.md đủ 8 quyết định
+- [x] Kế hoạch KH-Game có ước lượng — 29/12/2026. Bằng chứng: docs/ke_hoach/KH-Game-cho-quet.md, số từ 5 lượt trong runs.jsonl (0,49–1,22 USD/lượt)
+- [ ] Duyệt gói 2/2 game (chờ: người dùng; gợi ý duyệt; xem docs/prototype/game_cho_quet.png, ADR-002, KH-Game)
+### Mục tiêu: Triển khai game — đạt khi: CI xanh, game chạy trong build 1.1
+- [ ] Đặc tả US game
+- [ ] Mã Ghép cặp + test logic
+- [ ] Mã Giữ hay xóa + test logic
+- [ ] Nút vào ở màn quét, chọn ngẫu nhiên, điểm lưu trên máy, chữ en+vi
+- [ ] CI xanh, ghi TASKS
