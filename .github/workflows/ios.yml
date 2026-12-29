@@ -34,6 +34,14 @@ on:
         description: 'Chỉ đẩy metadata + ảnh store (fastlane deliver) lên App Store Connect, không nộp duyệt (cần secrets ASC_*)'
         type: boolean
         default: false
+      invite:
+        description: 'Mời tester nội bộ TestFlight (email ở input invite_email)'
+        type: boolean
+        default: false
+      invite_email:
+        description: 'Email Apple ID của tester (đã là người dùng App Store Connect)'
+        type: string
+        default: ''
       iap:
         description: 'Chỉ tạo sản phẩm IAP trên App Store Connect từ Products.storekit (cần secrets ASC_*)'
         type: boolean
@@ -49,7 +57,7 @@ concurrency:
 
 jobs:
   test:
-    if: ${{ !inputs.ipa && !inputs.shots && !inputs.bench && !inputs.release && !inputs.testflight && !inputs.iap && !inputs.metadata }}
+    if: ${{ !inputs.ipa && !inputs.shots && !inputs.bench && !inputs.release && !inputs.testflight && !inputs.iap && !inputs.invite && !inputs.metadata }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -405,6 +413,20 @@ jobs:
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
           KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: python 03_iOS/ci/asc_create_iap.py 03_iOS/PhotoCleaner/Store/Products.storekit
+
+  invite:
+    if: ${{ inputs.invite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "pyjwt[crypto]"
+      - name: Mời tester
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python 03_iOS/ci/asc_testflight_invite.py "${{ inputs.invite_email }}"
 
   metadata:
     if: ${{ inputs.metadata }}

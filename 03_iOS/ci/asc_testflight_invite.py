@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Mời tester nội bộ TestFlight: tạo nhóm nội bộ, thêm người dùng ASC theo email, gắn build mới nhất. Khóa đọc từ env."""
+import json, os, sys, time, urllib.request, urllib.error
+import jwt
+
+BUNDLE = os.environ.get("BUNDLE_ID", "com.vhs.picgon")
+EMAIL = sys.argv[1].lower()
+KEY_ID, ISSUER, KEY = os.environ["KEY_ID"], os.environ["ISSUER"], os.environ["KEY_P8"]
+BASE = "https://api.appstoreconnect.apple.com"
+
+def call(method, path, body=None):
+    tok = jwt.encode({"iss": ISSUER, "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"},
+                     KEY, algorithm="ES256", headers={"kid": KEY_ID})
+    req = urllib.request.Request(BASE + path, method=method, data=json.dumps(body).encode() if body else None,
+                                 headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            t = r.read()
+            return json.loads(t) if t else {}
+    except urllib.error.HTTPError as e:
+        print(f"HTTP {e.code} {method} {path}: {e.read().decode()[:800]}")
+        return None
+
+app_id = call("GET", "/v1/apps?filter[bundleId]=" + BUNDLE)["data"][0]["id"]
+builds = call("GET", f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=5")["data"]
+for b in builds:
+    print("build", b["attributes"]["version"], b["attributes"]["processingState"], "expired" if b["attributes"]["expired"] else "")
+build = next((b for b in builds if b["attributes"]["processingState"] == "VALID" and not b["attributes"]["expired"]), None)
+if not build: sys.exit("Chưa có build VALID (Apple còn xử lý)")
+bid = build["id"]
+
+groups = call("GET", f"/v1/apps/{app_id}/betaGroups?limit=50")["data"]
+g = next((x for x in groups if x["attributes"]["isInternalGroup"]), None)
+if not g:
+    g = call("POST", "/v1/betaGroups", {"data": {"type": "betaGroups", "attributes": {"name": "Internal", "isInternalGroup": True, "hasAccessToAllBuilds": True},
+        "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
+gid = g["id"]
+print("group", gid)
+
+users = call("GET", "/v1/users?limit=200")["data"]
+u = next((x for x in users if x["attributes"].get("username", "").lower() == EMAIL), None)
+print("users:", [x["attributes"].get("username") for x in users] if not u else "tìm thấy " + EMAIL)
+if u:
+    # tester nội bộ: tạo betaTester gắn nhóm
+    r = call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters", "attributes": {"email": EMAIL,
+        "firstName": u["attributes"].get("firstName", ""), "lastName": u["attributes"].get("lastName", "")},
+        "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": gid}]}}}})
+    print("tester:", "đã thêm" if r else "có thể đã tồn tại")
+r = call("POST", f"/v1/builds/{bid}/relationships/betaGroups", {"data": [{"type": "betaGroups", "id": gid}]})
+print("gắn build vào nhóm:", "OK" if r is not None else "lỗi/đã có")
