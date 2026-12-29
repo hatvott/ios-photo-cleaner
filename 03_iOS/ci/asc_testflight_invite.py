@@ -4,7 +4,7 @@ import json, os, sys, time, urllib.request, urllib.error
 import jwt
 
 BUNDLE = os.environ.get("BUNDLE_ID", "com.vhs.picgon")
-EMAIL = sys.argv[1].lower()
+EMAILS = [e.strip().lower() for e in sys.argv[1].split(",") if e.strip()]
 KEY_ID, ISSUER, KEY = os.environ["KEY_ID"], os.environ["ISSUER"], os.environ["KEY_P8"]
 BASE = "https://api.appstoreconnect.apple.com"
 
@@ -38,13 +38,13 @@ gid = g["id"]
 print("group", gid)
 
 users = call("GET", "/v1/users?limit=200")["data"]
-u = next((x for x in users if x["attributes"].get("username", "").lower() == EMAIL), None)
-print("users:", [x["attributes"].get("username") for x in users] if not u else "tìm thấy " + EMAIL)
-if u:
-    # tester nội bộ: tạo betaTester gắn nhóm
+for EMAIL in EMAILS:
+    u = next((x for x in users if x["attributes"].get("username", "").lower() == EMAIL), None)
+    if not u:
+        print("không phải người dùng ASC:", EMAIL); continue
     r = call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters", "attributes": {"email": EMAIL,
         "firstName": u["attributes"].get("firstName", ""), "lastName": u["attributes"].get("lastName", "")},
         "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": gid}]}}}})
-    print("tester:", "đã thêm" if r else "có thể đã tồn tại")
+    print("tester", EMAIL, ":", "đã thêm" if r else "lỗi/đã có")
 r = call("POST", f"/v1/builds/{bid}/relationships/betaGroups", {"data": [{"type": "betaGroups", "id": gid}]})
 print("gắn build vào nhóm:", "OK" if r is not None else "lỗi/đã có")
