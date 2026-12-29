@@ -301,3 +301,5 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] CI xanh — 29/12/2026. Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
 - [x] Tải bản có game lên TestFlight — 29/12/2026, build 2 (1.0.0). Bằng chứng: run 52555053853 conclusion success, job testflight success; Apple còn xử lý, chưa cài thử trên iPhone
 - [ ] Đo trên iPhone: game không làm quét chậm quá 5%, 60 fps, RAM thêm <50 MB
+- [x] Mời tester nội bộ TestFlight (nhóm Internal, build 2 VALID) — 29/12/2026. Bằng chứng: CI run 52559950584, log "tester harrytran@congtyhuyhoang.com : đã thêm"; hatoptin@gmail.com báo "cannot be assigned" (có thể đã là tester hoặc thiếu quyền). Script 03_iOS/ci/asc_testflight_invite.py
+- [ ] Người dùng nhận lời mời TestFlight, cài build 2 trên iPhone (nếu không thấy mời: trong App Store Connect > Users and Access bật quyền TestFlight cho Apple ID dùng trên iPhone)
