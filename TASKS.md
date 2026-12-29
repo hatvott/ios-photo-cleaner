@@ -220,7 +220,8 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 - [x] Fast-forward main lên ci/macos (130b622) trên hatvott/ios-photo-cleaner, CI run 48999425610 xanh — 20/12/2026, người dùng KHÔNG duyệt; không chạy `git push origin ci/macos:main`. Main giữ nguyên, nhánh ci/macos vẫn là nhánh làm việc/build IPA. Gợi ý: chỉ hỏi lại khi người dùng nhắc phát hành hoặc cần main khớp ci/macos.
 
 - [x] Sửa PrivacyInfo.xcprivacy (thêm SystemBootTime 35F9.1) và đặt phiên bản 1.0.0 — 23/12/2026, push fcdd828, CI run 51106845973 xanh sau chạy lại job test (lần đầu UI test lỗi chập chờn)
-- [ ] Phát hành App Store còn thiếu: URL chính sách bảo mật thật (StoreConfig.swift:25), email hỗ trợ, ảnh store, App Privacy, nộp duyệt (chờ: người dùng cung cấp URL chính sách + email hỗ trợ + tên pháp nhân; khóa ASC và Team ID đã có từ 22/12/2026)
+- [x] URL chính sách thật + email hỗ trợ — 29/12/2026. Bằng chứng: StoreConfig.swift:31 hatvott.github.io/picgon-site/privacy-vi, curl 200 cả privacy-vi và privacy-en; AboutConfig.supportEmail đã điền
+- [ ] (B) Phát hành còn thiếu: App Privacy trên App Store Connect, bật tester TestFlight, Submit for Review (chờ: người dùng làm trên trình duyệt, API không làm được App Privacy)
 - [x] Dựng fastlane + metadata en/vi, bỏ nút "Mở Ảnh" — 23/12/2026, 03_iOS/fastlane/ (Appfile, Deliverfile không nộp duyệt, lane metadata, tên Picgon, mô tả, từ khóa, ghi chú review; đủ giới hạn ký tự); đã bỏ nút photos-redirect (chưa build, chờ CI). CÒN: URL chính sách thật và email hỗ trợ (chờ người dùng), ảnh store
 
 - [x] Đặt tên app và đổi bundle id — 24/12/2026, tên Picgon, bundle com.vhs.picgon (xem dòng "Đổi tên app Picgon" bên dưới; báo cáo 02_Bao_cao/Dat_ten_app_20261223.md)
@@ -275,7 +276,7 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
 
 - [x] CI test bản 1.0 free (StoreConfig.paymentsEnabled=false) xanh — 27/12/2026. Bằng chứng: run 52114325130 conclusion success
-- [ ] Tải bản free lên TestFlight thay build cũ (chờ: người dùng duyệt tải TestFlight; lệnh `gh workflow run ios.yml --ref ci/macos -f testflight=true`; build number phải tăng, hiện CURRENT_PROJECT_VERSION=1 trong 03_iOS/project.yml)
+- [x] Tải bản free lên TestFlight thay build cũ — 29/12/2026, build 2. Bằng chứng: run 52555053853 success, job testflight success
 - [ ] Bản có thu tiền sau này: đặt paymentsEnabled=true, ký Paid Apps Agreement, gắn IAP (chờ: người dùng quyết thời điểm)
 
 ## Kế hoạch: Game chờ quét (tự lập 27/12/2026)
@@ -283,7 +284,7 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] BRD-2 viết xong — 27/12/2026. Bằng chứng: docs/yeu_cau/BRD-2-Game-cho-quet.md đủ 9 mục
 - [x] Duyệt BRD-2 — 29/12/2026 (người dùng duyệt PA_20261227_2118; gợi ý mục 8 giữ nguyên: bản 1.1, không làm mờ mặc định, điểm lưu trên máy). Bằng chứng: PA_20261227_2118.md dòng 3 'đã duyệt 29/12/2026 22:17'
 ### Mục tiêu: Gói duyệt lần 2 — đạt khi: prototype + ADR-001 + kế hoạch được duyệt
-- [ ] Prototype 2 game, ADR, kế hoạch có ước lượng
+- [x] Prototype 2 game, ADR, kế hoạch có ước lượng — 29/12/2026. Bằng chứng: docs/prototype/game_cho_quet.png, docs/adr/ADR-002-Game-cho-quet.md, docs/ke_hoach/KH-Game-cho-quet.md
 
 ## Kế hoạch: Game chờ quét (duyệt 29/12/2026)
 ### Mục tiêu: Gói duyệt lần 2 game — đạt khi: prototype + ADR + kế hoạch có ước lượng viết xong và người dùng duyệt
