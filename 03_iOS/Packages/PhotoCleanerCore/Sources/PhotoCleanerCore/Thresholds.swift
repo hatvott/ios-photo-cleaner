@@ -109,7 +109,7 @@ public struct Thresholds: Codable, Equatable, Sendable {
         blurCandidateBelow: 250,
         minContrast: 12,
         blurGrid: 3,
-        borderlineMargin: 0.25,
+        borderlineMargin: 0.1,
         largeVideoMinBytes: 52_428_800,
         oldScreenshotDays: 30,
         autoSelect: AutoSelect(

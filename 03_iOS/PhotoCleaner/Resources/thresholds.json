@@ -13,7 +13,7 @@
   "blurCandidateBelow": 250,
   "minContrast": 12,
   "blurGrid": 3,
-  "borderlineMargin": 0.25,
+  "borderlineMargin": 0.1,
   "largeVideoMinBytes": 52428800,
   "oldScreenshotDays": 30,
   "autoSelect": {
