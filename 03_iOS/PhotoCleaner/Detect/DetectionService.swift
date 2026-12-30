@@ -1,4 +1,5 @@
 import Foundation
+import Photos
 import PhotoCleanerCore
 
 /// Loại mục trong kết quả. Thứ tự `allCases` là thứ tự hiển thị gợi ý.
@@ -158,6 +159,16 @@ final class DetectionService: @unchecked Sendable {
     }
 
     /// `applyQuality: false` bỏ bước chấm mặt/mắt để nhóm hiện ngay bằng luật giữ ảnh cơ bản; chấm sau ở luồng nền (`detect` lần 2 với true).
+    /// Ảnh trong `ids` đã được người dùng chỉnh sửa (cờ PhotoKit hasAdjustments, không đọc ảnh nên nhanh).
+    static func editedIdentifiers(in ids: [String]) -> Set<String> {
+        guard !ids.isEmpty else { return [] }
+        var out = Set<String>()
+        PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil).enumerateObjects { a, _, _ in
+            if a.hasAdjustments { out.insert(a.localIdentifier) }
+        }
+        return out
+    }
+
     func detect(now: Date = Date(), overrides: DetectionOverrides = DetectionOverrides(), applyQuality: Bool = true) async throws -> DetectionResult {
         let t = overrides.applied(to: thresholds)
         let policy = t.selectionPolicy
@@ -293,9 +304,10 @@ final class DetectionService: @unchecked Sendable {
             let signals = await quality.signals(ids: memberIds, sharpness: sharp, blurLimit: t.blurCandidateBelow)
             ScanMetrics.shared.setQuality(seconds: ProcessInfo.processInfo.systemUptime - qualityStart)
             let scores = signals.compactMapValues { QualityScore.combined($0) }
+            let edited = Self.editedIdentifiers(in: memberIds)
             func rekey(_ groups: [PhotoGroup]) -> [PhotoGroup] {
                 groups.map { g in
-                    let r = g.rekeyed(favorites: favorites, scores: scores)
+                    let r = g.rekeyed(favorites: favorites, edited: edited, scores: scores)
                     if r.keeperId != g.keeperId, let new = signals[r.keeperId], let old = signals[g.keeperId] {
                         switch QualityScore.reason(new, over: old) {
                         case .eyesOpen: qualityReasons[r.keeperId] = .eyesOpen

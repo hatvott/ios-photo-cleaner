@@ -64,11 +64,15 @@ public enum QualityScore {
     /// - Ảnh khác chỉ thay base khi điểm cao hơn ít nhất `switchMargin`; cả hai phải có điểm.
     /// - Cùng điểm: ưu tiên thứ tự `ids` (đã sắp theo luật cơ bản).
     public static func chooseKeeper(
-        base: String, ids: [String], favorites: Set<String>, scores: [String: Double]
+        base: String, ids: [String], favorites: Set<String>, edited: Set<String> = [], scores: [String: Double]
     ) -> String {
         if favorites.contains(base) { return base }
         // Ảnh yêu thích luôn được giữ: nếu base không phải yêu thích mà nhóm có ảnh yêu thích thì lấy ảnh đó (theo thứ tự ids).
         if let fav = ids.first(where: { favorites.contains($0) }) { return fav }
+        // Ảnh đã chỉnh sửa (cắt, lọc, chỉnh màu) được ưu tiên giữ: người dùng đã bỏ công chỉnh. Chỉ gợi ý, không khóa cứng như yêu thích.
+        if !edited.isEmpty, edited.contains(base) == false,
+           let ed = ids.first(where: { edited.contains($0) }) { return ed }
+        if edited.contains(base) { return base }
         guard let baseScore = scores[base] else { return base }
         var best = base
         var bestScore = baseScore
@@ -82,8 +86,8 @@ public enum QualityScore {
 
 extension PhotoGroup {
     /// Bản sao với ảnh giữ đã chọn lại theo chất lượng. Đại diện nhóm và thành viên không đổi (nhóm vẫn đúng).
-    public func rekeyed(favorites: Set<String>, scores: [String: Double]) -> PhotoGroup {
-        let keeper = QualityScore.chooseKeeper(base: keeperId, ids: allIds, favorites: favorites, scores: scores)
+    public func rekeyed(favorites: Set<String>, edited: Set<String> = [], scores: [String: Double]) -> PhotoGroup {
+        let keeper = QualityScore.chooseKeeper(base: keeperId, ids: allIds, favorites: favorites, edited: edited, scores: scores)
         guard keeper != keeperId else { return self }
         return PhotoGroup(representativeId: representativeId, keeperId: keeper, members: members)
     }

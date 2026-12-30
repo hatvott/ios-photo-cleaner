@@ -746,6 +746,9 @@ final class QualityScoreTests: XCTestCase {
 
     func testMissingScoreKeepsBase() {
         XCTAssertEqual(QualityScore.chooseKeeper(base: "a", ids: ["a", "b"], favorites: [], scores: ["b": 0.9]), "a")
+        // Ảnh đã chỉnh sửa thắng điểm chất lượng, nhưng thua ảnh yêu thích.
+        XCTAssertEqual(QualityScore.chooseKeeper(base: "a", ids: ["a", "e"], favorites: [], edited: ["e"], scores: ["a": 0.9, "e": 0.1]), "e")
+        XCTAssertEqual(QualityScore.chooseKeeper(base: "a", ids: ["a", "e", "f"], favorites: ["f"], edited: ["e"], scores: [:]), "f")
         XCTAssertNil(QualityScore.combined(QualitySignals()))
     }
 
