@@ -201,6 +201,9 @@ final class AppViewModel: ObservableObject {
     private var pausedByBackground = false
     /// App đang ở foreground (scenePhase .active). Dùng để tự quét tiếp khi người dùng quay lại trước lúc lần quét bị hủy kịp dừng.
     private var sceneIsActive = true
+    /// Đã thật sự vào nền (khác trạng thái inactive do thông báo, Control Center, ghi màn hình): chỉ khi đó mới quét bù lúc quay lại.
+    private var wentToBackground = false
+    private var lastScanEndedAt: Date?
     private var isDeleting = false
     private var backgroundGrace: UIBackgroundTaskIdentifier = .invalid
     /// Tra nhanh mục theo id (lấy từ kết quả).
@@ -309,15 +312,18 @@ final class AppViewModel: ObservableObject {
         switch phase {
         case .background:
             sceneIsActive = false
+            wentToBackground = true
             BackgroundScan.schedule()
             refineTask?.cancel()
             if isScanning { pauseForBackground() }
         case .active:
             sceneIsActive = true
             refreshAuthState()
+            defer { wentToBackground = false }
             if pausedByBackground {
                 startScan(retryUnavailable: false)
-            } else if hasAccess, !isScanning, lastFullScanDate != nil {
+            } else if hasAccess, !isScanning, lastFullScanDate != nil, wentToBackground,
+                      lastScanEndedAt.map({ Date().timeIntervalSince($0) > 30 }) ?? true {
                 // Quét tăng dần nhẹ để bắt ảnh mới chụp khi app đang ở nền.
                 startScan(retryUnavailable: false)
             }
@@ -377,6 +383,7 @@ final class AppViewModel: ObservableObject {
 
     private func finishScan(_ outcome: ScanProgress, hadResult: Bool, scannedBefore: Int) async {
         isScanning = false
+        lastScanEndedAt = Date()
         UIApplication.shared.isIdleTimerDisabled = false
         var shown = outcome
         if outcome.phase == .cancelled && pausedByBackground { shown.phase = .pausedBackground }
