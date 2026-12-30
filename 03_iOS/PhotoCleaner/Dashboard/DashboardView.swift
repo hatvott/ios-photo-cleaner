@@ -343,8 +343,24 @@ private struct StorageRing: View {
 private struct ScanControls: View {
     @EnvironmentObject private var model: AppViewModel
 
+    /// Quét lại khi chỉ mục đã đủ xong trong ~1 giây: chưa vội thay cả khối nút bằng khối tiến độ (tránh nháy).
+    @State private var showProgress = false
+
     var body: some View {
-        if model.isScanning {
+        content
+            .task(id: model.isScanning) {
+                if model.isScanning {
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    if !Task.isCancelled { showProgress = true }
+                } else {
+                    showProgress = false
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if model.isScanning && showProgress {
             VStack(spacing: 8) {
                 ProgressView(value: model.coverage.processedFraction)
                     .accessibilityLabel(Text("Scan progress"))
@@ -392,6 +408,7 @@ private struct ScanControls: View {
                     .background(.white, in: Capsule())
                 }
                 .padding(.horizontal, 20)
+                .disabled(model.isScanning)
                 .accessibilityIdentifier("dash.scan")
                 if let status = statusText {
                     Text(status)
