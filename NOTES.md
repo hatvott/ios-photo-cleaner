@@ -6,7 +6,7 @@ Cập nhật: 31/12/2026
 
 - Mục tiêu cuối: app iOS dọn ảnh (trùng, giống, mờ, chụp màn hình, video lớn) chạy hoàn toàn trên máy, chính xác cao, quét được thư viện 50.000+ ảnh, phát hành App Store.
 - Project cá nhân, git dùng tài khoản hatvott ([[QUYET_DINH]]). Được tái sử dụng toàn bộ bản Android ECleanup v1.0.13 (`01_Nguon/ECleanup-AI-Photo-Cleaner`): Kotlin/TFLite không chạy trên iOS nên dùng lại luồng 4 pha, ngưỡng lịch sử, tài nguyên, tài liệu; viết lại bằng Swift.
-- 06/12/2026: đề xuất kiến trúc đã duyệt ("Triển đi"). Đã có khung mã iOS (03_iOS, đã build qua CI) và bộ công cụ đo (04_Do_luong, chạy được trên Windows). Remote hatvott/ios-photo-cleaner, build bằng CI macOS (nhánh ci/macos); app đã đổi tên Picgon. Bước chặn: cần Mac + iPhone để build (M0-b).
+- 06/12/2026: đề xuất kiến trúc đã duyệt ("Triển đi"). Đã có khung mã iOS (03_iOS, đã build qua CI) và bộ công cụ đo (04_Do_luong, chạy được trên Windows). Remote hatvott/ios-photo-cleaner, build bằng CI macOS (nhánh ci/macos); app đã đổi tên Picgon. Bước hiện tại: nộp duyệt App Store 1.0, đo trên iPhone qua TestFlight.
 
 ## File hiện hành
 
@@ -52,3 +52,4 @@ Cập nhật: 31/12/2026
 
 31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (0/6 mục tiêu đạt: chưa nộp duyệt App Store, chưa đo trên iPhone; đã sửa lỗi tài liệu)
 31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (0/9 nhóm tiêu chí: chưa nộp duyệt App Store, chưa đo trên iPhone, chưa có lint trong CI)
+31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (0/8 nhóm tiêu chí: chưa nộp duyệt, chưa đo iPhone thật, test run 52991208449 chưa xong lúc kiểm)
