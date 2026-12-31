@@ -306,3 +306,4 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 
 - [x] Build 5 (có thẻ đánh giá + game) lên TestFlight, ảnh store vi + en-US chụp lại và đẩy lên App Store Connect, độ tuổi đã điền, build 5 gắn vào bản 1.0 — 31/12/2026. Bằng chứng: CI run 52967540017 (UPLOAD SUCCEEDED), 52977590814 (metadata, log Uploaded 10 ảnh), 52988255300 (log "build gắn: 5")
 - [ ] Nộp duyệt bản 1.0 (chờ: bạn vào App Store Connect: (1) App Privacy bấm Publish; (2) Pricing and Availability chọn Free + chọn quốc gia, rồi nhắn "nộp"; gợi ý: làm xong nhắn tôi chạy `gh workflow run ios.yml --ref ci/macos -f submit=true`)
+- [ ] Đăng nhập lại vhs-trinh-duyet vào App Store Connect (chờ: đăng nhập lại vhs-trinh-duyet trên /cai-dat; kiểm 31/12/2026 vẫn ra trang login) để tôi tự làm App Privacy Publish + Pricing Free
