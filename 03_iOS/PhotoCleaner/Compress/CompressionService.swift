@@ -33,7 +33,7 @@ enum CompressionError: LocalizedError {
 }
 
 /// Nén video trên máy (ADR-001: AVAssetExportSession, HEVC). Luôn tạo bản mới trước; không bao giờ xóa gốc ở đây.
-/// TODO(Mac/CI): chưa build, chưa đo tỷ lệ nén thật (mục tiêu ≥40%); hệ số ước tính trong CompressionPlanner là giả định.
+/// TODO(Mac/CI): chưa đo tỷ lệ nén thật (mục tiêu ≥40%); hệ số ước tính trong CompressionPlanner là giả định.
 final class CompressionService: @unchecked Sendable {
     private let library: PhotoLibraryService
     private let lock = NSLock()

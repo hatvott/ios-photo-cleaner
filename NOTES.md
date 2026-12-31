@@ -51,3 +51,4 @@ Cập nhật: 31/12/2026
 - Quy ước: không ghi Co-Authored-By; Windows không build Xcode, mọi khẳng định build ghi "cần kiểm trên CI/Mac".
 
 31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (0/6 mục tiêu đạt: chưa nộp duyệt App Store, chưa đo trên iPhone; đã sửa lỗi tài liệu)
+31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (0/9 nhóm tiêu chí: chưa nộp duyệt App Store, chưa đo trên iPhone, chưa có lint trong CI)

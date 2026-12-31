@@ -3,7 +3,6 @@ import Photos
 import PhotoCleanerCore
 
 /// Màn Nén video (BRD-1, US-1..3). Xem ước tính miễn phí; nén và xóa gốc là Premium.
-/// TODO(Mac/CI): chưa build; thêm bản dịch vi vào Localizable.xcstrings.
 struct CompressionView: View {
     @EnvironmentObject private var model: AppViewModel
     @EnvironmentObject private var store: StoreService

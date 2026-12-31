@@ -11,7 +11,7 @@ struct PhotoCandidate: Identifiable, Sendable, Equatable {
 }
 
 /// Nén ảnh lớn sang HEIC chất lượng 0,8 bằng ImageIO, giữ EXIF/GPS; chỉ tạo bản mới, không xóa gốc.
-/// TODO(Mac/CI): chưa build, chưa đo tỷ lệ nén thật (mục tiêu ≥40%).
+/// TODO(Mac/CI): chưa đo tỷ lệ nén thật (mục tiêu ≥40%).
 final class PhotoCompressionService: @unchecked Sendable {
     static let quality = 0.8
 
