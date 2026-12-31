@@ -1,0 +1,11 @@
+# Lint nhẹ: chỉ các luật về cú pháp, chạy cả mã app lẫn test. Luật nghiêm hơn thêm dần.
+only_rules:
+  - colon
+  - comma
+  - duplicate_imports
+  - opening_brace
+  - return_arrow_whitespace
+  - trailing_semicolon
+  - void_return
+included:
+  - 03_iOS

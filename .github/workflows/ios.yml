@@ -60,6 +60,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: SwiftLint
+        run: |
+          which swiftlint || brew install swiftlint
+          swiftlint lint --strict --reporter github-actions-logging
+
   test:
     if: ${{ !inputs.ipa && !inputs.shots && !inputs.bench && !inputs.release && !inputs.testflight && !inputs.iap && !inputs.invite && !inputs.metadata }}
     runs-on: macos-15
