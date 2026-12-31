@@ -57,6 +57,19 @@ for _ in range(12):  # tự sửa kiểu dữ liệu theo phản hồi của App
         else: del fill[k]; changed = True
     if not changed: sys.exit("Không tự sửa được độ tuổi")
 
+# 1b. Giá: miễn phí (bản 1.0 free), nếu chưa đặt
+sch = call("GET", f"/v1/apps/{app}/appPriceSchedule", must=False)
+if not sch or not sch.get("data"):
+    pts = call("GET", f"/v1/apps/{app}/appPricePoints?filter[territory]=USA&limit=200")["data"]
+    free = next(x for x in pts if float(x["attributes"].get("customerPrice") or 0) == 0)
+    call("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules", "relationships": {
+        "app": {"data": {"type": "apps", "id": app}},
+        "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+        "manualPrices": {"data": [{"type": "appPrices", "id": "${p0}"}]}}},
+        "included": [{"type": "appPrices", "id": "${p0}", "attributes": {"startDate": None},
+                      "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]})
+    print("đã đặt giá miễn phí")
+
 # 2. Build VALID mới nhất
 builds = call("GET", f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=5")["data"]
 build = next((b for b in builds if b["attributes"]["processingState"] == "VALID" and not b["attributes"]["expired"]), None)
