@@ -46,6 +46,10 @@ on:
         description: 'Chỉ tạo sản phẩm IAP trên App Store Connect từ Products.storekit (cần secrets ASC_*)'
         type: boolean
         default: false
+      submit:
+        description: 'NỘP DUYỆT bản hiện tại với build mới nhất (cần secrets ASC_*; chỉ bấm khi chủ máy yêu cầu)'
+        type: boolean
+        default: false
       bench:
         description: 'Chỉ đo thời gian, RAM gom nhóm với 1.000/10.000/50.000 ảnh giả lập'
         type: boolean
@@ -443,3 +447,19 @@ jobs:
         run: |
           gem install fastlane --no-document
           set -o pipefail; fastlane ios metadata 2>&1 | tail -60
+
+  submit:
+    if: ${{ inputs.submit }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nộp duyệt App Store
+        working-directory: 03_iOS
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          gem install fastlane --no-document
+          set -o pipefail; fastlane ios submit 2>&1 | tail -60
