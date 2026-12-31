@@ -32,10 +32,11 @@ infos = call("GET", f"/v1/apps/{app}/appInfos")["data"]
 info = next((i for i in infos if i["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJECTED", "REJECTED")), infos[0])
 ard = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]
 attrs = ard["attributes"]
-fill = {k: "NONE" for k, v in attrs.items() if v is None}
+SKIP = ("developerAgeRatingInfoUrl", "gracRatingClassificationNumber", "kidsAgeBand", "koreaAgeRatingOverride", "ageRatingOverride", "ageRatingOverrideV2")
+fill = {k: "NONE" for k, v in attrs.items() if v is None and k not in SKIP}
 print("age rating ban đầu để trống:", sorted(fill))
 import re
-for _ in range(8):  # tự sửa kiểu dữ liệu theo phản hồi của Apple
+for _ in range(12):  # tự sửa kiểu dữ liệu theo phản hồi của Apple
     if not fill: break
     r = call("PATCH", f"/v1/ageRatingDeclarations/{ard['id']}", {"data": {"type": "ageRatingDeclarations", "id": ard["id"], "attributes": fill}}, must=False)
     if r is not None: print("age rating đã điền:", fill); break
@@ -53,7 +54,7 @@ for _ in range(8):  # tự sửa kiểu dữ liệu theo phản hồi của Appl
         if not m or m.group(1) not in fill: continue
         k, d = m.group(1), er["detail"]
         if "Expected a BOOLEAN" in d: fill[k] = False; changed = True
-        elif "is not a valid value" in d: del fill[k]; changed = True
+        else: del fill[k]; changed = True
     if not changed: sys.exit("Không tự sửa được độ tuổi")
 
 # 2. Build VALID mới nhất
