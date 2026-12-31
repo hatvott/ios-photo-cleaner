@@ -216,7 +216,7 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 - [x] Hiện nhóm Chụp màn hình và Video lớn ngay sau bước liệt kê (chỉ cần metadata), trong lúc pha quét ảnh còn chạy — 15/12/2026, đã code (DetectionService.detectMetadataOnly, AppViewModel.showEarlyResults, trang chủ ghi "tạm tính"); CI xanh run 49565909599 (14m35s), IPA run 49569111658
 
 
-- [ ] Thẻ nhắc "Đã xóa gần đây" ở trang chủ (đã duyệt 15/12/2026: ước tính từ lần xóa của app, nút Mở Ảnh / Tôi đã xóa rồi, ẩn khi dung lượng trống tăng lại, hết hạn 30 ngày) — đã code 15/12/2026, CI xanh run 49577932520, IPA 49581193355; còn thiếu thông báo sau 7 ngày (chưa làm)
+- [ ] Thẻ nhắc "Đã xóa gần đây" ở trang chủ (đã duyệt 15/12/2026: ước tính từ lần xóa của app, nút Mở Ảnh / Tôi đã xóa rồi, ẩn khi dung lượng trống tăng lại, hết hạn 30 ngày) — đã code 15/12/2026, CI xanh run 49577932520, IPA 49581193355; còn thiếu thông báo sau 7 ngày (chưa làm) (chờ: đo trên iPhone thật; gợi ý: cài build TestFlight, thử xóa rồi xem thẻ)
 - [x] Lỗi: mục ngoài Trùng lặp chưa chọn được ảnh để xóa (chủ máy báo 15/12/2026) (chờ: chưa tái hiện được từ mã, chạm ô vẫn gọi toggle; hỏi chủ máy: chạm ô không tick, hay không có ảnh tự tick, hay Chọn tất cả bắt trả phí?) — 22/12/2026, hủy: tự hủy vì quá hạn chờ không có phản hồi
 - [x] Fast-forward main lên ci/macos (130b622) trên hatvott/ios-photo-cleaner, CI run 48999425610 xanh — 20/12/2026, người dùng KHÔNG duyệt; không chạy `git push origin ci/macos:main`. Main giữ nguyên, nhánh ci/macos vẫn là nhánh làm việc/build IPA. Gợi ý: chỉ hỏi lại khi người dùng nhắc phát hành hoặc cần main khớp ci/macos.
 
@@ -226,7 +226,7 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 - [x] Dựng fastlane + metadata en/vi, bỏ nút "Mở Ảnh" — 23/12/2026, 03_iOS/fastlane/ (Appfile, Deliverfile không nộp duyệt, lane metadata, tên Picgon, mô tả, từ khóa, ghi chú review; đủ giới hạn ký tự); đã bỏ nút photos-redirect (chưa build, chờ CI). CÒN: URL chính sách thật và email hỗ trợ (chờ người dùng), ảnh store
 
 - [x] Đặt tên app và đổi bundle id — 24/12/2026, tên Picgon, bundle com.vhs.picgon (xem dòng "Đổi tên app Picgon" bên dưới; báo cáo 02_Bao_cao/Dat_ten_app_20261223.md)
-- [ ] Thanh toán: tạo sản phẩm IAP trên App Store Connect (cần khóa ASC + Paid Apps Agreement, ngân hàng, thuế), thử Sandbox/TestFlight trên iPhone thật — hiện mã StoreKit 2 đã viết, mới thử bằng Products.storekit cục bộ [đã kiểm: StoreConfig.swift:6, Products.storekit]
+- [ ] Thanh toán: tạo sản phẩm IAP trên App Store Connect (cần khóa ASC + Paid Apps Agreement, ngân hàng, thuế), thử Sandbox/TestFlight trên iPhone thật — hiện mã StoreKit 2 đã viết, mới thử bằng Products.storekit cục bộ [đã kiểm: StoreConfig.swift:6, Products.storekit] (chờ: Paid Apps Agreement, ngân hàng, thuế; gợi ý: bản 1.0 để Free, làm sau)
 - [x] Đổi tên app Picgon, bundle com.vhs.picgon (kèm .refresh, .tests, .uitests, mã IAP …unlock/support2/3/5/10/20, tên hiển thị en+vi, Paywall/Ủng hộ) — 24/12/2026, đã push, CI run 51123846446 xanh (test). Chưa kiểm trùng "Picgon" (WIPO, Cục SHTT, App Store) — cần tra trước khi tạo app trên App Store Connect
 - [x] CI ký + xuất IPA App Store bằng khóa API (job testflight trong ios.yml, chạy tay: `gh workflow run ios.yml --ref ci/macos -f testflight=true`) — 23/12/2026, run 51131920250: archive + ký Distribution + xuất IPA đạt (Xcode 26.3)
 - [x] Tải bản lên TestFlight — 27/12/2026, bản 1.0.0 tải lên App Store Connect, Delivery UUID 6fc9d288-9d96-4e3a-ad35-cbafb495b776. Bằng chứng: log job testflight run 52051804846 ghi "UPLOAD SUCCEEDED with no errors, 1 warning" (SDK 26.2, cần SDK 27 từ 04/2027)
@@ -242,17 +242,17 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] (T) Đăng chính sách + thay URL trong StoreConfig.swift — 27/12/2026. Bằng chứng: https://hatvott.github.io/picgon-site/privacy-vi và /privacy-en trả 200; CI test run 52057304312 xanh (lần chạy lại; lần đầu UI smoke lỗi thất thường)
 - [x] (T) Ảnh store tiếng Việt 6.9" — 27/12/2026, 5 ảnh 03_iOS/fastlane/screenshots/vi/ (màn chính, danh sách nhóm, xem trước xóa, chúc mừng, chế độ vuốt). Bằng chứng: CI shots run 52053780023 success, ảnh 1320x2868 (iPhone 16 Pro Max), mở xem màn chính thấy tên Picgon, dữ liệu giả lập
 - [x] (T) Ảnh store en-US 6.9" chụp CI (run 52069991549) và đẩy lên App Store Connect — 27/12/2026. Bằng chứng: CI metadata run 52073481341 xanh, log "Successfully uploaded" 5 ảnh en-US + 5 ảnh vi; ảnh đã mở xem, giao diện tiếng Anh. Còn thiếu: ảnh cỡ 6.5"/iPad nếu Apple đòi
-- [ ] (B) TestFlight: trả lời mã hóa, thêm tester, thử mua Sandbox trên iPhone
+- [ ] (B) TestFlight: trả lời mã hóa, thêm tester, thử mua Sandbox trên iPhone (chờ: người dùng cài TestFlight trên iPhone; gợi ý: bản 1.0 free không cần Sandbox)
 - [x] (B) App Privacy "Data Not Collected" — 29/12/2026, người dùng báo đã khai xong. Bằng chứng: tin nhắn người dùng "Xong rồi"; tôi chưa tự kiểm trên App Store Connect (cần đăng nhập)
 - [x] (T) Gắn IAP vào bản nộp — hủy khỏi bản 1.0 (bản free), làm ở bản có thu tiền — 27/12/2026. Bằng chứng: QUYET_DINH.md
-- [ ] (B) Bấm Submit for Review
+- [ ] (B) Bấm Submit for Review (chờ: App Privacy Publish + Pricing Free hoặc đăng nhập lại trình duyệt dùng chung; gợi ý: nhắn 'nộp')
 
 
 ## Cập nhật 27/12/2026 (phát hành)
 - [x] Đẩy metadata en/vi, URL chính sách, danh mục, bản quyền và 5 ảnh store vi lên App Store Connect — 27/12/2026. Bằng chứng: CI run 52069799168 xanh, log "Successfully uploaded screenshots", precheck không lỗi
 - [x] Email hỗ trợ hatvott@gmail.com vào trang chính sách và StoreConfig.swift:43 — 27/12/2026. Bằng chứng: curl trang privacy-vi thấy email; push ci/macos 337280d
 - [x] Thông tin liên hệ review (Harry Tran, +84984444728, hatvott@gmail.com) đã đẩy lên App Store Connect — 27/12/2026. Bằng chứng: CI metadata run 52075986734 success, log "Uploading app review information", precheck không lỗi; commit "metadata: thông tin liên hệ review" trên ci/macos
-- [ ] Gắn IAP vào bản nộp, ảnh review IAP; chọn build 1.0.0 cho phiên bản
+- [ ] Gắn IAP vào bản nộp, ảnh review IAP; chọn build 1.0.0 cho phiên bản (chờ: cần Paid Apps Agreement, bản 1.0 free bỏ qua; gợi ý: làm ở bản có thu tiền)
 - [x] BRD Premium 1.1 viết xong — 27/12/2026, docs/yeu_cau/BRD-1-Premium-1.1.md. Bằng chứng: đã ghi file, đủ 9 mục
 - [x] BRD-1 Premium 1.1 duyệt — 27/12/2026 (gợi ý mục 8 được chấp nhận). Bằng chứng: BRD-1 trạng thái Đã duyệt
 
@@ -269,9 +269,9 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Nén ảnh lớn ≥8 MB (US-4): PhotoCompressionService (ImageIO HEIC 0,8, giữ metadata, kiểm bản nén), mục "Large photos" ở màn Nén, dùng chung hộp thoại xóa gốc, gating Premium, test isValidPhotoOutput — 27/12/2026. Bằng chứng: CI run 52101277318 success; chưa chạy trên iPhone, tỷ lệ nén chưa đo
 - [x] Nối xóa gốc sau nén vào thẻ "Đã xóa gần đây" (AppViewModel.recordExternalDeletion, gọi ở CompressionView.deleteOriginal) — 27/12/2026. Bằng chứng: CI run 52103328443 success; chưa thử trên iPhone
 - [x] Thêm bản dịch vi cho chuỗi màn Nén và màn Documents & chat vào Localizable.xcstrings — 27/12/2026, 21 khóa vi. Bằng chứng: json.load đọc lại file OK, git diff +232 dòng; chưa build CI
-- [ ] Đo nén thật trên iPhone: % tiết kiệm, giây/phút video (cần TestFlight)
+- [ ] Đo nén thật trên iPhone: % tiết kiệm, giây/phút video (cần TestFlight) (chờ: cần iPhone thật + TestFlight; gợi ý: cài build và gửi số đo)
 - [x] Phân nhóm tài liệu/hóa đơn/ảnh chat: DocumentClassifier + 7 test, DocumentScanService (Vision), màn Documents & chat (xem miễn phí, xóa theo nhóm cần Premium, qua hộp thoại hệ thống) — 27/12/2026. Bằng chứng: CI run 52099121852 xanh, DocumentClassifierTests passed, TEST BUILD SUCCEEDED; độ đúng chưa đo
-- [ ] Đo độ đúng phân nhóm trên 200 ảnh mẫu thật (mục tiêu ≥85%) và tốc độ quét
+- [ ] Đo độ đúng phân nhóm trên 200 ảnh mẫu thật (mục tiêu ≥85%) và tốc độ quét (chờ: cần iPhone thật + TestFlight; gợi ý: cài build và gửi số đo)
 - [x] Gating Premium + CI xanh — 27/12/2026. Bằng chứng: CompressionView.start/startPhoto và DocumentGroupsView.swift:92 chặn bằng store.isUnlocked rồi mở PaywallView; xem ước tính/quét miễn phí; CI run 52103328443 success
 - [ ] Tải bản 1.1.0 (nâng MARKETING_VERSION, build number) lên TestFlight (chờ: người dùng duyệt tải TestFlight, quy tắc project hỏi từng lần; gợi ý: duyệt, lệnh gh workflow run ios.yml --ref ci/macos -f testflight=true)
 - [x] Duyệt gói 2/2 Premium 1.1 — 27/12/2026. Bằng chứng: người dùng duyệt PA_20261227_1723
@@ -300,9 +300,9 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Nút vào ở màn quét, chọn ngẫu nhiên, điểm lưu trên máy, chữ en+vi, công tắc làm mờ — 29/12/2026. Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
 - [x] CI xanh — 29/12/2026. Bằng chứng: CI run 52551403492 success (test job gồm GameLogicTests 7 ca + TEST BUILD SUCCEEDED); chưa chạy trên iPhone, hiệu năng chưa đo
 - [x] Tải bản có game lên TestFlight — 29/12/2026, build 2 (1.0.0). Bằng chứng: run 52555053853 conclusion success, job testflight success; Apple còn xử lý, chưa cài thử trên iPhone
-- [ ] Đo trên iPhone: game không làm quét chậm quá 5%, 60 fps, RAM thêm <50 MB
+- [ ] Đo trên iPhone: game không làm quét chậm quá 5%, 60 fps, RAM thêm <50 MB (chờ: cần iPhone thật + TestFlight; gợi ý: cài build và gửi số đo)
 - [x] Mời tester nội bộ TestFlight (nhóm Internal, build 2 VALID) — 29/12/2026. Bằng chứng: CI run 52559950584, log "tester harrytran@congtyhuyhoang.com : đã thêm"; hatoptin@gmail.com báo "cannot be assigned" (có thể đã là tester hoặc thiếu quyền). Script 03_iOS/ci/asc_testflight_invite.py
-- [ ] Người dùng nhận lời mời TestFlight, cài build 2 trên iPhone (nếu không thấy mời: trong App Store Connect > Users and Access bật quyền TestFlight cho Apple ID dùng trên iPhone)
+- [ ] Người dùng nhận lời mời TestFlight, cài build 2 trên iPhone (nếu không thấy mời: trong App Store Connect > Users and Access bật quyền TestFlight cho Apple ID dùng trên iPhone) (chờ: người dùng cài TestFlight; gợi ý: bật quyền TestFlight cho Apple ID)
 
 - [x] Build 5 (có thẻ đánh giá + game) lên TestFlight, ảnh store vi + en-US chụp lại và đẩy lên App Store Connect, độ tuổi đã điền, build 5 gắn vào bản 1.0 — 31/12/2026. Bằng chứng: CI run 52967540017 (UPLOAD SUCCEEDED), 52977590814 (metadata, log Uploaded 10 ảnh), 52988255300 (log "build gắn: 5")
 - [ ] Nộp duyệt bản 1.0 (chờ: bạn vào App Store Connect: (1) App Privacy bấm Publish; (2) Pricing and Availability chọn Free + chọn quốc gia, rồi nhắn "nộp"; gợi ý: làm xong nhắn tôi chạy `gh workflow run ios.yml --ref ci/macos -f submit=true`)
