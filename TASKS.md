@@ -303,3 +303,6 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [ ] Đo trên iPhone: game không làm quét chậm quá 5%, 60 fps, RAM thêm <50 MB
 - [x] Mời tester nội bộ TestFlight (nhóm Internal, build 2 VALID) — 29/12/2026. Bằng chứng: CI run 52559950584, log "tester harrytran@congtyhuyhoang.com : đã thêm"; hatoptin@gmail.com báo "cannot be assigned" (có thể đã là tester hoặc thiếu quyền). Script 03_iOS/ci/asc_testflight_invite.py
 - [ ] Người dùng nhận lời mời TestFlight, cài build 2 trên iPhone (nếu không thấy mời: trong App Store Connect > Users and Access bật quyền TestFlight cho Apple ID dùng trên iPhone)
+
+- [x] Build 5 (có thẻ đánh giá + game) lên TestFlight, ảnh store vi + en-US chụp lại và đẩy lên App Store Connect, độ tuổi đã điền, build 5 gắn vào bản 1.0 — 31/12/2026. Bằng chứng: CI run 52967540017 (UPLOAD SUCCEEDED), 52977590814 (metadata, log Uploaded 10 ảnh), 52988255300 (log "build gắn: 5")
+- [ ] Nộp duyệt bản 1.0 (chờ: bạn vào App Store Connect: (1) App Privacy bấm Publish; (2) Pricing and Availability chọn Free + chọn quốc gia, rồi nhắn "nộp"; gợi ý: làm xong nhắn tôi chạy `gh workflow run ios.yml --ref ci/macos -f submit=true`)
