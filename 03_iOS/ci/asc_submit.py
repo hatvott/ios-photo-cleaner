@@ -32,14 +32,29 @@ infos = call("GET", f"/v1/apps/{app}/appInfos")["data"]
 info = next((i for i in infos if i["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJECTED", "REJECTED")), infos[0])
 ard = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]
 attrs = ard["attributes"]
-fill = {}
-for k, v in attrs.items():
-    if v is None:
-        fill[k] = False if k in ("gambling", "unrestrictedWebAccess", "messagingAndChat", "userGeneratedContent", "advertising",
-                                  "lootBox", "healthOrWellnessTopics", "parentalControls", "ageAssurance") else "NONE"
-print("age rating điền:", fill)
-if fill:
-    call("PATCH", f"/v1/ageRatingDeclarations/{ard['id']}", {"data": {"type": "ageRatingDeclarations", "id": ard["id"], "attributes": fill}})
+fill = {k: "NONE" for k, v in attrs.items() if v is None}
+print("age rating ban đầu để trống:", sorted(fill))
+import re
+for _ in range(8):  # tự sửa kiểu dữ liệu theo phản hồi của Apple
+    if not fill: break
+    r = call("PATCH", f"/v1/ageRatingDeclarations/{ard['id']}", {"data": {"type": "ageRatingDeclarations", "id": ard["id"], "attributes": fill}}, must=False)
+    if r is not None: print("age rating đã điền:", fill); break
+    # call() đã in lỗi; đọc lại bằng lần gọi trực tiếp để phân loại
+    tok = jwt.encode({"iss": ISSUER, "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"}, KEY, algorithm="ES256", headers={"kid": KEY_ID})
+    req = urllib.request.Request(BASE + f"/v1/ageRatingDeclarations/{ard['id']}", method="PATCH",
+        data=json.dumps({"data": {"type": "ageRatingDeclarations", "id": ard["id"], "attributes": fill}}).encode(),
+        headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
+    try: urllib.request.urlopen(req)
+    except urllib.error.HTTPError as e:
+        errs = json.loads(e.read()).get("errors", [])
+    changed = False
+    for er in errs:
+        m = re.search(r"attribute '(\w+)'", er.get("detail", "")) or re.search(r"(\w+)$", er.get("source", {}).get("pointer", ""))
+        if not m or m.group(1) not in fill: continue
+        k, d = m.group(1), er["detail"]
+        if "Expected a BOOLEAN" in d: fill[k] = False; changed = True
+        elif "is not a valid value" in d: del fill[k]; changed = True
+    if not changed: sys.exit("Không tự sửa được độ tuổi")
 
 # 2. Build VALID mới nhất
 builds = call("GET", f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=5")["data"]
