@@ -454,12 +454,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Nộp duyệt App Store
-        working-directory: 03_iOS
+      - name: Nộp duyệt App Store (API)
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          gem install fastlane --no-document
-          set -o pipefail; fastlane ios submit 2>&1 | tail -60
+          pip3 install --quiet --break-system-packages pyjwt cryptography
+          python3 -I 03_iOS/ci/asc_submit.py
