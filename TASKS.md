@@ -312,4 +312,6 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [ ] Tách phần còn thiếu của M0–M4 đã "hủy" thành việc đo thật trên iPhone (chờ: người dùng cài TestFlight và gửi số đo; gợi ý: màn Cài đặt/Đo đạc)
 - [x] Ghi kết quả job test run 52991208449 và chạy lại nếu đỏ (đạt khi: gh run view thấy test success) — 31/12/2026. Bằng chứng: gh run view 52991208449 job test success, job lint success
 - [ ] Kiểm trên iPhone các TODO(Mac) ở FeaturePrintService.swift:192,227,333 (hướng ảnh xoay, archive, crop) (chờ: cần iPhone thật + TestFlight; gợi ý: gộp với lượt đo Đo đạc)
-- [ ] Rà 29 dòng TODO trong 03_iOS/*.swift: xóa cái đã lỗi thời, giữ cái cần kiểm trên iPhone kèm mã việc (đạt khi: grep TODO chỉ còn dòng gắn việc chờ iPhone trong TASKS.md)
+- [x] Rà 29 dòng TODO trong 03_iOS/*.swift: xóa cái đã lỗi thời, giữ cái cần kiểm trên iPhone kèm mã việc (đạt khi: grep TODO chỉ còn dòng gắn việc chờ iPhone trong TASKS.md) — 31/12/2026: xóa 3 TODO biên dịch đã lỗi thời (PaywallView, PhotoCleanerApp, ScanCoordinator), còn 22 TODO(Mac) cần iPhone. Bằng chứng: git diff chỉ xoá dòng chú thích; CI push kiểm build
+- [ ] Đóng 22 TODO(Mac) còn lại trong 03_iOS (đo, Vision, BGTask, StoreKit) (chờ: cần iPhone thật + TestFlight; gợi ý: gộp với lượt đo Đo đạc)
+- [ ] Xác nhận CI xanh sau commit xóa TODO (đạt khi: gh run view job test success)

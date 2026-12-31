@@ -36,7 +36,6 @@ struct PaywallView: View {
             }
             .accessibilityLabel(Text("Close", comment: "Nút đóng màn mở khóa"))
         }
-        // TODO(Mac): kiểm overload alert(_ title: Text, isPresented:, actions:, message:) biên dịch đúng.
         .alert(
             Text("Something went wrong", comment: "Tiêu đề hộp thoại lỗi mua hàng"),
             isPresented: Binding(

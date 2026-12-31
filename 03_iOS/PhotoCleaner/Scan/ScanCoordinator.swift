@@ -530,10 +530,8 @@ actor ScanCoordinator {
         case mustRelist(String)
     }
 
-    /// TODO(Mac): kiểm chữ ký fetchPersistentChanges(since:) / changeDetails(for:) và các lỗi
+    /// Chưa thử trên iPhone: các lỗi
     /// PHPhotosError.persistentChangeTokenExpired / .persistentChangeDetailsUnavailable.
-    /// TODO(Mac): kiểm `for change in result` biên dịch được (PHPersistentChangeFetchResult theo NSFastEnumeration?);
-    /// nếu không thì dùng result.enumerateChanges.
     /// Mọi lỗi đều coi là cần liệt kê lại (an toàn, chỉ tốn thời gian).
     private func fetchChanges(since token: PHPersistentChangeToken) -> ChangeFetch {
         do {

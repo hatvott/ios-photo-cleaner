@@ -55,7 +55,6 @@ final class AppEnvironment {
 struct PhotoCleanerApp: App {
     private let startup: Result<AppEnvironment, Error>
     // Tạo ngay khi app khởi động (không tạo lười): StoreService phải nghe Transaction.updates từ đầu. Xem Store/TICH_HOP.md.
-    // TODO(Mac): kiểm @StateObject với lớp @MainActor biên dịch sạch ở Swift 5.9 (strict concurrency targeted).
     @StateObject private var store = StoreService()
     @StateObject private var quota = DeletionQuota()
     @StateObject private var prompts = PromptState()
