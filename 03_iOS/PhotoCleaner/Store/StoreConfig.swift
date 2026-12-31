@@ -42,7 +42,6 @@ enum StoreConfig {
 
 /// Thông tin cho mục Giới thiệu. Để rỗng thì nút tương ứng bị ẩn.
 enum AboutConfig {
-    // TODO: điền Apple ID của app (chuỗi số trong App Store Connect) và email hỗ trợ.
     static let appStoreID = ""
     static let supportEmail = "hatvott@gmail.com"
 

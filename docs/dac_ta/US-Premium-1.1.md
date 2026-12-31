@@ -1,4 +1,4 @@
-# Đặc tả Premium 1.1 — Dự thảo 27/12/2026 (theo BRD-1 đã duyệt, ADR-001)
+# Đặc tả Premium 1.1 — Đã duyệt 27/12/2026 (theo BRD-1 đã duyệt, ADR-001)
 Cờ Premium = StoreKit 2 hiện có (StoreConfig). Mọi xử lý trên máy.
 
 ## US-1 Xem ước tính nén (miễn phí)

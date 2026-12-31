@@ -1,4 +1,4 @@
-# Kế hoạch game chờ quét — Dự thảo 29/12/2026
+# Kế hoạch game chờ quét — Đã duyệt 29/12/2026
 Bước (xem TASKS.md, mục Kế hoạch Game chờ quét duyệt 29/12/2026): prototype + ADR-002 + kế hoạch → duyệt 2/2 → đặc tả US → Ghép cặp → Giữ hay xóa → nút vào, chọn ngẫu nhiên, lưu điểm, chữ en+vi → CI xanh → vào build 1.1.
 
 Ước lượng (nv:uoc-luong; nguồn runs.jsonl của hub, 5 lượt viết mã cùng loại ngày 27/12/2026: tính năng Nén video, Nén ảnh, Nhóm tài liệu, gating, nối xóa gốc):

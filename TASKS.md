@@ -221,7 +221,7 @@ Người dùng báo 13/12: quét 9.000 ảnh vẫn hơi lâu. Chưa có số đo
 - [x] Fast-forward main lên ci/macos (130b622) trên hatvott/ios-photo-cleaner, CI run 48999425610 xanh — 20/12/2026, người dùng KHÔNG duyệt; không chạy `git push origin ci/macos:main`. Main giữ nguyên, nhánh ci/macos vẫn là nhánh làm việc/build IPA. Gợi ý: chỉ hỏi lại khi người dùng nhắc phát hành hoặc cần main khớp ci/macos.
 
 - [x] Sửa PrivacyInfo.xcprivacy (thêm SystemBootTime 35F9.1) và đặt phiên bản 1.0.0 — 23/12/2026, push fcdd828, CI run 51106845973 xanh sau chạy lại job test (lần đầu UI test lỗi chập chờn)
-- [x] URL chính sách thật + email hỗ trợ — 29/12/2026. Bằng chứng: StoreConfig.swift:31 hatvott.github.io/picgon-site/privacy-vi, curl 200 cả privacy-vi và privacy-en; AboutConfig.supportEmail đã điền
+- [x] URL chính sách thật + email hỗ trợ — 29/12/2026. Bằng chứng: StoreConfig.swift:29 hatvott.github.io/picgon-site/privacy-vi, curl 200 cả privacy-vi và privacy-en; AboutConfig.supportEmail đã điền
 - [ ] (B) Phát hành còn thiếu: tester TestFlight + cài thử, chọn build 2 cho bản 1.0.0, Submit for Review (chờ: người dùng làm trên App Store Connect)
 - [x] Dựng fastlane + metadata en/vi, bỏ nút "Mở Ảnh" — 23/12/2026, 03_iOS/fastlane/ (Appfile, Deliverfile không nộp duyệt, lane metadata, tên Picgon, mô tả, từ khóa, ghi chú review; đủ giới hạn ký tự); đã bỏ nút photos-redirect (chưa build, chờ CI). CÒN: URL chính sách thật và email hỗ trợ (chờ người dùng), ảnh store
 
@@ -243,14 +243,14 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] (T) Ảnh store tiếng Việt 6.9" — 27/12/2026, 5 ảnh 03_iOS/fastlane/screenshots/vi/ (màn chính, danh sách nhóm, xem trước xóa, chúc mừng, chế độ vuốt). Bằng chứng: CI shots run 52053780023 success, ảnh 1320x2868 (iPhone 16 Pro Max), mở xem màn chính thấy tên Picgon, dữ liệu giả lập
 - [x] (T) Ảnh store en-US 6.9" chụp CI (run 52069991549) và đẩy lên App Store Connect — 27/12/2026. Bằng chứng: CI metadata run 52073481341 xanh, log "Successfully uploaded" 5 ảnh en-US + 5 ảnh vi; ảnh đã mở xem, giao diện tiếng Anh. Còn thiếu: ảnh cỡ 6.5"/iPad nếu Apple đòi
 - [ ] (B) TestFlight: trả lời mã hóa, thêm tester, thử mua Sandbox trên iPhone (chờ: người dùng cài TestFlight trên iPhone; gợi ý: bản 1.0 free không cần Sandbox)
-- [x] (B) App Privacy "Data Not Collected" — 29/12/2026, người dùng báo đã khai xong. Bằng chứng: tin nhắn người dùng "Xong rồi"; tôi chưa tự kiểm trên App Store Connect (cần đăng nhập)
+- [ ] (B) App Privacy "Data Not Collected" — người dùng báo đã khai (29/12) nhưng chưa kiểm  — 29/12/2026, người dùng báo đã khai xong. Bằng chứng: tin nhắn người dùng "Xong rồi"; tôi chưa tự kiểm trên App Store Connect (cần đăng nhập) (chờ: đăng nhập ASC để kiểm và Publish; gợi ý: nhắn "nộp" sau khi Publish)
 - [x] (T) Gắn IAP vào bản nộp — hủy khỏi bản 1.0 (bản free), làm ở bản có thu tiền — 27/12/2026. Bằng chứng: QUYET_DINH.md
 - [ ] (B) Bấm Submit for Review (chờ: App Privacy Publish + Pricing Free hoặc đăng nhập lại trình duyệt dùng chung; gợi ý: nhắn 'nộp')
 
 
 ## Cập nhật 27/12/2026 (phát hành)
 - [x] Đẩy metadata en/vi, URL chính sách, danh mục, bản quyền và 5 ảnh store vi lên App Store Connect — 27/12/2026. Bằng chứng: CI run 52069799168 xanh, log "Successfully uploaded screenshots", precheck không lỗi
-- [x] Email hỗ trợ hatvott@gmail.com vào trang chính sách và StoreConfig.swift:43 — 27/12/2026. Bằng chứng: curl trang privacy-vi thấy email; push ci/macos 337280d
+- [x] Email hỗ trợ hatvott@gmail.com vào trang chính sách và StoreConfig.swift:47 — 27/12/2026. Bằng chứng: curl trang privacy-vi thấy email; push ci/macos 337280d
 - [x] Thông tin liên hệ review (Harry Tran, +84984444728, hatvott@gmail.com) đã đẩy lên App Store Connect — 27/12/2026. Bằng chứng: CI metadata run 52075986734 success, log "Uploading app review information", precheck không lỗi; commit "metadata: thông tin liên hệ review" trên ci/macos
 - [ ] Gắn IAP vào bản nộp, ảnh review IAP; chọn build 1.0.0 cho phiên bản (chờ: cần Paid Apps Agreement, bản 1.0 free bỏ qua; gợi ý: làm ở bản có thu tiền)
 - [x] BRD Premium 1.1 viết xong — 27/12/2026, docs/yeu_cau/BRD-1-Premium-1.1.md. Bằng chứng: đã ghi file, đủ 9 mục
@@ -307,3 +307,4 @@ Chi tiết: [[Checklist_len_AppStore_Picgon_20261227]]
 - [x] Build 5 (có thẻ đánh giá + game) lên TestFlight, ảnh store vi + en-US chụp lại và đẩy lên App Store Connect, độ tuổi đã điền, build 5 gắn vào bản 1.0 — 31/12/2026. Bằng chứng: CI run 52967540017 (UPLOAD SUCCEEDED), 52977590814 (metadata, log Uploaded 10 ảnh), 52988255300 (log "build gắn: 5")
 - [ ] Nộp duyệt bản 1.0 (chờ: bạn vào App Store Connect: (1) App Privacy bấm Publish; (2) Pricing and Availability chọn Free + chọn quốc gia, rồi nhắn "nộp"; gợi ý: làm xong nhắn tôi chạy `gh workflow run ios.yml --ref ci/macos -f submit=true`)
 - [ ] Đăng nhập lại vhs-trinh-duyet vào App Store Connect (chờ: đăng nhập lại vhs-trinh-duyet trên /cai-dat; kiểm 31/12/2026 vẫn ra trang login) để tôi tự làm App Privacy Publish + Pricing Free
+- [ ] Kiểm tra lại run CI bằng gh run view (52967540017, 52977590814, 52988255300, 52551403492) và ghi kết luận lint/test (đạt khi: log mở lại thấy success)

@@ -1,4 +1,4 @@
-# ADR-001 Công nghệ Premium 1.1 (nén + nhóm tài liệu) — Dự thảo 27/12/2026
+# ADR-001 Công nghệ Premium 1.1 (nén + nhóm tài liệu) — Đã duyệt 27/12/2026
 Bối cảnh: app SwiftUI, xử lý trên máy, không thêm quyền, không gửi ảnh ra ngoài (BRD-1 mục 5).
 Quyết định:
 1. Nén video: AVAssetExportSession (preset HEVC theo mức Cân bằng ~ HEVC 1920/ bitrate giảm), chạy hủy được; ghi bản mới bằng PHAssetCreationRequest, kiểm phát được rồi mới cho xóa gốc. Phương án loại: AVAssetWriter tự cấu hình bitrate (linh hoạt hơn nhưng nhiều mã, rủi ro lỗi) — để sau nếu preset không đạt 40%.

@@ -1,4 +1,4 @@
-# ADR-002 Công nghệ game chờ quét — Dự thảo 29/12/2026
+# ADR-002 Công nghệ game chờ quét — Đã duyệt 29/12/2026
 Bối cảnh: BRD-2 đã duyệt 29/12/2026. App SwiftUI, xử lý trên máy, không thêm quyền, không gửi ảnh ra ngoài.
 Quyết định:
 1. Giao diện: SwiftUI thuần, không dùng SpriteKit. Lý do: lưới thẻ lật và thẻ vuốt đủ bằng SwiftUI (gesture, animation), ít mã, hợp phong cách app. Phương án loại: SpriteKit (thừa cho 2 game tĩnh, thêm khung mới).
