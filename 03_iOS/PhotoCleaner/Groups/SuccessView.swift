@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 /// Màn chúc mừng sau khi xóa (đồng bộ bản Android, success/SuccessScreen).
 /// Dung lượng chỉ trả lại khi album "Đã xóa gần đây" được dọn, nên phải nói rõ ngay trên màn này.
@@ -9,6 +10,13 @@ struct SuccessView: View {
     let onDone: () -> Void
     /// Còn loại khác để dọn thì hiện nút "Dọn tiếp".
     var onContinue: (() -> Void)?
+    /// Hiện thẻ đánh giá nhẹ (chỉ khi PromptState cho phép, tối đa một lần).
+    var askRating = false
+
+    @Environment(\.requestReview) private var requestReview
+    @Environment(\.openURL) private var openURL
+    @State private var rating = 0
+    @State private var ratingVisible = false
 
     var body: some View {
         ZStack {
@@ -54,6 +62,17 @@ struct SuccessView: View {
                 Text(verbatim: line)
                     .font(.footnote)
             }
+            if askRating, outcome.deletedCount > 0 {
+                ratingCard
+                    .opacity(ratingVisible ? 1 : 0)
+                    .offset(y: ratingVisible ? 0 : 8)
+                    .padding(.top, 8)
+                    // Hiện sau khi người dùng kịp đọc kết quả, không chen vào khoảnh khắc chúc mừng.
+                    .task {
+                        try? await Task.sleep(nanoseconds: 1_500_000_000)
+                        withAnimation(.easeOut(duration: 0.4)) { ratingVisible = true }
+                    }
+            }
             HStack(spacing: 10) {
                 Button(action: onDone) {
                     pill(Text("Done"), filled: onContinue == nil)
@@ -69,6 +88,62 @@ struct SuccessView: View {
             .padding(.top, 14)
         }
         .multilineTextAlignment(.center)
+    }
+
+    /// Thẻ đánh giá: chạm sao. 4–5 sao mở hộp đánh giá của hệ thống; 1–3 sao chỉ mời góp ý, không đẩy lên App Store.
+    private var ratingCard: some View {
+        VStack(spacing: 8) {
+            if rating == 0 {
+                Text("Enjoying Picgon?").font(.subheadline.weight(.semibold))
+                HStack(spacing: 6) {
+                    ForEach(1...5, id: \.self) { n in
+                        Button { choose(n) } label: {
+                            Image(systemName: "star")
+                                .font(.title2)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(Text(verbatim: "\(n)/5"))
+                    }
+                }
+                Text("Tap a star to rate").font(.caption).opacity(0.8)
+            } else if rating >= 4 {
+                starRow
+                Text("Thanks! Glad it helped.").font(.subheadline.weight(.semibold))
+            } else {
+                starRow
+                Text("Sorry it fell short. Tell us what to improve?").font(.footnote)
+                if let url = AboutConfig.feedbackURL {
+                    Button { openURL(url) } label: { Text("Send feedback").font(.footnote.weight(.semibold)) }
+                        .buttonStyle(.bordered).tint(.white)
+                }
+            }
+        }
+        .frame(maxWidth: 320)
+        .padding(14)
+        .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 16))
+        .animation(.easeInOut(duration: 0.25), value: rating)
+    }
+
+    private var starRow: some View {
+        HStack(spacing: 4) {
+            ForEach(1...5, id: \.self) { n in
+                Image(systemName: n <= rating ? "star.fill" : "star")
+                    .foregroundStyle(n <= rating ? Theme.gold : .white)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(rating)/5"))
+    }
+
+    private func choose(_ n: Int) {
+        rating = n
+        if n >= 4 {
+            // Chờ nhịp ngắn cho người dùng thấy lời cảm ơn rồi mới hiện hộp của hệ thống.
+            Task {
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                requestReview()
+            }
+        }
     }
 
     private func pill(_ title: Text, filled: Bool) -> some View {

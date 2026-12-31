@@ -1,5 +1,4 @@
 import SwiftUI
-import StoreKit
 
 /// Xem trước toàn bộ mục sẽ xóa. Chạm ảnh để bỏ chọn. Kiểm hạn mức ngày (DeletionQuota) trước khi gọi PhotoKit.
 ///
@@ -16,7 +15,6 @@ struct DeletePreviewView: View {
     @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var quota: DeletionQuota
     @EnvironmentObject private var prompts: PromptState
-    @Environment(\.requestReview) private var requestReview
     @Environment(\.dismiss) private var dismiss
 
     @State private var viewer: ViewerRequest?
@@ -28,6 +26,8 @@ struct DeletePreviewView: View {
     @State private var report: DeletionOutcome?
     /// Số mục bị bỏ khỏi lần xóa vì nay là ảnh yêu thích (AppViewModel.delete lọc lại ngay trước khi xóa).
     @State private var skippedCount = 0
+    /// Lần xóa này được mời đánh giá (thẻ nhẹ trên màn chúc mừng, thay cho hộp hệ thống bật ngay lúc xóa).
+    @State private var askRating = false
     @ScaledMetric(relativeTo: .body) private var minCell: CGFloat = 96
 
     var body: some View {
@@ -105,7 +105,7 @@ struct DeletePreviewView: View {
                         self.report = nil
                         onContinue(kind)
                     }
-                })
+                }, askRating: askRating)
             }
         }
     }
@@ -218,9 +218,9 @@ struct DeletePreviewView: View {
             isDeleting = false
             if outcome.deletedCount > 0 {
                 quota.recordDeletion(count: outcome.deletedCount)
-                // Lần xóa 1: xin đánh giá; lần xóa 2: mời ủng hộ (mỗi lời nhắc đúng một lần).
+                // Lần xóa 1: thẻ đánh giá trên màn chúc mừng; lần xóa 2: mời ủng hộ (mỗi lời nhắc đúng một lần).
                 switch prompts.recordSuccessfulDeletion() {
-                case .review: requestReview()
+                case .review: askRating = true
                 case .support: if StoreConfig.paymentsEnabled { showSupport = true }
                 case nil: break
                 }

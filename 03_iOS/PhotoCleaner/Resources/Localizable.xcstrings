@@ -599,6 +599,72 @@
         }
       }
     },
+    "Enjoying Picgon?": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picgon dùng có ổn không?"
+          }
+        }
+      }
+    },
+    "Tap a star to rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạm vào sao để đánh giá"
+          }
+        }
+      }
+    },
+    "Thanks! Glad it helped.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảm ơn bạn, vui vì giúp được bạn."
+          }
+        }
+      }
+    },
+    "Sorry it fell short. Tell us what to improve?": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rất tiếc chưa vừa ý. Cho chúng tôi biết cần cải thiện gì nhé?"
+          }
+        }
+      }
+    },
+    "Send feedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi góp ý"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        }
+      }
+    },
     "Clean more": {
       "extractionState": "manual",
       "localizations": {
