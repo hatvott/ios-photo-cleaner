@@ -54,3 +54,4 @@ Cập nhật: 31/12/2026
 31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (0/9 nhóm tiêu chí: chưa nộp duyệt App Store, chưa đo trên iPhone, chưa có lint trong CI)
 31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (0/8 nhóm tiêu chí: chưa nộp duyệt, chưa đo iPhone thật, test run 52991208449 chưa xong lúc kiểm)
 31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (lint + test đạt thật; mục tiêu cuối và M0–M4 chưa đạt: chưa nộp duyệt, chưa đo iPhone thật)
+31/12/2026 — Đã review: nv:kiem-duyet — CHƯA ĐẠT (lint + test đạt; mục tiêu cuối, M0–M4, đo BRD-1/2 chưa đạt: chờ người dùng nộp duyệt và cài TestFlight)
